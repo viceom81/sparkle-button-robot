@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>반짝마을 버튼 로봇</title>
+<meta name="description" content="특수학교 전자칠판용 버튼식 코딩 로봇 연습 프로그램. 반짝마을 별빛 축제 이야기로 명령, 회전, 고치기, 반복, 녹음, 길 그리기, 음악회, 이어달리기를 수준별(가/나/다)과 최소-최대 촉구 위계로 연습합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF8E7; --panel:#FFFDF6; --bar:#FFF0C9; --ink:#2B2B2B; --muted:#795548;
+  --accent:#2E7D32; --accent-dk:#1B5E20; --line:#E3D8BF; --title:#FFE03D; --title-dk:#E0C21F;
+  --mv:.68s; --tv:.78s;
+  --pb:clamp(88px,11.2vh,130px);
+  --cd:clamp(72px,8.2vh,98px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Jua','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow:hidden;font-size:22px}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;background:none;padding:0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== 처음 화면 ===== */
+#start{align-items:center;justify-content:safe space-between;padding:1.4vh 2vw 2vh;overflow-y:auto;gap:1.2vh}
+.start-head{width:100%;max-width:1680px;display:flex;align-items:center;justify-content:center;position:relative;min-height:92px}
+.start-head h1{margin:0;font-size:clamp(30px,5.2vh,62px);font-weight:normal;display:flex;align-items:center;gap:1vw;background:var(--title);padding:.5vh 2.2vw;border-radius:26px;box-shadow:0 6px 0 var(--title-dk);text-align:center;word-break:keep-all}
+.start-head h1 svg{width:clamp(54px,7.6vh,86px);height:clamp(54px,7.6vh,86px);flex:none}
+.start-sub{font-size:clamp(18px,2.4vh,26px);color:var(--muted);text-align:center;margin-top:-.4vh}
+.gear-corner{position:absolute;right:0;top:50%;transform:translateY(-50%);min-width:88px;min-height:88px;padding:0 16px;border-radius:20px;background:#fff;border:4px solid var(--line);box-shadow:0 4px 0 #d8ccb0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(18px,2.4vh,26px)}
+.gear-corner svg{width:32px;height:32px;flex:none}
+
+.step{width:100%;max-width:1680px;display:flex;flex-direction:column;align-items:center;gap:.8vh}
+.step .lab{font-size:clamp(22px,3vh,34px);display:flex;align-items:center;gap:10px;color:#4E342E}
+.step .badge-num{width:1.45em;height:1.45em;border-radius:50%;background:#FF8F00;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.88em}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1vw,16px);width:100%}
+.opt{min-height:88px;min-width:88px;padding:8px clamp(14px,1.4vw,24px);background:#fff;border:5px solid var(--line);border-radius:22px;font-size:clamp(20px,2.7vh,32px);display:flex;align-items:center;justify-content:center;gap:.6vw;box-shadow:0 5px 0 #d8ccb0;word-break:keep-all;transition:transform .1s}
+.opt:active{transform:translateY(3px)}
+.opt.unit-btn{min-height:clamp(94px,11.5vh,126px);flex:1 1 210px;max-width:320px;flex-direction:column;gap:4px;padding:10px 12px;text-align:center}
+.opt.unit-btn .u-tag{font-size:.66em;color:var(--muted)}
+.opt.act-btn{min-height:clamp(88px,10vh,112px);flex:0 1 auto;padding:8px 20px}
+.opt.lv-btn{min-height:88px;min-width:clamp(180px,18vw,280px);flex-direction:column;gap:2px;padding:8px 18px}
+.opt.lv-btn .lv-desc{font-size:.62em;color:var(--muted)}
+.opt svg{width:clamp(38px,5.5vh,58px);height:clamp(38px,5.5vh,58px);flex:none}
+.opt .stars{display:inline-flex;gap:3px;align-items:center}
+.opt .stars svg{width:24px;height:24px}
+.opt.sel{border-color:var(--accent);background:#E8F5E9;box-shadow:0 5px 0 var(--accent-dk)}
+#go{min-height:clamp(92px,11vh,120px);min-width:280px;padding:0 4vw;border-radius:30px;background:var(--accent);color:#fff;font-size:clamp(28px,4.4vh,50px);box-shadow:0 7px 0 var(--accent-dk);display:flex;align-items:center;justify-content:center;gap:14px}
+#go:disabled{background:#BDBDBD;box-shadow:0 7px 0 #9E9E9E;cursor:default}
+#go svg{width:40px;height:40px}
+
+@media (orientation:portrait){
+  .start-head{flex-direction:column;gap:8px}
+  .gear-corner{position:static;transform:none}
+  .opt.unit-btn{flex:1 1 42%;max-width:48%}
+  .opt.act-btn{width:min(580px,92vw);justify-content:flex-start}
+}
+
+/* ===== 상단 바 ===== */
+.top{flex:none;height:clamp(92px,10.5vh,114px);display:flex;align-items:center;gap:clamp(6px,.7vw,12px);padding:0 1vw;background:var(--bar);border-bottom:4px solid var(--line)}
+.tb{min-width:88px;min-height:88px;padding:0 clamp(8px,.9vw,16px);border-radius:20px;background:#fff;border:4px solid var(--line);font-size:clamp(19px,2.4vh,28px);display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 #d8ccb0;white-space:nowrap}
+.tb:active{transform:translateY(2px)}
+.tb svg{width:clamp(26px,3.6vh,38px);height:clamp(26px,3.6vh,38px);flex:none}
+.tb.off{opacity:.48}
+.tb.help-btn{background:#FFF8E1;border-color:#FFB300;box-shadow:0 4px 0 #F57C00}
+.prog{flex:1;display:flex;align-items:center;gap:.8vw;min-width:110px}
+.prog .txt{font-size:clamp(22px,3.2vh,38px);white-space:nowrap}
+.bar{flex:1;height:clamp(16px,2.2vh,26px);background:#fff;border:4px solid var(--line);border-radius:30px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#66BB6A,#2E7D32);transition:width .35s}
+.turn-pill{min-height:88px;min-width:88px;padding:0 14px;border-radius:20px;border:4px solid var(--tc,#E53935);background:#fff;display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.3vh,26px);box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap}
+.turn-dot{width:24px;height:24px;border-radius:50%;background:var(--tc,#E53935);flex:none}
+.prompt-pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;background:#fff;border:3px solid var(--line);font-size:clamp(16px,2vh,22px);color:#5D4037;white-space:nowrap}
+.prompt-pill svg{width:24px;height:24px;flex:none}
+.prompt-pill.lv5{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}
+
+@media (max-width:1280px){
+  .tb{flex-direction:column;gap:2px;font-size:17px;line-height:1.05;padding:0 6px}
+  .tb svg{width:28px;height:28px}
+  .prompt-pill{display:none}
+}
+
+/* ===== 지시 카드 & 촉구 배너 ===== */
+.card-wrap{flex:none;margin:.8vh 1.6vw 0;display:flex;flex-direction:column;gap:.5vh}
+.card{min-height:clamp(68px,8.8vh,104px);background:var(--title);border:5px solid #F9A825;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:1vw;padding:.4vh 1.4vw;font-size:clamp(24px,3.8vh,46px);text-align:center;word-break:keep-all;line-height:1.15}
+.card svg{width:clamp(42px,6vh,70px);height:clamp(42px,6vh,70px);flex:none}
+.card .sub-hint{font-size:.66em;color:#5D4037;background:rgba(255,255,255,.78);padding:4px 14px;border-radius:999px;border:2px solid #F9A825}
+.prompt-banner{display:none;align-items:center;justify-content:center;gap:10px;padding:6px 18px;border-radius:18px;font-size:clamp(20px,2.8vh,32px);text-align:center;word-break:keep-all}
+.prompt-banner.on{display:flex}
+.prompt-banner.say{background:#E3F2FD;border:3px solid #1E88E5;color:#0D47A1}
+.prompt-banner.together{background:#E8F5E9;border:4px solid #2E7D32;color:#1B5E20}
+.prompt-banner svg{width:30px;height:30px;flex:none}
+
+/* ===== 메인 영역 ===== */
+#main{flex:1 1 0;min-height:0;display:flex;gap:1.8vw;padding:1vh 1.8vw 1.4vh;position:relative}
+#stage{flex:1.05 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
+#side{flex:.95 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1vh}
+@media (orientation:portrait){
+  #main{flex-direction:column;gap:1vh;padding:.8vh 2vw}
+  #stage{flex:1 1 0}
+  #side{flex:none}
+  :root{--pb:clamp(88px,7.8vh,114px);--cd:clamp(66px,6vh,88px)}
+}
+
+/* ===== 격자판 & 로봇 ===== */
+#boardWrap{flex:1 1 0;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{position:relative;background:#FFFDF5;border:6px solid #BCAAA4;border-radius:22px;box-shadow:0 7px 0 #D7CCC8;display:grid;overflow:hidden}
+#board .cell{border:2px solid #DFD5C0;position:relative;display:flex;align-items:center;justify-content:center}
+#board .cell.alt{background:#FAF3E3}
+#board .cell.off{border-color:#F2E9D6;background:#FFFCF2}
+#board .cell.road{border:0}
+#board .cell.road svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#board .cell.track{background:#E8F5E9;border:2px solid #A5D6A7}
+#board .cell.track-num::after{content:attr(data-num);position:absolute;left:6px;top:4px;font-size:clamp(16px,2.2vh,26px);color:#2E7D32;opacity:.75;z-index:1}
+#board .cell.note-cell{background:var(--nc,#FFF3E0);border:3px solid var(--ndk,#FB8C00)}
+#board .cell.note-cell.played{box-shadow:inset 0 0 0 6px #FFD54F}
+#board .cell.spot-cell{cursor:pointer;background:#FFFDE7;border:4px dashed #FFB300}
+#board .cell.spot-cell.go{animation:twinkle 1s ease-in-out infinite}
+#board .cell.via-cell{background:#FFF8E1}
+#board .it{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+#board .it svg{width:82%;height:82%}
+#board .it.flag.win svg,#board .it.goal.win svg{animation:pop .5s 2}
+#board .it.via.done{opacity:.42;transform:scale(.82)}
+#board .it.prop-placed svg{width:78%;height:78%}
+#board .it.note-ico{z-index:2}
+#board .it.note-ico .nlab{position:absolute;bottom:2px;right:6px;font-size:clamp(15px,2vh,24px);background:rgba(255,255,255,.88);padding:1px 7px;border-radius:10px;color:#3E2723}
+
+#trailSvg,#guideSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#guideSvg{z-index:3}
+#trailSvg{z-index:3}
+
+.rb{position:absolute;z-index:5;transition:left var(--mv) ease-in-out,top var(--mv) ease-in-out;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.rb .rot{width:88%;height:88%;transition:transform var(--tv) ease-in-out;position:relative}
+.rb .rot svg{width:100%;height:100%;display:block;overflow:visible}
+.rb.turning::before{content:'';position:absolute;inset:2%;border:5px dashed #FFB300;border-radius:50%;animation:spinr 1.1s linear infinite}
+.rb.dancing .rot svg{animation:dancew .42s ease-in-out infinite}
+.rb.hop .rot svg{animation:hop .45s 3}
+.rb.bump{transition:left .18s ease-out,top .18s ease-out}
+.rb.ghost{z-index:6;opacity:.48;filter:drop-shadow(0 0 8px #FFB300)}
+.rb-bubble{position:absolute;bottom:94%;left:50%;transform:translateX(-50%);background:#fff;border:4px solid #00897B;color:#004D40;border-radius:18px;padding:6px 14px;font-size:clamp(16px,2.2vh,26px);white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.15);z-index:9;animation:pop .25s}
+.rb-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#00897B}
+
+/* 보조 바 (비교/색상/녹음/소품) */
+#extras{width:100%;max-width:760px;display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:8px 12px;background:#fff;border:4px solid var(--line);border-radius:20px}
+#extras.on{display:flex}
+.cmp-box{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:clamp(18px,2.3vh,26px)}
+.cmp-pill{display:flex;align-items:center;gap:4px;background:#FFF8E7;border:3px solid var(--line);border-radius:14px;padding:4px 10px}
+.cmp-mini{width:34px;height:34px;border-radius:9px;background:var(--c);display:inline-flex;align-items:center;justify-content:center}
+.cmp-mini svg{width:70%;height:70%}
+.color-btn{min-width:88px;min-height:88px;border-radius:22px;border:5px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.color-btn.sel{border-color:#2B2B2B;transform:scale(1.06)}
+.prop-btn{min-width:88px;min-height:88px;padding:6px 12px;border-radius:20px;background:#FFFDF6;border:4px solid var(--line);box-shadow:0 4px 0 #d8ccb0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px}
+.prop-btn svg{width:46px;height:46px}
+.prop-btn.sel{border-color:#2E7D32;background:#E8F5E9}
+.prop-btn.go{animation:twinkle 1s ease-in-out infinite}
+.voice-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+.vbtn{min-width:88px;min-height:88px;padding:0 16px;border-radius:20px;background:#00897B;color:#fff;box-shadow:0 5px 0 #00695C;font-size:clamp(18px,2.2vh,25px);display:flex;align-items:center;justify-content:center;gap:8px}
+.vbtn.rec-on{background:#E53935;box-shadow:0 5px 0 #B71C1C;animation:pulseRec .8s infinite}
+.vbtn.alt{background:#fff;color:var(--ink);border:4px solid var(--line);box-shadow:0 4px 0 #d8ccb0}
+.vbtn svg{width:30px;height:30px;flex:none}
+.v-stat{font-size:clamp(18px,2.2vh,25px);color:#00695C;padding:4px 12px;background:#E0F2F1;border-radius:14px}
+
+/* ===== 명령 줄 (카드 스트립) ===== */
+#stripWrap{width:100%;max-width:860px;display:flex;flex-direction:column;gap:6px;align-items:center}
+#strip{width:100%;min-height:calc(var(--cd) + 2.2vh);background:#fff;border:5px dashed var(--line);border-radius:22px;padding:.8vh .9vw;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(6px,.6vw,10px);position:relative}
+.cd{width:var(--cd);height:var(--cd);border-radius:24%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 var(--dk);background:var(--c);transition:transform .2s;color:var(--inkc,#fff)}
+.cd svg{width:62%;height:62%}
+.cd .no{position:absolute;top:-9px;left:-7px;width:clamp(24px,2.8vh,32px);height:clamp(24px,2.8vh,32px);border-radius:50%;background:#fff;border:3px solid var(--dk,#BCAAA4);color:var(--ink);font-size:clamp(14px,1.9vh,20px);display:flex;align-items:center;justify-content:center;line-height:1}
+.cd.empty{background:none;border:4px dashed #D7CCC8;box-shadow:none}
+.cd.guide{opacity:.38;border:4px dashed var(--dk);box-shadow:none}
+.cd.now{transform:scale(1.13);box-shadow:0 0 0 6px #FFD54F,0 0 18px 6px rgba(255,193,7,.85);z-index:2}
+.cd.bad{box-shadow:0 0 0 6px #E53935;animation:shake .45s}
+.cd.go{animation:twinkle 1s ease-in-out infinite}
+.cd.dis{cursor:default}
+.cd.okc .ok-mark{position:absolute;right:-6px;bottom:-8px;width:28px;height:28px}
+.gap{min-width:52px;height:var(--cd);border:4px dashed #BDBDBD;border-radius:16px;font-size:32px;color:#757575;display:flex;align-items:center;justify-content:center;background:#FAFAFA}
+.gap.go{border-color:#FFB300;color:#F57C00;animation:twinkle 1s ease-in-out infinite}
+.rep-badge{min-height:var(--cd);padding:0 14px;border-radius:20px;background:#8E24AA;color:#fff;box-shadow:0 5px 0 #6A1B9A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(18px,2.3vh,26px);line-height:1.1}
+.rep-badge small{font-size:.66em;opacity:.92}
+.order-tip{font-size:clamp(15px,1.9vh,21px);color:var(--muted);display:flex;align-items:center;gap:6px}
+
+/* ===== 로봇 버튼판 (3x3 + 8 LED) ===== */
+.pad{position:relative;display:grid;grid-template-columns:repeat(3,var(--pb));grid-template-rows:repeat(3,var(--pb));gap:calc(var(--pb)*.12);padding:calc(var(--pb)*.38) calc(var(--pb)*.24) calc(var(--pb)*.42);background:#FDFDFD;border:6px solid #CFD8DC;border-radius:calc(var(--pb)*.68);box-shadow:0 8px 0 #B0BEC5;transition:all .2s}
+.pad.single-mode{display:flex;align-items:center;justify-content:center;padding:calc(var(--pb)*.44) calc(var(--pb)*.42) calc(var(--pb)*.46);min-width:calc(var(--pb)*2.4);min-height:calc(var(--pb)*2.4)}
+.pad.single-mode .pb{display:none}
+.pad.single-mode .pb.single-on{display:flex;width:clamp(140px,22vh,210px);height:clamp(140px,22vh,210px);font-size:clamp(24px,3.2vh,34px)}
+.pad .visor{position:absolute;top:calc(var(--pb)*.07);left:50%;translate:-50% 0;width:calc(var(--pb)*1.45);height:calc(var(--pb)*.24);background:#37474F;border-radius:999px;display:flex;justify-content:space-around;align-items:center;padding:0 calc(var(--pb)*.2)}
+.pad .visor i{width:calc(var(--pb)*.12);height:calc(var(--pb)*.12);border-radius:50%;background:#FFA726;box-shadow:0 0 8px #FFB74D}
+.leds{position:absolute;left:50%;bottom:calc(var(--pb)*.09);translate:-50% 0;display:flex;gap:calc(var(--pb)*.065)}
+.leds i{width:calc(var(--pb)*.155);height:calc(var(--pb)*.155);border-radius:50%;background:#ECEFF1;border:2px solid #CFD8DC;transition:transform .2s,background .2s}
+.leds i.on{background:var(--c);border-color:var(--dk)}
+.leds i.cur{transform:scale(1.42);box-shadow:0 0 0 3px #FFD54F,0 0 12px #FFC107}
+.leds.endless i.on{animation:rainbow .8s linear infinite}
+
+.pb{width:var(--pb);height:var(--pb);min-width:88px;min-height:88px;border-radius:28%;background:var(--c);box-shadow:0 6px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--inkc,#fff);font-size:calc(var(--pb)*.17);line-height:1.05;position:relative;transition:transform .1s,opacity .2s,filter .2s}
+.pb svg{width:52%;height:52%;flex:none}
+.pb:active{transform:translateY(4px);box-shadow:0 2px 0 var(--dk)}
+.pb .lb{margin-top:2px;text-align:center}
+.pb .sub-lb{font-size:.66em;opacity:.92}
+.pb.run{border-radius:50%;--c:#FF8F00;--dk:#E65100;--inkc:#fff}
+.pb.run.stopping{--c:#E53935;--dk:#B71C1C;animation:glowp .7s infinite}
+.pb.del{--c:#78909C;--dk:#546E7A;--inkc:#fff;border-radius:50%}
+.pb.rep{--c:#8E24AA;--dk:#6A1B9A;--inkc:#fff;border-radius:28%}
+.pb.dance{--c:#EC407A;--dk:#AD1457;--inkc:#fff;border-radius:28%}
+.pb.rec{--c:#00897B;--dk:#00695C;--inkc:#fff;border-radius:28%}
+.pb.rec.recording{--c:#E53935;--dk:#B71C1C;animation:pulseRec .7s infinite}
+.pb.dim{filter:grayscale(.95);opacity:.26;pointer-events:none}
+.pb.hide{visibility:hidden;pointer-events:none}
+.pb.go{animation:glowp 1s ease-in-out infinite;z-index:2}
+.pb .cnt-dot{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:#FFE03D;color:#3E2723;border:3px solid #F57C00;font-size:16px;display:flex;align-items:center;justify-content:center}
+.pb.holding::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:5px solid #FFE03D;animation:holdring .65s linear forwards}
+
+/* 가리키기 손 SVG */
+#handPtr{position:fixed;width:74px;height:74px;pointer-events:none;z-index:60;display:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.32));animation:handbob .75s ease-in-out infinite}
+#handPtr.on{display:block}
+
+/* ===== 모달 / 오버레이 ===== */
+.ov{position:fixed;inset:0;background:rgba(255,248,231,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;z-index:40;padding:2vh 3vw}
+.ov.on{display:flex}
+.ov .big{font-size:clamp(46px,9vh,110px);color:#2E7D32;line-height:1.05;text-align:center}
+.ov .stars-row{display:flex;gap:12px}
+.ov .stars-row svg{width:clamp(54px,8vh,92px);height:clamp(54px,8vh,92px)}
+.ov .bot{width:min(24vh,34vw);height:min(24vh,34vw)}
+.turn-next{display:none;align-items:center;gap:14px;background:#fff;border:5px solid var(--tc,#1E88E5);border-radius:24px;padding:12px 28px;font-size:clamp(24px,3.6vh,40px);box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.turn-next.on{display:flex}
+.gbtn{min-height:clamp(88px,11vh,124px);min-width:200px;padding:0 3.4vw;border-radius:28px;background:var(--accent);color:#fff;font-size:clamp(26px,4.2vh,48px);box-shadow:0 7px 0 var(--accent-dk);display:flex;align-items:center;justify-content:center;gap:12px}
+.gbtn.sub{background:#fff;color:var(--ink);border:5px solid var(--line);box-shadow:0 6px 0 #d8ccb0}
+.gbtn svg{width:38px;height:38px;flex:none}
+
+.modal-bg{position:fixed;inset:0;background:rgba(43,43,43,.42);display:none;align-items:center;justify-content:center;z-index:50;padding:2vh 2vw}
+.modal-bg.on{display:flex}
+.modal-box{background:var(--bg);border:6px solid #F9A825;border-radius:28px;padding:2.4vh 2.6vw;display:flex;flex-direction:column;align-items:center;gap:1.8vh;max-width:94vw;max-height:92vh;overflow-y:auto}
+.modal-box h3{margin:0;font-size:clamp(26px,4vh,42px);font-weight:normal;color:#4E342E}
+.ans{width:clamp(104px,13vh,148px);height:clamp(104px,13vh,148px);border-radius:28%;background:var(--c);box-shadow:0 6px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--inkc,#fff);font-size:clamp(20px,2.6vh,28px);gap:4px}
+.ans svg{width:54%;height:54%}
+.phrase-btn{min-height:88px;padding:12px 22px;border-radius:22px;background:#fff;border:5px solid #00897B;box-shadow:0 5px 0 #00695C;font-size:clamp(22px,3vh,32px);color:#004D40;display:flex;align-items:center;gap:10px}
+.phrase-btn svg{width:34px;height:34px;flex:none}
+
+/* 교사 설정 */
+.set-grid{width:min(760px,88vw);display:flex;flex-direction:column;gap:14px}
+.set-row{background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.set-row .s-title{font-size:clamp(19px,2.4vh,26px);color:#4E342E}
+.set-row .s-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.s-chip{min-height:48px;padding:6px 14px;border-radius:14px;background:#FFFDF6;border:3px solid var(--line);font-size:clamp(16px,2vh,22px)}
+.s-chip.on{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}
+.s-lv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.s-lv-lab{min-width:96px;font-size:20px;color:#5D4037}
+
+/* 끝 화면 */
+#end{align-items:center;justify-content:space-evenly;gap:1.8vh;padding:2.5vh 3vw;overflow-y:auto}
+#end h2{margin:0;font-size:clamp(42px,8vh,86px);font-weight:normal;color:#2E7D32}
+.end-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:1280px;width:100%}
+.end-item{background:#fff;border:4px solid var(--line);border-radius:22px;padding:14px 18px;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 5px 0 #d8ccb0}
+.end-item .ei-q{font-size:22px;color:var(--muted)}
+.end-item svg{width:54px;height:54px}
+.end-item .ei-p{font-size:26px;color:#2B2B2B}
+.end-summary{background:#FFF0C9;border:4px solid #F9A825;border-radius:20px;padding:14px 22px;max-width:1180px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.end-summary .sum-txt{font-size:clamp(18px,2.5vh,28px);word-break:keep-all;flex:1}
+.copy-btn{min-height:60px;padding:0 18px;border-radius:16px;background:#fff;border:3px solid #F9A825;font-size:20px;box-shadow:0 4px 0 #E0C21F}
+
+/* 수업용 큰 화면 */
+body.big .card-wrap{display:none}
+body.big{--pb:clamp(94px,13.6vh,158px);--cd:clamp(78px,9.6vh,112px)}
+body.big .top{height:clamp(88px,9vh,104px)}
+
+/* 애니메이션 */
+.shake{animation:shake .45s}
+.popin{animation:pop .28s}
+.burst{position:fixed;pointer-events:none;width:44px;height:44px;z-index:55;animation:fly 1.05s ease-out forwards}
+@keyframes shake{20%{translate:-14px 0}40%{translate:14px 0}60%{translate:-9px 0}80%{translate:9px 0}}
+@keyframes pop{0%{scale:.65}70%{scale:1.14}100%{scale:1}}
+@keyframes hop{50%{translate:0 -15%}}
+@keyframes spinr{to{rotate:360deg}}
+@keyframes dancew{0%,100%{transform:rotate(-14deg) scale(1)}50%{transform:rotate(14deg) scale(1.08)}}
+@keyframes glowp{50%{box-shadow:0 6px 0 var(--dk),0 0 0 12px rgba(255,193,7,.9)}}
+@keyframes twinkle{50%{box-shadow:0 0 0 10px rgba(255,193,7,.9)}}
+@keyframes handbob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-8px,-10px) scale(1.08)}}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.5) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(140deg)}}
+@keyframes pulseRec{50%{box-shadow:0 5px 0 #B71C1C,0 0 0 12px rgba(229,57,53,.45)}}
+@keyframes holdring{0%{opacity:.4;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
+@keyframes rainbow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+#start>*{flex-shrink:0}
+@media (max-width:1100px){.start-head{flex-direction:column;gap:10px}.start-head .gear-corner{position:static;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== 처음 화면 ===== -->
+<section id="start" class="screen on">
+  <div class="start-head">
+    <h1><span id="titleBot"></span>반짝마을 버튼 로봇</h1>
+    <button class="gear-corner" id="openSettingsStart" aria-label="교사 설정"></button>
+  </div>
+  <div class="start-sub">반짝마을 별빛 축제 이야기와 함께 버튼 로봇을 움직여 봐요</div>
+
+  <div class="step">
+    <div class="lab"><span class="badge-num">1</span>단원을 골라요</div>
+    <div class="row" id="unitRow"></div>
+  </div>
+  <div class="step">
+    <div class="lab"><span class="badge-num">2</span>활동을 골라요</div>
+    <div class="row" id="actRow"></div>
+  </div>
+  <div class="step">
+    <div class="lab"><span class="badge-num">3</span>수준을 골라요</div>
+    <div class="row" id="lvRow"></div>
+  </div>
+  <button id="go" disabled></button>
+</section>
+
+<!-- ===== 놀이 화면 ===== -->
+<section id="play" class="screen">
+  <div class="top">
+    <button class="tb" data-act="home"></button>
+    <button class="tb" data-act="listen"></button>
+    <div class="prog"><span class="txt" id="pTxt">1 / 4</span><div class="bar"><i id="pBar"></i></div></div>
+    <button class="turn-pill" id="turnPill" data-act="turn" title="차례 넘기기"></button>
+    <div class="prompt-pill" id="promptPill"></div>
+    <button class="tb help-btn" data-act="help"></button>
+    <button class="tb" data-act="sound"></button>
+    <button class="tb" data-act="settings" aria-label="교사 설정"></button>
+  </div>
+  <div class="card-wrap">
+    <div class="card" id="card"></div>
+    <div class="prompt-banner" id="promptBanner"></div>
+  </div>
+  <div id="main">
+    <div id="stage">
+      <div id="extras"></div>
+      <div id="boardWrap"><div id="board"></div></div>
+    </div>
+    <div id="side">
+      <div id="stripWrap">
+        <div id="strip"></div>
+        <div class="order-tip" id="orderTip">순서: 지우기 → 누르기 → 시작</div>
+      </div>
+      <div class="pad" id="pad">
+        <div class="visor"><i></i><i></i></div>
+        <button class="pb dance" data-c="D"></button>
+        <button class="pb" data-c="F"></button>
+        <button class="pb rec" data-c="REC"></button>
+        <button class="pb" data-c="L"></button>
+        <button class="pb run" data-c="GO"></button>
+        <button class="pb" data-c="R"></button>
+        <button class="pb del" data-c="X"></button>
+        <button class="pb" data-c="B"></button>
+        <button class="pb rep" data-c="REP"></button>
+        <div class="leds" id="leds" aria-label="명령 표시등 8칸"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 문제 완료 오버레이 ===== -->
+<div class="ov" id="ov">
+  <div class="bot" id="ovBot"></div>
+  <div class="big" id="ovT">잘했어요!</div>
+  <div class="stars-row" id="ovStars"></div>
+  <div class="turn-next" id="ovTurn"></div>
+  <button class="gbtn" id="next"></button>
+</div>
+
+<!-- ===== 고치기 카드 선택 모달 ===== -->
+<div class="modal-bg" id="selModal">
+  <div class="modal-box">
+    <h3 id="selQ">어떤 카드로 바꿀까요?</h3>
+    <div class="row" id="selRow"></div>
+    <button class="gbtn sub" id="selNo">그만</button>
+  </div>
+</div>
+
+<!-- ===== 말풍선 선택 모달 (마이크 대체 / 간편 선택) ===== -->
+<div class="modal-bg" id="phraseModal">
+  <div class="modal-box">
+    <h3>로봇이 할 말을 골라요</h3>
+    <div class="row" id="phraseRow"></div>
+    <button class="gbtn sub" id="phraseClose">닫기</button>
+  </div>
+</div>
+
+<!-- ===== 교사 설정 모달 ===== -->
+<div class="modal-bg" id="setModal">
+  <div class="modal-box">
+    <h3>교사 설정</h3>
+    <div class="set-grid" id="setGrid"></div>
+    <button class="gbtn" id="setClose">닫기</button>
+  </div>
+</div>
+
+<!-- ===== 끝 화면 ===== -->
+<section id="end" class="screen">
+  <h2>다 했어요!</h2>
+  <div class="end-cards" id="endCards"></div>
+  <div class="end-summary">
+    <div class="sum-txt" id="endSum"></div>
+    <button class="copy-btn" id="copySum">한 줄 요약 복사</button>
+  </div>
+  <div class="row">
+    <button class="opt" id="again" style="min-width:220px"></button>
+    <button class="opt" id="change" style="min-width:220px"></button>
+  </div>
+</section>
+
+<!-- ===== 가리키기 촉구 손 그림 ===== -->
+<div id="handPtr" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================================
+   1. 설정 및 반복 규칙 (한 곳에서 관리)
+   ========================================================================= */
+const REPEAT_RULE = {
+  // true: 누른 횟수만큼 추가 실행 (1번=총2회, 2번=총3회, 3번=총4회, 4번=총5회, 5번=계속)
+  // false: 누른 횟수가 총 실행 횟수 (2번=총2회, 3번=총3회, 4번=총4회, 5번=계속)
+  extraRuns: true
+};
+
+const SETTINGS = {
+  autoPromptSec: 8,               // 5 | 8 | 12 | 0(끄기)
+  startPrompt: { 0: 2, 1: 1, 2: 0 }, // 수준별 시작 촉구 기본값: 가=2, 나=1, 다=0
+  turnOn: true,                   // 차례판 켜기/끄기
+  teamCount: 3,                   // 2 또는 3 모둠
+  bigScreen: false                // 수업용 큰 화면
+};
+
+const TEAMS = [
+  { id: 0, name: '1모둠', color: '#E53935', bg: '#FFEBEE' },
+  { id: 1, name: '2모둠', color: '#1E88E5', bg: '#E3F2FD' },
+  { id: 2, name: '3모둠', color: '#43A047', bg: '#E8F5E9' }
+];
+
+const PEN_COLORS = [
+  { k: 'red',    ko: '빨강', c: '#E53935' },
+  { k: 'blue',   ko: '파랑', c: '#1E88E5' },
+  { k: 'green',  ko: '초록', c: '#43A047' },
+  { k: 'purple', ko: '보라', c: '#8E24AA' },
+  { k: 'orange', ko: '주황', c: '#FF8F00' }
+];
+
+const PHRASES = [
+  '별빛 축제에 놀러 와요!',
+  '안녕, 반가워요!',
+  '함께 춤춰요!',
+  '반짝 선물이 왔어요!'
+];
+
+function repeatTotalRuns(presses){
+  if (presses >= 5) return Infinity;
+  if (presses <= 0) return 1;
+  return REPEAT_RULE.extraRuns ? (1 + presses) : presses;
+}
+function pressesForRuns(totalRuns){
+  if (totalRuns === Infinity) return 5;
+  if (totalRuns <= 1) return 0;
+  return REPEAT_RULE.extraRuns ? Math.max(1, totalRuns - 1) : totalRuns;
+}
+
+/* =========================================================================
+   2. 명령 정의 및 원본 인라인 SVG (이모지·외부 이미지 없음)
+   ========================================================================= */
+const CMD = {
+  F:   { ko:'앞으로',   sp:'앞으로',         say:'앞으로 한 칸 가요',       btn:'앞으로 버튼',       c:'#43A047', dk:'#2E7D32', ink:'#fff' },
+  B:   { ko:'뒤로',     sp:'뒤로',           say:'뒤로 한 칸 가요',         btn:'뒤로 버튼',         c:'#E53935', dk:'#B71C1C', ink:'#fff' },
+  L:   { ko:'왼쪽',     sp:'왼쪽으로 돌기',  say:'제자리에서 왼쪽으로 돌아요',   btn:'왼쪽 돌기 버튼',    c:'#FDD835', dk:'#F9A825', ink:'#4E342E' },
+  R:   { ko:'오른쪽',   sp:'오른쪽으로 돌기', say:'제자리에서 오른쪽으로 돌아요', btn:'오른쪽 돌기 버튼',  c:'#1E88E5', dk:'#1565C0', ink:'#fff' },
+  D:   { ko:'춤추기',   sp:'춤추기',         say:'신나게 춤을 춰요',        btn:'춤추기 버튼',       c:'#EC407A', dk:'#AD1457', ink:'#fff' },
+  V:   { ko:'목소리',   sp:'목소리 들려주기', say:'녹음한 말을 들려줘요',     btn:'녹음 버튼',         c:'#00897B', dk:'#00695C', ink:'#fff' },
+  REC: { ko:'녹음',     sp:'녹음',           say:'목소리를 녹음해요',       btn:'녹음 버튼',         c:'#00897B', dk:'#00695C', ink:'#fff' },
+  REP: { ko:'반복',     sp:'반복',           say:'명령을 똑같이 또 해요',   btn:'반복 버튼',         c:'#8E24AA', dk:'#6A1B9A', ink:'#fff' },
+  GO:  { ko:'시작',     sp:'시작',           say:'로봇을 움직여요',         btn:'시작 버튼',         c:'#FF8F00', dk:'#E65100', ink:'#fff' },
+  X:   { ko:'지우기',   sp:'지우기',         say:'명령을 지워요',           btn:'지우기 버튼',       c:'#78909C', dk:'#546E7A', ink:'#fff' }
+};
+
+const ARROW_PATH = {
+  F:   '<path d="M24 5 41 24H31v19H17V24H7z" fill="INK"/>',
+  B:   '<path d="M24 43 41 24H31V5H17v19H7z" fill="INK"/>',
+  L:   '<path d="M35 42V26a10 10 0 0 0-10-10h-6" stroke="INK" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M5 16 19 5v22z" fill="INK"/>',
+  R:   '<path d="M13 42V26a10 10 0 0 1 10-10h6" stroke="INK" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M43 16 29 5v22z" fill="INK"/>',
+  GO:  '<path d="M14 7 41 24 14 41z" fill="INK" stroke="INK" stroke-width="4" stroke-linejoin="round"/>',
+  STOP:'<rect x="11" y="11" width="26" height="26" rx="5" fill="INK"/>',
+  X:   '<path d="M11 11 37 37M37 11 11 37" stroke="INK" stroke-width="7.5" stroke-linecap="round"/>',
+  D:   '<path d="M18 35V13l19-4v22" stroke="INK" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="35.5" r="5.5" fill="INK"/><circle cx="32.5" cy="31.5" r="5.5" fill="INK"/>',
+  REC: '<rect x="17" y="7" width="14" height="21" rx="7" fill="INK"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7M17 43h14" stroke="INK" stroke-width="4.2" fill="none" stroke-linecap="round"/>',
+  V:   '<path d="M8 10h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H21l-9 7v-7H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="INK"/><path d="M16 19h16M16 26h10" stroke="#00695C" stroke-width="3.6" stroke-linecap="round"/>',
+  REP: '<path d="M11 22a13 13 0 0 1 22-9" stroke="INK" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M36 7l3 10-10-2z" fill="INK"/><path d="M37 26a13 13 0 0 1-22 9" stroke="INK" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M12 41l-3-10 10 2z" fill="INK"/>'
+};
+
+function arrowSVG(k, inkOverride){
+  const ink = inkOverride || (CMD[k] ? CMD[k].ink : '#fff');
+  const p = (ARROW_PATH[k] || ARROW_PATH.F).replace(/INK/g, ink);
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
+}
+function cvars(k){
+  const m = CMD[k] || CMD.F;
+  return `--c:${m.c};--dk:${m.dk};--inkc:${m.ink}`;
+}
+
+/* 원본 캐릭터·아이콘 SVG (반짝마을 별빛 축제) */
+const BOT_INNER = `
+  <ellipse cx="0" cy="5" rx="43" ry="45" fill="#000" opacity=".11"/>
+  <rect x="-46" y="-22" width="11" height="38" rx="5" fill="#455A64"/>
+  <rect x="35" y="-22" width="11" height="38" rx="5" fill="#455A64"/>
+  <rect x="-39" y="-39" width="78" height="82" rx="20" fill="#FFFDF8" stroke="#B0BEC5" stroke-width="3.2"/>
+  <rect x="-31" y="-35" width="62" height="25" rx="12" fill="#37474F"/>
+  <circle cx="-13" cy="-22.5" r="8.5" fill="#FFA726"/><circle cx="13" cy="-22.5" r="8.5" fill="#FFA726"/>
+  <circle cx="-10.5" cy="-25" r="2.8" fill="#fff"/><circle cx="15.5" cy="-25" r="2.8" fill="#fff"/>
+  <circle cx="0" cy="13" r="8.5" fill="#FF8F00"/><path d="M-2.8 8.5 4.8 13-2.8 17.5z" fill="#fff"/>
+  <circle cx="0" cy="-2" r="4.2" fill="#43A047"/><circle cx="-14.5" cy="13" r="4.2" fill="#FDD835"/>
+  <circle cx="14.5" cy="13" r="4.2" fill="#1E88E5"/><circle cx="0" cy="28" r="4.2" fill="#E53935"/>
+  <path d="M0-51 4-43 12-42 6-37 7.5-30 0-34-7.5-30-6-37-12-42-4-43z" fill="#FFD54F" stroke="#F57C00" stroke-width="1.6"/>
+`;
+const BOT_SVG = `<svg viewBox="-52 -54 104 106">${BOT_INNER}</svg>`;
+
+const SVG_ART = {
+  flag: `<svg viewBox="0 0 100 100"><ellipse cx="34" cy="90" rx="18" ry="5" fill="#000" opacity=".14"/><rect x="30" y="12" width="7" height="78" rx="3" fill="#8D6E63"/><path d="M37 14h46l-10 15 10 15H37z" fill="#FF7043"/><path d="M56 20l2.6 5.4 6 .8-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.8z" fill="#FFF176"/><circle cx="33.5" cy="12" r="6" fill="#FFD54F"/></svg>`,
+  rock: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="38" ry="7" fill="#000" opacity=".14"/><path d="M15 86 22 48 40 28 64 25 81 42 87 67 80 86z" fill="#90A4AE"/><path d="M40 28 50 52 81 42M50 52 44 86M22 48 50 52" stroke="#607D8B" stroke-width="3" fill="none"/><path d="M40 30 61 27 67 35 46 41z" fill="#CFD8DC"/></svg>`,
+  candy: `<svg viewBox="0 0 100 100"><path d="M50 12l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#FFD54F" stroke="#F57C00" stroke-width="4"/><circle cx="42" cy="48" r="4" fill="#5D4037"/><circle cx="58" cy="48" r="4" fill="#5D4037"/><path d="M44 58q6 5 12 0" stroke="#5D4037" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+  thief: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="30" ry="6" fill="#000" opacity=".13"/><path d="M22 76c0-26 10-48 28-48s28 22 28 48l-10-8-9 8-9-8-9 8-9-8z" fill="#7E57C2"/><rect x="26" y="42" width="48" height="14" rx="7" fill="#311B92"/><circle cx="40" cy="49" r="4.5" fill="#FFF176"/><circle cx="60" cy="49" r="4.5" fill="#FFF176"/><path d="M72 22v28M72 22h16l-4 7 4 7H72z" fill="#FF7043" stroke="#5D4037" stroke-width="2.5"/></svg>`,
+  rabbit: `<svg viewBox="0 0 100 100"><ellipse cx="38" cy="26" rx="9" ry="20" fill="#FFF3E0" stroke="#BCAAA4" stroke-width="3"/><ellipse cx="62" cy="26" rx="9" ry="20" fill="#FFF3E0" stroke="#BCAAA4" stroke-width="3"/><ellipse cx="38" cy="28" rx="4" ry="12" fill="#FFAB91"/><ellipse cx="62" cy="28" rx="4" ry="12" fill="#FFAB91"/><circle cx="50" cy="60" r="26" fill="#FFF3E0" stroke="#BCAAA4" stroke-width="3"/><circle cx="40" cy="56" r="4" fill="#3E2723"/><circle cx="60" cy="56" r="4" fill="#3E2723"/><circle cx="50" cy="64" r="4" fill="#FF8A65"/><path d="M44 72q6 5 12 0" stroke="#5D4037" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  cat: `<svg viewBox="0 0 100 100"><path d="M26 42 22 18 44 32zM74 42 78 18 56 32z" fill="#FFE082" stroke="#F57C00" stroke-width="3"/><circle cx="50" cy="58" r="27" fill="#FFE082" stroke="#F57C00" stroke-width="3"/><circle cx="40" cy="54" r="4" fill="#3E2723"/><circle cx="60" cy="54" r="4" fill="#3E2723"/><path d="M46 63l4 4 4-4M32 62h-12M32 68h-10M68 62h12M68 68h10" stroke="#5D4037" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  puppy: `<svg viewBox="0 0 100 100"><ellipse cx="24" cy="54" rx="11" ry="19" fill="#BCAAA4" stroke="#6D4C41" stroke-width="3"/><ellipse cx="76" cy="54" rx="11" ry="19" fill="#BCAAA4" stroke="#6D4C41" stroke-width="3"/><circle cx="50" cy="56" r="26" fill="#EFEBE9" stroke="#8D6E63" stroke-width="3"/><circle cx="40" cy="52" r="4" fill="#3E2723"/><circle cx="60" cy="52" r="4" fill="#3E2723"/><ellipse cx="50" cy="61" rx="6" ry="4.5" fill="#4E342E"/><path d="M44 70q6 5 12 0" stroke="#4E342E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  bird: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="26" fill="#81D4FA" stroke="#0288D1" stroke-width="3"/><path d="M24 54q-12-8-10 8 8 6 12 2M76 54q12-8 10 8-8 6-12 2" fill="#4FC3F7" stroke="#0288D1" stroke-width="3"/><circle cx="41" cy="50" r="4" fill="#263238"/><circle cx="59" cy="50" r="4" fill="#263238"/><path d="M44 58h12l-6 9z" fill="#FFB300"/><path d="M46 28l4-10 4 10" fill="#4FC3F7" stroke="#0288D1" stroke-width="3"/></svg>`,
+  bakery: `<svg viewBox="0 0 100 100"><rect x="16" y="42" width="68" height="44" rx="8" fill="#FFF3E0" stroke="#8D6E63" stroke-width="3.5"/><path d="M12 44 20 22h60l8 22z" fill="#FF7043" stroke="#BF360C" stroke-width="3"/><rect x="40" y="58" width="20" height="28" rx="4" fill="#8D6E63"/><ellipse cx="50" cy="34" rx="16" ry="8" fill="#FFD54F"/></svg>`,
+  flowershop: `<svg viewBox="0 0 100 100"><rect x="16" y="42" width="68" height="44" rx="8" fill="#F1F8E9" stroke="#558B2F" stroke-width="3.5"/><path d="M12 44 20 22h60l8 22z" fill="#EC407A" stroke="#AD1457" stroke-width="3"/><circle cx="50" cy="64" r="10" fill="#FFD54F"/><circle cx="50" cy="50" r="7" fill="#F48FB1"/><circle cx="62" cy="60" r="7" fill="#F48FB1"/><circle cx="38" cy="60" r="7" fill="#F48FB1"/><circle cx="50" cy="76" r="7" fill="#F48FB1"/></svg>`,
+  library: `<svg viewBox="0 0 100 100"><rect x="16" y="38" width="68" height="48" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="3.5"/><path d="M12 40 50 16 88 40z" fill="#42A5F5" stroke="#1565C0" stroke-width="3"/><rect x="28" y="54" width="18" height="24" rx="2" fill="#FFF" stroke="#1565C0" stroke-width="2.5"/><rect x="54" y="54" width="18" height="24" rx="2" fill="#FFF" stroke="#1565C0" stroke-width="2.5"/></svg>`,
+  box: `<svg viewBox="0 0 100 100"><rect x="18" y="30" width="64" height="54" rx="8" fill="#FFCA28" stroke="#E65100" stroke-width="3.5"/><rect x="44" y="30" width="12" height="54" fill="#E53935"/><rect x="18" y="50" width="64" height="12" fill="#E53935"/><path d="M50 30c-14-16-24-4-12 0M50 30c14-16 24-4 12 0" fill="none" stroke="#E53935" stroke-width="5" stroke-linecap="round"/></svg>`,
+  flower: `<svg viewBox="0 0 100 100"><path d="M50 54v34" stroke="#43A047" stroke-width="7" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="10" ry="5" fill="#66BB6A"/><circle cx="50" cy="24" r="13" fill="#FF8A65"/><circle cx="68" cy="38" r="13" fill="#FF8A65"/><circle cx="60" cy="56" r="13" fill="#FF8A65"/><circle cx="40" cy="56" r="13" fill="#FF8A65"/><circle cx="32" cy="38" r="13" fill="#FF8A65"/><circle cx="50" cy="42" r="13" fill="#FFD54F"/></svg>`,
+  lantern: `<svg viewBox="0 0 100 100"><path d="M50 10v14" stroke="#5D4037" stroke-width="5"/><rect x="30" y="24" width="40" height="48" rx="16" fill="#FFD54F" stroke="#F57C00" stroke-width="4"/><rect x="34" y="20" width="32" height="8" rx="3" fill="#5D4037"/><rect x="34" y="70" width="32" height="8" rx="3" fill="#5D4037"/><path d="M50 34l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#FFFDE7"/><path d="M50 78v12" stroke="#E53935" stroke-width="5" stroke-linecap="round"/></svg>`,
+  cake: `<svg viewBox="0 0 100 100"><rect x="18" y="48" width="64" height="36" rx="8" fill="#F8BBD0" stroke="#AD1457" stroke-width="3.5"/><path d="M18 58q10 10 20 0t20 0 24 0v-10H18z" fill="#FFF"/><rect x="46" y="26" width="8" height="22" rx="2" fill="#42A5F5"/><path d="M50 12c6 6 6 12 0 14-6-2-6-8 0-14z" fill="#FFB300"/></svg>`,
+  balloon: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="38" rx="24" ry="28" fill="#42A5F5" stroke="#1565C0" stroke-width="3.5"/><ellipse cx="42" cy="28" rx="6" ry="9" fill="#BBDEFB" opacity=".75"/><path d="M45 66h10l-5 6z" fill="#1565C0"/><path d="M50 72q-8 10 4 18" stroke="#8D6E63" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+  stage: `<svg viewBox="0 0 100 100"><rect x="10" y="60" width="80" height="24" rx="6" fill="#FF8F00" stroke="#E65100" stroke-width="3.5"/><path d="M16 60V24h68v36" fill="none" stroke="#8E24AA" stroke-width="6"/><path d="M50 22l4 9 10 1.2-7.2 6.8 1.8 9.8-8.6-4.8-8.6 4.8 1.8-9.8-7.2-6.8 10-1.2z" fill="#FFD54F" stroke="#F57C00" stroke-width="2.5"/></svg>`,
+  tree: `<svg viewBox="0 0 100 100"><rect x="43" y="64" width="14" height="24" rx="3" fill="#795548"/><circle cx="50" cy="42" r="24" fill="#66BB6A" stroke="#2E7D32" stroke-width="3"/><circle cx="34" cy="52" r="16" fill="#43A047"/><circle cx="66" cy="52" r="16" fill="#43A047"/><path d="M50 24l3 6 6.5 1-4.8 4.5 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5-4.8-4.5 6.5-1z" fill="#FFE03D"/></svg>`,
+  baton: `<svg viewBox="0 0 100 100"><g transform="rotate(-35 50 50)"><rect x="16" y="40" width="68" height="20" rx="10" fill="#FF7043" stroke="#BF360C" stroke-width="3.5"/><rect x="38" y="40" width="24" height="20" fill="#FFE03D"/></g></svg>`,
+  finish: `<svg viewBox="0 0 100 100"><rect x="14" y="18" width="8" height="70" rx="3" fill="#5D4037"/><rect x="78" y="18" width="8" height="70" rx="3" fill="#5D4037"/><rect x="22" y="24" width="56" height="22" fill="#fff" stroke="#37474F" stroke-width="3"/><rect x="22" y="24" width="14" height="11" fill="#37474F"/><rect x="50" y="24" width="14" height="11" fill="#37474F"/><rect x="36" y="35" width="14" height="11" fill="#37474F"/><rect x="64" y="35" width="14" height="11" fill="#37474F"/></svg>`,
+  inst_xylo: `<svg viewBox="0 0 100 100"><rect x="14" y="22" width="14" height="58" rx="5" fill="#E53935"/><rect x="33" y="28" width="14" height="48" rx="5" fill="#FFB300"/><rect x="52" y="34" width="14" height="38" rx="5" fill="#43A047"/><rect x="71" y="40" width="14" height="28" rx="5" fill="#1E88E5"/></svg>`,
+  inst_drum: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="36" rx="32" ry="12" fill="#FFF8E1" stroke="#E65100" stroke-width="4"/><path d="M18 36v28c0 8 14 14 32 14s32-6 32-14V36" fill="#FF7043" stroke="#BF360C" stroke-width="4"/><path d="M24 44l14 26 12-26 12 26 14-26" stroke="#FFE03D" stroke-width="4" fill="none"/></svg>`,
+  inst_bell: `<svg viewBox="0 0 100 100"><path d="M50 18c-16 0-24 14-24 30v16l-8 10h64l-8-10V48c0-16-8-30-24-30z" fill="#FFD54F" stroke="#F57C00" stroke-width="4"/><circle cx="50" cy="80" r="8" fill="#E65100"/></svg>`,
+  inst_harp: `<svg viewBox="0 0 100 100"><path d="M26 82V24c0-8 12-10 26-4s24 16 24 34c0 16-10 28-24 28z" fill="none" stroke="#8E24AA" stroke-width="7"/><path d="M38 22v60M49 24v58M60 32v50" stroke="#FFB300" stroke-width="3.5"/></svg>`
+};
+
+const ICON = {
+  home: `<svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#5D4037"/></svg>`,
+  listen: `<svg viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2z" fill="#1E88E5"/><path d="M14.5 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" stroke="#1E88E5" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+  help: `<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#FFB300"/><rect x="8" y="19" width="8" height="3" rx="1.2" fill="#795548"/></svg>`,
+  son: `<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="#43A047"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" stroke="#43A047" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+  soff: `<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="#9E9E9E"/><path d="M16 9l6 6M22 9l-6 6" stroke="#E53935" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="#5D4037" stroke-width="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  star: `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.2 6.8 1-5 4.8 1.2 6.8L12 17.6 6 20.8l1.2-6.8-5-4.8 6.8-1z" fill="#FFC107" stroke="#F57C00" stroke-width="1.2"/></svg>`,
+  check: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#43A047"/><path d="M6.5 12.5 10.2 16 17.5 8.5" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  hand: `<svg viewBox="0 0 64 64"><path d="M24 30V11a4.5 4.5 0 0 1 9 0v15l15 3a6 6 0 0 1 4.6 7l-3.4 18a7 7 0 0 1-6.8 5.6H26a7 7 0 0 1-5.8-3.1l-9.5-14a4.4 4.4 0 0 1 6.8-5.6L24 41z" fill="#FFCC80" stroke="#795548" stroke-width="3.5" stroke-linejoin="round"/><circle cx="28.5" cy="11" r="6" fill="none" stroke="#FFB300" stroke-width="3"/></svg>`,
+  spark: `<svg viewBox="0 0 32 32"><path d="M16 2l3.5 10.5L30 16l-10.5 3.5L16 30l-3.5-10.5L2 16l10.5-3.5z" fill="#FFC107"/></svg>`,
+  again: `<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 1 2 5" stroke="#2E7D32" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M5 6v6h6" stroke="#2E7D32" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  grid: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#1E88E5"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#43A047"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#FF8F00"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#EC407A"/></svg>`,
+  // 촉구 단계별 아이콘 (0~5)
+  p0: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/><path d="M18 7l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z" fill="#FFC107"/></svg>`,
+  p1: `<svg viewBox="0 0 36 36"><rect x="4" y="6" width="28" height="20" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2.5"/><path d="M12 26l-4 6 9-6" fill="#E3F2FD" stroke="#1E88E5" stroke-width="2.5"/><path d="M11 14h14M11 19h9" stroke="#1565C0" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  p2: `<svg viewBox="0 0 36 36"><path d="M4 18s5-9 14-9 14 9 14 9-5 9-14 9S4 18 4 18z" fill="#FFF8E1" stroke="#F57C00" stroke-width="2.5"/><circle cx="18" cy="18" r="5" fill="#F57C00"/></svg>`,
+  p3: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#FFF3E0" stroke="#FB8C00" stroke-width="2.5"/><path d="M15 26V12a2.5 2.5 0 0 1 5 0v7l6 1.5a3 3 0 0 1 2 3.5l-1.5 6H15z" fill="#FFCC80" stroke="#795548" stroke-width="1.8"/></svg>`,
+  p4: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#F3E5F5" stroke="#8E24AA" stroke-width="2.5"/><rect x="10" y="10" width="16" height="16" rx="4" fill="#CE93D8" stroke="#6A1B9A" stroke-width="2"/><circle cx="15" cy="16" r="2" fill="#fff"/><circle cx="21" cy="16" r="2" fill="#fff"/></svg>`,
+  p5: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/><circle cx="13" cy="14" r="4" fill="#43A047"/><circle cx="23" cy="14" r="4" fill="#FF8F00"/><path d="M7 27c1-5 11-5 12 0M17 27c1-5 11-5 12 0" fill="#81C784" stroke="#2E7D32" stroke-width="1.8"/></svg>`,
+  // 단원 아이콘
+  u1: BOT_SVG,
+  u2: `<svg viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="8" fill="#FFFDF5" stroke="#BCAAA4" stroke-width="3"/><path d="M17 3v42M31 3v42M3 17h42M3 31h42" stroke="#D7CCC8" stroke-width="2"/><path d="M14 38V24h20V12" stroke="#1E88E5" stroke-width="4" fill="none" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="34" cy="12" r="5" fill="#FF7043"/></svg>`,
+  u3: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#F3E5F5" stroke="#8E24AA" stroke-width="3"/><path d="M13 22a11 11 0 0 1 20-7" stroke="#8E24AA" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M35 10l2 8-8-1.5z" fill="#8E24AA"/><path d="M35 26a11 11 0 0 1-20 7" stroke="#8E24AA" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M13 38l-2-8 8 1.5z" fill="#8E24AA"/></svg>`,
+  u4: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#E0F2F1" stroke="#00897B" stroke-width="3"/><rect x="19" y="10" width="10" height="16" rx="5" fill="#00897B"/><path d="M14 23a10 10 0 0 0 20 0M24 33v6M18 39h12" stroke="#00897B" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>`,
+  u5: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#FFF8E1" stroke="#F9A825" stroke-width="3"/><path d="M24 7l4.6 9.8 10.6 1.4-7.8 7.4 1.9 10.6L24 31.2l-9.3 5 1.9-10.6-7.8-7.4 10.6-1.4z" fill="#FFD54F" stroke="#F57C00" stroke-width="2"/></svg>`
+};
+
+const PROMPT_META = [
+  { lv:0, name:'스스로',   ic:'p0' },
+  { lv:1, name:'말',       ic:'p1' },
+  { lv:2, name:'보기',     ic:'p2' },
+  { lv:3, name:'가리키기', ic:'p3' },
+  { lv:4, name:'시범',     ic:'p4' },
+  { lv:5, name:'함께',     ic:'p5' }
+];
+
+/* =========================================================================
+   3. 소리 및 한국어 음성 안내 (Web Audio + speechSynthesis)
+   ========================================================================= */
+let soundOn = true, AC = null, VOICE = null, lastInstr = '';
+function getAC(){
+  if (!soundOn) return null;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function tone(seq){
+  const ac = getAC(); if (!ac) return;
+  try {
+    let t = ac.currentTime;
+    seq.forEach(([f, d, type, vol]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.24, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + d + 0.02);
+      t += d * 0.82;
+    });
+  } catch (e) {}
+}
+const sPress  = () => tone([[740, .06, 'sine', .18]]);
+const sDel    = () => tone([[480, .08, 'triangle', .18]]);
+const sGood   = () => tone([[659, .11], [880, .16]]);
+const sGentle = () => tone([[330, .14, 'triangle', .16], [294, .16, 'triangle', .14]]);
+const sWin    = () => tone([[523, .12], [659, .12], [784, .12], [1047, .28]]);
+const sStep   = () => tone([[520, .08, 'triangle', .18], [620, .08, 'triangle', .18]]);
+const sTurn   = () => tone([[440, .1, 'triangle', .18], [554, .12, 'triangle', .18]]);
+const sDance  = () => tone([[523, .1, 'triangle'], [659, .1, 'triangle'], [784, .1, 'triangle'], [659, .1, 'triangle'], [880, .16, 'triangle']]);
+
+const NOTE_FREQ = { C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, B5:987.77, C6:1046.50 };
+function playInstNote(noteName, inst){
+  const f = NOTE_FREQ[noteName] || 523.25;
+  if (inst === 'drum') tone([[160, .12, 'triangle', .32], [110, .16, 'sine', .28]]);
+  else if (inst === 'bell') tone([[f, .32, 'sine', .24], [f * 2, .16, 'sine', .1]]);
+  else if (inst === 'harp') tone([[f, .24, 'triangle', .22], [f * 1.25, .2, 'sine', .15]]);
+  else tone([[f, .22, 'triangle', .26]]);
+}
+
+const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
+function loadVoice(){
+  if (!hasTTS) return;
+  try {
+    const vs = speechSynthesis.getVoices();
+    VOICE = vs.find(v => /^ko[-_]KR/i.test(v.lang) && /google|yuna|heami|sun-?hi|female/i.test(v.name))
+         || vs.find(v => /^ko[-_]KR/i.test(v.lang))
+         || vs.find(v => /^ko/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if (hasTTS){ loadVoice(); try { speechSynthesis.addEventListener('voiceschanged', loadVoice); } catch (e) {} }
+function say(text, delay){
+  if (!soundOn || !hasTTS || !text) return;
+  const run = () => {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; if (VOICE) u.voice = VOICE;
+      u.rate = 0.88; u.pitch = 1.08;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+  if (delay) setTimeout(run, delay); else run();
+}
+function instr(text, delay){ lastInstr = text; say(text, delay); }
+
+/* =========================================================================
+   4. 녹음기 (MediaRecorder, 최대 30초, 메모리 전용, 마이크 거부 시 말풍선 대체)
+   ========================================================================= */
+const Voice = {
+  blobUrl: null,
+  phrase: PHRASES[0],
+  hasAudio: false,
+  hasChosen: false,
+  recording: false,
+  rec: null,
+  stream: null,
+  chunks: [],
+  sec: 0,
+  timer: null,
+  audioEl: null,
+
+  resetForProblem(){
+    this.stopRec(true);
+    this.hasChosen = this.hasAudio; // 이미 녹음한 목소리가 있으면 이어서 쓸 수 있음
+  },
+  clearAll(){
+    this.stopRec(true);
+    if (this.blobUrl){ try { URL.revokeObjectURL(this.blobUrl); } catch (e) {} this.blobUrl = null; }
+    this.hasAudio = false;
+    this.hasChosen = false;
+  },
+  async startRec(onUpdate, onFallback){
+    if (this.recording) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+      if (onFallback) onFallback();
+      return;
+    }
+    const req = this.req = (this.req || 0) + 1;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // 마이크가 준비되기 전에 손을 뗐거나 화면을 떠났으면 녹음하지 않고 마이크를 바로 끈다
+      if (req !== this.req){ stream.getTracks().forEach(t => t.stop()); return; }
+      this.stream = stream;
+      this.chunks = [];
+      this.rec = new MediaRecorder(this.stream);
+      this.rec.ondataavailable = e => { if (e.data && e.data.size > 0) this.chunks.push(e.data); };
+      this.rec.onstop = () => {
+        if (this.chunks.length){
+          if (this.blobUrl){ try { URL.revokeObjectURL(this.blobUrl); } catch (e) {} }
+          const blob = new Blob(this.chunks, { type: this.rec.mimeType || 'audio/webm' });
+          this.blobUrl = URL.createObjectURL(blob);
+          this.hasAudio = true;
+          this.hasChosen = true;
+          sGood();
+        }
+        if (this.stream){ this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+        this.recording = false;
+        if (onUpdate) onUpdate();
+      };
+      this.recording = true;
+      this.sec = 0;
+      this.rec.start();
+      if (onUpdate) onUpdate();
+      this.timer = setInterval(() => {
+        this.sec++;
+        if (onUpdate) onUpdate();
+        if (this.sec >= 30) this.stopRec();
+      }, 1000);
+    } catch (err) {
+      this.recording = false;
+      if (this.stream){ this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+      if (onFallback) onFallback();
+    }
+  },
+  stopRec(silent){
+    if (this.timer){ clearInterval(this.timer); this.timer = null; }
+    if (this.rec && this.recording){
+      try { this.rec.stop(); } catch (e) {}
+    } else if (this.stream){
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = null;
+    }
+    this.recording = false;
+    if (silent){
+      this.req = (this.req || 0) + 1;
+      if (this.rec) this.rec.onstop = null;
+      if (this.stream){ this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+    }
+  },
+  cancelPending(){ this.req = (this.req || 0) + 1; },
+  pickPhrase(p){
+    this.phrase = p;
+    this.hasAudio = false;
+    this.hasChosen = true;
+    sGood();
+    say(p);
+  },
+  play(showBubbleFn){
+    const label = this.hasAudio ? '내 목소리가 나와요!' : this.phrase;
+    if (showBubbleFn) showBubbleFn(label);
+    if (!soundOn) return Promise.resolve();
+    if (this.hasAudio && this.blobUrl){
+      return new Promise(res => {
+        try {
+          if (this.audioEl){ this.audioEl.pause(); }
+          const a = new Audio(this.blobUrl);
+          this.audioEl = a;
+          const done = () => res();
+          a.onended = done; a.onerror = done;
+          setTimeout(done, 4000 * Math.max(SPEED, 0.2));
+          a.play().catch(done);
+        } catch (e) { res(); }
+      });
+    }
+    say(this.phrase);
+    return sleep(900);
+  }
+};
+
+/* =========================================================================
+   5. 공통 유틸리티 & 시뮬레이터
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const PRAISE = ['잘했어요!', '최고예요!', '멋져요!', '반짝반짝 잘했어요!'];
+let SPEED = 1;
+const sleep = ms => new Promise(r => setTimeout(r, Math.max(10, ms * SPEED)));
+function setSpeed(k){
+  SPEED = k;
+  document.documentElement.style.setProperty('--mv', (0.68 * k) + 's');
+  document.documentElement.style.setProperty('--tv', (0.78 * k) + 's');
+}
+function showScreen(id){
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $('#ov').classList.remove('on');
+  $('#selModal').classList.remove('on');
+  $('#phraseModal').classList.remove('on');
+  $('#setModal').classList.remove('on');
+  Prompt.hideHand();
+  requestAnimationFrame(fitBoard);
+}
+function flash(el, cls, ms){
+  if (!el) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), ms || 1000);
+}
+function burstEl(el){
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const cols = ['#FFC107', '#FF7043', '#66BB6A', '#42A5F5', '#EC407A'];
+  for (let i = 0; i < 8; i++){
+    const d = document.createElement('div');
+    d.className = 'burst';
+    d.innerHTML = ICON.spark.replace('#FFC107', cols[i % cols.length]);
+    const a = (i / 8) * Math.PI * 2;
+    d.style.left = (cx - 22) + 'px'; d.style.top = (cy - 22) + 'px';
+    d.style.setProperty('--dx', Math.cos(a) * 170 + 'px');
+    d.style.setProperty('--dy', Math.sin(a) * 170 + 'px');
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1100);
+  }
+}
+
+/* 격자 이동 & 시뮬레이션 */
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+function edgeKey(x1, y1, x2, y2){
+  return (x1 < x2 || (x1 === x2 && y1 < y2)) ? `${x1},${y1}-${x2},${y2}` : `${x2},${y2}-${x1},${y1}`;
+}
+function startSt(P){ return { x: P.s[0], y: P.s[1], d: P.s[2] || 0 }; }
+
+function step(st, c, P){
+  const { x, y, d } = st;
+  if (c === 'L') return { x, y, d: (d + 3) % 4 };
+  if (c === 'R') return { x, y, d: (d + 1) % 4 };
+  if (c === 'D' || c === 'V') return { x, y, d };
+  const s = c === 'F' ? 1 : -1;
+  const nx = x + DX[d] * s, ny = y + DY[d] * s;
+  if (nx < 0 || ny < 0 || nx >= P.n || ny >= P.n) return { x, y, d, crash: 'wall', nx, ny };
+  if ((P.rocks || []).some(r => r[0] === nx && r[1] === ny)) return { x, y, d, crash: 'rock', nx, ny };
+  if (P.rs && !P.rs.has(nx + ',' + ny)) return { x, y, d, crash: 'off', nx, ny };
+  return { x: nx, y: ny, d, moved: [x, y, nx, ny] };
+}
+
+function expandProg(prog, repPresses){
+  if (!prog || !prog.length) return [];
+  const runs = repeatTotalRuns(repPresses || 0);
+  if (runs === Infinity) return prog.slice(); // 무한 반복은 별도 루프로 실행
+  const out = [];
+  for (let r = 0; r < runs; r++){
+    for (let i = 0; i < prog.length; i++) out.push(prog[i]);
+  }
+  return out;
+}
+
+function checkGoal(P, sim){
+  const st = sim.st;
+  if (P.endless){
+    return sim.repPresses >= 5 && sim.base.length > 0 && (!P.needDance || sim.dances >= P.needDance);
+  }
+  if (P.needRepeat && !(sim.repPresses > 0)) return false;
+  if (P.f && (st.x !== P.f[0] || st.y !== P.f[1])) return false;
+  if (P.endDir != null && st.d !== P.endDir) return false;
+  if (P.needDance && sim.dances < P.needDance) return false;
+  if (P.needVoice && sim.voices < 1) return false;
+  if (P.via && P.via.length){
+    for (const v of P.via){
+      if (!sim.visited.has(v[0] + ',' + v[1])) return false;
+    }
+  }
+  if (P.notes && P.notes.length){
+    if (P.noteOrder){
+      let idx = 0;
+      for (const pos of sim.visitSeq){
+        if (idx < P.notes.length && pos === P.notes[idx].x + ',' + P.notes[idx].y) idx++;
+      }
+      if (idx < P.notes.length) return false;
+    } else {
+      for (const nt of P.notes){
+        if (!sim.visited.has(nt.x + ',' + nt.y)) return false;
+      }
+    }
+  }
+  if (P.spots && P.spots.length){
+    for (const sp of P.spots){
+      if (!sim.visited.has(sp[0] + ',' + sp[1])) return false;
+    }
+  }
+  if (P.goalEdges && P.goalEdges.length){
+    for (const e of P.goalEdges){
+      if (!sim.edges.has(edgeKey(e[0], e[1], e[2], e[3]))) return false;
+    }
+  }
+  return true;
+}
+
+function simulate(P, prog, repPresses){
+  const base = Array.isArray(prog) ? prog : (typeof prog === 'string' ? prog.split('') : []);
+  const expanded = expandProg(base, repPresses || 0);
+  let st = startSt(P);
+  const visited = new Set([st.x + ',' + st.y]);
+  const visitSeq = [st.x + ',' + st.y];
+  const edges = new Set();
+  let dances = 0, voices = 0;
+  for (let i = 0; i < expanded.length; i++){
+    const c = expanded[i];
+    if (c === 'D') dances++;
+    if (c === 'V') voices++;
+    const n = step(st, c, P);
+    if (n.crash){
+      return { st, crash: n.crash, at: i, ok: false, base, repPresses: repPresses || 0, visited, visitSeq, edges, dances, voices };
+    }
+    if (n.moved){
+      edges.add(edgeKey(n.moved[0], n.moved[1], n.moved[2], n.moved[3]));
+      visited.add(n.x + ',' + n.y);
+      visitSeq.push(n.x + ',' + n.y);
+    }
+    st = n;
+  }
+  const sim = { st, crash: null, base, repPresses: repPresses || 0, visited, visitSeq, edges, dances, voices };
+  sim.ok = checkGoal(P, sim);
+  return sim;
+}
+
+function bfs(P, st, allowed, target){
+  const goal = target || P.f;
+  if (!goal) return [];
+  const key = s => s.x + ',' + s.y + ',' + s.d;
+  const seen = new Map([[key(st), null]]);
+  const q = [st];
+  while (q.length){
+    const cur = q.shift();
+    if (cur.x === goal[0] && cur.y === goal[1] && (P.endDir == null || cur.d === P.endDir)){
+      const path = []; let k = key(cur);
+      while (seen.get(k)){ const [pk, c] = seen.get(k); path.unshift(c); k = pk; }
+      return path;
+    }
+    for (const c of allowed){
+      if (c === 'D' || c === 'V') continue;
+      const n = step(cur, c, P);
+      if (n.crash) continue;
+      const k = key(n);
+      if (!seen.has(k)){ seen.set(k, [key(cur), c]); q.push(n); }
+    }
+  }
+  return null;
+}
+
+function bestPath(P, st, allowed){
+  const dirs = (allowed || ['F', 'B', 'L', 'R']).filter(c => ['F', 'B', 'L', 'R'].includes(c));
+  const all = bfs(P, st, dirs);
+  if (!dirs.includes('B')) return all;
+  const fw = bfs(P, st, dirs.filter(c => c !== 'B'));
+  return fw && (!all || fw.length < all.length + 2) ? fw : all;
+}
+
+function solveProblem(P){
+  const base = Array.isArray(P.sol) ? P.sol.slice() : (P.want ? P.want.split('') : []);
+  const rep = P.needRuns ? pressesForRuns(P.needRuns) : 0;
+  return { base, rep };
+}
+
+/* =========================================================================
+   6. 5단원 · 17활동 · 수준별(가/나/다) 문제 데이터 (모두 원본 제작)
+   ========================================================================= */
+function mkRoad(sx, sy, moves){
+  const road = [[sx, sy]];
+  let x = sx, y = sy;
+  for (const m of moves){
+    if (m === 'U') y--; else if (m === 'D') y++; else if (m === 'L') x--; else if (m === 'R') x++;
+    road.push([x, y]);
+  }
+  return { road, end: [x, y] };
+}
+function mkEdges(sx, sy, moves){
+  const edges = [];
+  let x = sx, y = sy;
+  for (const m of moves){
+    let nx = x, ny = y;
+    if (m === 'U') ny--; else if (m === 'D') ny++; else if (m === 'L') nx--; else if (m === 'R') nx++;
+    edges.push([x, y, nx, ny]);
+    x = nx; y = ny;
+  }
+  return { edges, end: [x, y] };
+}
+
+const UNITS = [
+  { id:'u1', no:1, title:'안녕, 로봇',       sub:'춤추기 · 앞으로 · 뒤로',   ic:'u1', acts:['u1_dance','u1_fwd','u1_back','u1_chase'] },
+  { id:'u2', no:2, title:'빙글빙글 길 찾기', sub:'돌기 · 고치기 · 배달',     ic:'u2', acts:['u2_right','u2_left','u2_fix','u2_deliver'] },
+  { id:'u3', no:3, title:'똑같이 또',       sub:'반복 마법 · 춤 파티',     ic:'u3', acts:['u3_rep','u3_count','u3_party'] },
+  { id:'u4', no:4, title:'목소리와 그림',    sub:'녹음 초대장 · 길 그리기',  ic:'u4', acts:['u4_voice','u4_draw'] },
+  { id:'u5', no:5, title:'별빛 축제',       sub:'음악회 · 미션 · 이야기 · 달리기', ic:'u5', acts:['u5_music','u5_mission','u5_story','u5_relay'] }
+];
+
+const ACTIVITIES = {
+  u1_dance:   { u:'u1', title:'함께 춤춰요',     mode:'dance',  ic:'stage',   say:'춤추기 버튼으로 친구에게 인사해요' },
+  u1_fwd:     { u:'u1', title:'앞으로 한 걸음',  mode:'path',   ic:'flower',  say:'앞으로 버튼으로 반짝길을 걸어요' },
+  u1_back:    { u:'u1', title:'뒤로 쏙쏙',       mode:'path',   ic:'candy',   say:'앞으로와 뒤로 버튼으로 별사탕을 주워요' },
+  u1_chase:   { u:'u1', title:'깃발을 찾아라',   mode:'path',   ic:'thief',   say:'바람도둑이 가져간 축제 깃발을 찾아요' },
+  u2_right:   { u:'u2', title:'오른쪽으로 빙글', mode:'path',   ic:'rabbit',  say:'오른쪽으로 돌아 친구에게 가요' },
+  u2_left:    { u:'u2', title:'왼쪽으로 빙글',   mode:'path',   ic:'bakery',  say:'왼쪽과 오른쪽을 구별해 마을을 찾아요' },
+  u2_fix:     { u:'u2', title:'하나만 고쳐요',   mode:'fix',    ic:'flag',    say:'틀린 명령을 찾아 고쳐요' },
+  u2_deliver: { u:'u2', title:'별빛 배달',   mode:'path',   ic:'box',     say:'네 방향으로 축제 상자를 배달해요' },
+  u3_rep:     { u:'u3', title:'반복 마법',       mode:'repeat', ic:'flower',  say:'반복 버튼으로 명령을 짧게 만들어요' },
+  u3_count:   { u:'u3', title:'몇 번 반복할까',  mode:'repeat', ic:'flag',    say:'몇 번 반복할지 맞춰서 도착해요' },
+  u3_party:   { u:'u3', title:'춤 파티',         mode:'repeat', ic:'stage',   say:'반복을 다섯 번 눌러 계속 춤춰요' },
+  u4_voice:   { u:'u4', title:'녹음 초대장',     mode:'voice',  ic:'balloon', say:'목소리를 녹음해서 친구를 초대해요' },
+  u4_draw:    { u:'u4', title:'쓱쓱 길 그리기',  mode:'draw',   ic:'lantern', say:'로봇이 지나간 길에 멋진 선을 그려요' },
+  u5_music:   { u:'u5', title:'소리 칸 음악회',  mode:'music',  ic:'inst_xylo', say:'악기 칸을 밟으며 음악회를 열어요' },
+  u5_mission: { u:'u5', title:'축제 미션 배달',  mode:'path',   ic:'lantern', say:'반짝마을 축제 도우미로 출동해요' },
+  u5_story:   { u:'u5', title:'이야기 만들기',   mode:'story',  ic:'cake',    say:'마을 그림을 놓고 이야기를 만들어요' },
+  u5_relay:   { u:'u5', title:'3모둠 이어달리기',mode:'relay',  ic:'baton',   say:'모둠 친구들과 이어달리기를 해요' }
+};
+
+function buildProblems(){
+  const P = {};
+
+  // === 1단원: 안녕, 로봇 ===
+  P.u1_dance = [
+    // 가 (3x3, 버튼 1개 D, 누르면 바로 춤)
+    [
+      { n:3, s:[1,1,0], decor:[[1,0,'rabbit']], needDance:1, btns:['D'], sol:['D'], txt:'별토끼에게 춤으로 인사해요' },
+      { n:3, s:[1,1,0], decor:[[1,0,'cat']],    needDance:1, btns:['D'], sol:['D'], txt:'달고양이에게 춤으로 인사해요' },
+      { n:3, s:[1,1,0], decor:[[1,0,'puppy']],  needDance:1, btns:['D'], sol:['D'], txt:'구름강아지에게 춤으로 인사해요' },
+      { n:3, s:[1,1,0], decor:[[1,0,'bird']],   needDance:1, btns:['D'], sol:['D'], txt:'해님새에게 춤으로 인사해요' }
+    ],
+    // 나 (4x4, 명령 2~3개 + 시작)
+    [
+      { n:4, s:[1,2,0], f:[1,1], goalArt:'stage', needDance:1, btns:['F','D'], sol:['F','D'], txt:'무대로 한 칸 가서 춤춰요' },
+      { n:4, s:[1,2,0], f:[1,2], goalArt:'stage', needDance:2, btns:['D'],     sol:['D','D'], txt:'춤추기를 두 번 눌러 인사해요' },
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'rabbit',needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'두 칸 가서 별토끼와 춤춰요' },
+      { n:4, s:[2,2,0], f:[2,1], goalArt:'cat',   needDance:2, btns:['F','D'], sol:['F','D','D'], txt:'한 칸 가서 두 번 춤춰요' }
+    ],
+    // 다 (5x5, 명령 4~5개 + 바위)
+    [
+      { n:5, s:[2,4,0], f:[2,2], goalArt:'stage', rocks:[[1,2],[3,2]], needDance:2, btns:['F','B','L','R','D'], sol:['F','F','D','D'], txt:'무대에 가서 두 번 춤춰요' },
+      { n:5, s:[2,4,0], f:[2,1], goalArt:'stage', rocks:[[1,3],[3,1]], needDance:2, btns:['F','B','L','R','D'], sol:['F','F','F','D','D'], txt:'세 칸 가서 신나게 두 번 춤춰요' },
+      { n:5, s:[1,4,0], f:[1,2], goalArt:'rabbit',rocks:[[2,3],[2,2]], needDance:3, btns:['F','B','L','R','D'], sol:['F','F','D','D','D'], txt:'별토끼 앞에서 세 번 춤춰요' },
+      { n:5, s:[0,2,1], f:[3,2], goalArt:'stage', rocks:[[1,1],[2,3]], needDance:2, btns:['F','B','L','R','D'], sol:['F','F','F','D','D'], txt:'무대까지 세 칸 가서 두 번 춤춰요' }
+    ]
+  ];
+
+  P.u1_fwd = [
+    // 가 (3x3, 앞으로 1칸)
+    [
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'flower',  btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별꽃을 만나요' },
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'lantern', btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별등불을 봐요' },
+      { n:3, s:[1,0,2], f:[1,1], goalArt:'candy',   btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별사탕이 있어요' },
+      { n:3, s:[2,1,3], f:[1,1], goalArt:'tree',    btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별나무로 가요' }
+    ],
+    // 나 (4x4, 앞으로 2~3칸)
+    [
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'flower',  btns:['F'], sol:['F','F'], txt:'앞으로 두 칸 가요', road:mkRoad(1,3,'UU').road },
+      { n:4, s:[0,2,1], f:[2,2], goalArt:'lantern', btns:['F'], sol:['F','F'], txt:'앞으로 두 칸 가요', road:mkRoad(0,2,'RR').road },
+      { n:4, s:[2,3,0], f:[2,0], goalArt:'tree',    btns:['F'], sol:['F','F','F'], txt:'앞으로 세 칸 가요', road:mkRoad(2,3,'UUU').road },
+      { n:4, s:[0,1,1], f:[3,1], goalArt:'flower',  btns:['F'], sol:['F','F','F'], txt:'앞으로 세 칸 가요', road:mkRoad(0,1,'RRR').road }
+    ],
+    // 다 (5x5, 앞으로 4칸 + 바위)
+    [
+      { n:5, s:[2,4,0], f:[2,0], goalArt:'flower',  rocks:[[1,2],[3,1]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'칸 수를 세어 별꽃까지 가요' },
+      { n:5, s:[0,2,1], f:[4,2], goalArt:'lantern', rocks:[[2,1],[3,3]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'칸 수를 세어 등불까지 가요' },
+      { n:5, s:[3,0,2], f:[3,4], goalArt:'tree',    rocks:[[2,2],[4,3]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'아래쪽으로 네 칸 가요' },
+      { n:5, s:[4,1,3], f:[0,1], goalArt:'candy',   rocks:[[2,0],[1,2]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'왼쪽 길로 네 칸 가요' }
+    ]
+  ];
+
+  P.u1_back = [
+    // 가 (3x3, 뒤로 1칸)
+    [
+      { n:3, s:[1,0,0], f:[1,1], goalArt:'candy', btns:['B'], sol:['B'], txt:'뒤에 별사탕이 있어요! 뒤로 한 칸' },
+      { n:3, s:[2,1,1], f:[1,1], goalArt:'candy', btns:['B'], sol:['B'], txt:'뒤로 한 칸 가서 별사탕을 주워요' },
+      { n:3, s:[1,1,0], f:[1,2], goalArt:'candy', btns:['B'], sol:['B'], txt:'뒤로 쏙! 별사탕을 주워요' },
+      { n:3, s:[1,1,1], f:[0,1], goalArt:'candy', btns:['B'], sol:['B'], txt:'뒤로 한 칸 가요' }
+    ],
+    // 나 (4x4, 앞/뒤 2~3칸)
+    [
+      { n:4, s:[1,0,0], f:[1,2], goalArt:'candy', btns:['F','B'], sol:['B','B'], txt:'뒤로 두 칸 가요', road:mkRoad(1,0,'DD').road },
+      { n:4, s:[3,1,1], f:[0,1], goalArt:'candy', btns:['F','B'], sol:['B','B','B'], txt:'뒤로 세 칸 가요', road:mkRoad(3,1,'LLL').road },
+      { n:4, s:[1,2,0], f:[1,3], via:[[1,1]], viaArt:'flower', goalArt:'candy', btns:['F','B'], sol:['F','B','B'], txt:'앞에 꽃을 보고 뒤로 별사탕을 주워요', road:[[1,1],[1,2],[1,3]] },
+      { n:4, s:[2,2,0], f:[2,1], via:[[2,3]], viaArt:'candy',  goalArt:'flower',btns:['F','B'], sol:['B','F','F'], txt:'뒤에서 별사탕을 줍고 앞으로 가요', road:[[2,1],[2,2],[2,3]] }
+    ],
+    // 다 (5x5, 앞/뒤 4~6칸 왕복 + 바위)
+    [
+      { n:5, s:[2,0,0], f:[2,4], goalArt:'candy', rocks:[[1,2],[3,3]], btns:['F','B','L','R'], sol:['B','B','B','B'], txt:'뒤로 네 칸 쭉 가요' },
+      { n:5, s:[2,2,0], f:[2,3], via:[[2,0]], viaArt:'flower', goalArt:'candy', rocks:[[1,1],[3,2]], btns:['F','B','L','R'], sol:['F','F','B','B','B'], txt:'앞에 별꽃을 보고 뒤로 내려와요' },
+      { n:5, s:[2,2,0], f:[2,0], via:[[2,4]], viaArt:'candy',  goalArt:'lantern',rocks:[[1,3],[3,1]], btns:['F','B','L','R'], sol:['B','B','F','F','F','F'], txt:'뒤에 별사탕을 줍고 앞으로 쭉 가요' },
+      { n:5, s:[3,2,1], f:[0,2], via:[[4,2]], viaArt:'candy',  goalArt:'flag',  rocks:[[2,1],[2,3]], btns:['F','B','L','R'], sol:['F','B','B','B','B'], txt:'앞에 별사탕을 줍고 뒤로 돌아가요' }
+    ]
+  ];
+
+  P.u1_chase = [
+    // 가 (3x3, 1칸 추격)
+    [
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'thief', btns:['F'], sol:['F'], txt:'바로 앞 바람도둑을 잡아요!' },
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'thief', btns:['F'], sol:['F'], txt:'앞으로 한 칸! 깃발을 되찾아요' },
+      { n:3, s:[1,0,0], f:[1,1], goalArt:'thief', btns:['B'], sol:['B'], txt:'뒤에 숨은 바람도둑을 잡아요!' },
+      { n:3, s:[1,1,0], f:[1,0], goalArt:'thief', btns:['F'], sol:['F'], txt:'앞으로 한 칸 가서 깃발을 찾아요' }
+    ],
+    // 나 (4x4, 2~3칸 1자 추격)
+    [
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'thief', btns:['F','B'], sol:['F','F'], txt:'두 칸 앞 바람도둑을 쫓아가요', road:mkRoad(1,3,'UU').road },
+      { n:4, s:[0,2,1], f:[3,2], goalArt:'thief', btns:['F','B'], sol:['F','F','F'], txt:'세 칸 앞 바람도둑을 잡아요', road:mkRoad(0,2,'RRR').road },
+      { n:4, s:[2,0,0], f:[2,2], goalArt:'thief', btns:['F','B'], sol:['B','B'], txt:'뒤로 두 칸 가서 도둑을 잡아요', road:mkRoad(2,0,'DD').road },
+      { n:4, s:[3,1,1], f:[0,1], goalArt:'thief', btns:['F','B'], sol:['B','B','B'], txt:'뒤로 세 칸 가서 깃발을 찾아요', road:mkRoad(3,1,'LLL').road }
+    ],
+    // 다 (5x5, 4~6칸 + 바위)
+    [
+      { n:5, s:[2,4,0], f:[2,0], goalArt:'thief', rocks:[[1,2],[3,2]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'곧은 길을 달려 바람도둑을 잡아요' },
+      { n:5, s:[0,2,1], f:[4,2], goalArt:'thief', rocks:[[1,1],[3,3]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'끝까지 달려 깃발을 되찾아요' },
+      { n:5, s:[2,1,0], f:[2,4], via:[[2,0]], viaArt:'lantern', goalArt:'thief', rocks:[[1,3],[3,3]], btns:['F','B','L','R'], sol:['F','B','B','B','B'], txt:'앞에 등불을 켜고 뒤로 도둑을 잡아요' },
+      { n:5, s:[1,2,1], f:[4,2], via:[[0,2]], viaArt:'candy',   goalArt:'thief', rocks:[[2,1],[2,3]], btns:['F','B','L','R'], sol:['B','F','F','F','F'], txt:'뒤에 별사탕을 챙겨 앞으로 잡아요' }
+    ]
+  ];
+
+  // === 2단원: 빙글빙글 길 찾기 ===
+  P.u2_right = [
+    // 가 (3x3, 제자리 오른쪽 돌기 1번)
+    [
+      { n:3, s:[1,1,0], f:[1,1], endDir:1, decor:[[2,1,'rabbit']], btns:['R'], sol:['R'], txt:'오른쪽으로 돌아 별토끼를 봐요' },
+      { n:3, s:[1,1,1], f:[1,1], endDir:2, decor:[[1,2,'cat']],    btns:['R'], sol:['R'], txt:'오른쪽으로 돌아 달고양이를 봐요' },
+      { n:3, s:[1,1,2], f:[1,1], endDir:3, decor:[[0,1,'puppy']],  btns:['R'], sol:['R'], txt:'오른쪽으로 돌아 강아지를 봐요' },
+      { n:3, s:[1,1,3], f:[1,1], endDir:0, decor:[[1,0,'bird']],   btns:['R'], sol:['R'], txt:'오른쪽으로 돌아 해님새를 봐요' }
+    ],
+    // 나 (4x4, ㄱ자 오른쪽 3개)
+    [
+      { n:4, s:[1,2,0], f:[2,1], goalArt:'rabbit', btns:['F','R'], sol:['F','R','F'], txt:'앞으로 가고 오른쪽으로 돌아 가요', road:mkRoad(1,2,'UR').road },
+      { n:4, s:[1,1,0], f:[3,1], goalArt:'cat',    btns:['F','R'], sol:['R','F','F'], txt:'오른쪽으로 돌아 두 칸 가요', road:mkRoad(1,1,'RR').road },
+      { n:4, s:[1,1,1], f:[2,2], goalArt:'puppy',  btns:['F','R'], sol:['F','R','F'], txt:'앞으로 가고 오른쪽으로 돌아 가요', road:mkRoad(1,1,'RD').road },
+      { n:4, s:[2,1,2], f:[1,2], goalArt:'bird',   btns:['F','R'], sol:['F','R','F'], txt:'앞으로 가고 오른쪽으로 돌아 가요', road:mkRoad(2,1,'DL').road }
+    ],
+    // 다 (5x5, 5~7개 + 바위)
+    [
+      { n:5, s:[1,4,0], f:[3,2], goalArt:'rabbit', rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 오른쪽으로 돌아 가요' },
+      { n:5, s:[1,3,0], f:[3,3], via:[[1,1]], viaArt:'cat', goalArt:'puppy', rocks:[[2,2],[2,3]], btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F','F'], txt:'달고양이와 강아지를 차례로 만나요' },
+      { n:5, s:[0,3,0], f:[3,1], goalArt:'bird',   rocks:[[1,2],[2,2]], btns:['F','B','L','R'], sol:['F','F','R','F','F','F'], txt:'위로 두 칸, 오른쪽으로 세 칸 가요' },
+      { n:5, s:[1,1,1], f:[2,3], goalArt:'rabbit', rocks:[[1,2],[2,2]], btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F'], txt:'바위를 돌아 별토끼에게 가요' }
+    ]
+  ];
+
+  P.u2_left = [
+    // 가 (3x3, 제자리 왼쪽 돌기 1번)
+    [
+      { n:3, s:[1,1,0], f:[1,1], endDir:3, decor:[[0,1,'bakery']],     btns:['L'], sol:['L'], txt:'왼쪽으로 돌아 빵집을 봐요' },
+      { n:3, s:[1,1,3], f:[1,1], endDir:2, decor:[[1,2,'flowershop']], btns:['L'], sol:['L'], txt:'왼쪽으로 돌아 꽃집을 봐요' },
+      { n:3, s:[1,1,2], f:[1,1], endDir:1, decor:[[2,1,'library']],    btns:['L'], sol:['L'], txt:'왼쪽으로 돌아 별도서관을 봐요' },
+      { n:3, s:[1,1,1], f:[1,1], endDir:0, decor:[[1,0,'stage']],      btns:['L'], sol:['L'], txt:'왼쪽으로 돌아 무대를 봐요' }
+    ],
+    // 나 (4x4, ㄱ자 왼쪽 3개)
+    [
+      { n:4, s:[2,2,0], f:[1,1], goalArt:'bakery',     btns:['F','L','R'], sol:['F','L','F'], txt:'앞으로 가고 왼쪽으로 돌아 빵집에 가요', road:mkRoad(2,2,'UL').road },
+      { n:4, s:[2,1,0], f:[0,1], goalArt:'flowershop', btns:['F','L','R'], sol:['L','F','F'], txt:'왼쪽으로 돌아 꽃집에 가요', road:mkRoad(2,1,'LL').road },
+      { n:4, s:[2,2,1], f:[3,1], goalArt:'library',    btns:['F','L','R'], sol:['F','L','F'], txt:'앞으로 가고 왼쪽으로 돌아 도서관에 가요', road:mkRoad(2,2,'RU').road },
+      { n:4, s:[1,1,2], f:[2,2], goalArt:'stage',      btns:['F','L','R'], sol:['F','L','F'], txt:'앞으로 가고 왼쪽으로 돌아 무대에 가요', road:mkRoad(1,1,'DR').road }
+    ],
+    // 다 (5x5, 좌·우 섞어 5~7개 + 바위)
+    [
+      { n:5, s:[3,4,0], f:[1,2], goalArt:'bakery',     rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'바위를 피해 빵집으로 가요' },
+      { n:5, s:[2,4,0], f:[1,1], goalArt:'flowershop', rocks:[[2,2],[0,3]], btns:['F','B','L','R'], sol:['F','L','F','R','F','F'], txt:'왼쪽, 오른쪽을 섞어 꽃집에 가요' },
+      { n:5, s:[3,4,0], f:[1,0], goalArt:'library',    rocks:[[2,3],[3,1]], btns:['F','B','L','R'], sol:['F','F','L','F','F','R','F','F'], txt:'바위를 피해 별도서관에 가요' },
+      { n:5, s:[4,3,0], f:[1,1], goalArt:'stage',      rocks:[[3,2],[2,2]], btns:['F','B','L','R'], sol:['F','F','L','F','F','F'], txt:'왼쪽으로 돌아 무대에 도착해요' }
+    ]
+  ];
+
+  P.u2_fix = [
+    // 가 (3x3, 마지막 1개 고치기)
+    [
+      { n:3, s:[1,2,0], f:[1,0], goalArt:'flag', bug:'FB', want:'FF', btns:['F'], sol:['F','F'], txt:'마지막 카드를 고쳐 깃발로 가요', road:mkRoad(1,2,'UU').road },
+      { n:3, s:[0,1,1], f:[2,1], goalArt:'flag', bug:'FL', want:'FF', btns:['F'], sol:['F','F'], txt:'마지막 카드를 앞으로 바꿔요', road:mkRoad(0,1,'RR').road },
+      { n:3, s:[1,0,0], f:[1,2], goalArt:'flag', bug:'BF', want:'BB', btns:['B'], sol:['B','B'], txt:'마지막 카드를 뒤로 바꿔요', road:mkRoad(1,0,'DD').road },
+      { n:3, s:[2,1,3], f:[0,1], goalArt:'flag', bug:'FR', want:'FF', btns:['F'], sol:['F','F'], txt:'마지막 카드를 고쳐 깃발에 가요', road:mkRoad(2,1,'LL').road }
+    ],
+    // 나 (4x4, 3개 중 틀린 1개 고치기)
+    [
+      { n:4, s:[1,3,0], f:[1,0], goalArt:'flag', bug:'FFB', want:'FFF', btns:['F','B','L','R'], sol:['F','F','F'], txt:'틀린 카드 하나를 찾아 고쳐요', road:mkRoad(1,3,'UUU').road },
+      { n:4, s:[1,2,0], f:[2,1], goalArt:'flag', bug:'FLF', want:'FRF', btns:['F','B','L','R'], sol:['F','R','F'], txt:'어느 쪽으로 돌아야 할까요?', road:mkRoad(1,2,'UR').road },
+      { n:4, s:[2,2,0], f:[1,1], goalArt:'flag', bug:'FRF', want:'FLF', btns:['F','B','L','R'], sol:['F','L','F'], txt:'틀린 회전 카드를 고쳐요', road:mkRoad(2,2,'UL').road },
+      { n:4, s:[1,1,0], f:[3,1], goalArt:'flag', bug:'LFF', want:'RFF', btns:['F','B','L','R'], sol:['R','F','F'], txt:'첫 번째 카드를 고쳐 봐요', road:mkRoad(1,1,'RR').road }
+    ],
+    // 다 (5x5, 바위 + 틀린/빠진 카드 고치기)
+    [
+      { n:5, s:[1,4,0], f:[3,2], goalArt:'flag', rocks:[[2,3],[2,4]], bug:'FFLFF', want:'FFRFF', btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 틀린 카드를 고쳐요' },
+      { n:5, s:[3,4,0], f:[1,2], goalArt:'flag', rocks:[[2,3],[2,4]], bug:'FFLF',  want:'FFLFF', btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'빠진 카드를 넣어 깃발에 가요' },
+      { n:5, s:[1,4,0], f:[2,1], goalArt:'flag', rocks:[[1,2],[2,4]], bug:'FRFRFF',want:'FRFLFF',btns:['F','B','L','R'], sol:['F','R','F','L','F','F'], txt:'중간에 틀린 방향을 찾아 고쳐요' },
+      { n:5, s:[2,4,0], f:[4,2], goalArt:'flag', rocks:[[2,3],[3,2]], bug:'LFFRFF',want:'RFFLFF',btns:['F','B','L','R'], sol:['R','F','F','L','F','F'], txt:'바위를 피해 두 곳을 살펴 고쳐요' }
+    ]
+  ];
+
+  P.u2_deliver = [
+    // 가 (3x3, 도착 바로 앞 1칸)
+    [
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'box', btns:['F'], sol:['F'], txt:'앞으로 한 칸! 상자를 배달해요' },
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'box', btns:['F'], sol:['F'], txt:'빵집에 상자를 배달해요' },
+      { n:3, s:[1,0,0], f:[1,1], goalArt:'box', btns:['B'], sol:['B'], txt:'뒤로 한 칸! 상자를 배달해요' },
+      { n:3, s:[2,1,3], f:[1,1], goalArt:'box', btns:['F'], sol:['F'], txt:'꽃집에 상자를 배달해요' }
+    ],
+    // 나 (4x4, ㄱ자 배달 3개)
+    [
+      { n:4, s:[1,2,0], f:[2,1], goalArt:'box', btns:['F','B','L','R'], sol:['F','R','F'], txt:'ㄱ자 길로 상자를 배달해요', road:mkRoad(1,2,'UR').road },
+      { n:4, s:[2,2,0], f:[1,1], goalArt:'box', btns:['F','B','L','R'], sol:['F','L','F'], txt:'왼쪽으로 돌아 배달해요', road:mkRoad(2,2,'UL').road },
+      { n:4, s:[0,1,1], f:[1,2], goalArt:'box', btns:['F','B','L','R'], sol:['F','R','F'], txt:'오른쪽으로 돌아 배달해요', road:mkRoad(0,1,'RD').road },
+      { n:4, s:[3,2,3], f:[2,1], goalArt:'box', btns:['F','B','L','R'], sol:['F','R','F'], txt:'코너를 돌아 상자를 배달해요', road:mkRoad(3,2,'LU').road }
+    ],
+    // 다 (5x5, ㄷ자 배달 6~8개 + 바위)
+    [
+      { n:5, s:[1,4,0], f:[3,3], goalArt:'box', rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F'], txt:'ㄷ자 길로 바위를 돌아 배달해요' },
+      { n:5, s:[3,4,0], f:[1,3], goalArt:'box', rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','L','F','F','L','F'], txt:'왼쪽 ㄷ자 길로 배달해요' },
+      { n:5, s:[0,3,0], f:[3,2], goalArt:'box', rocks:[[1,2],[2,3]], btns:['F','B','L','R'], sol:['F','F','R','F','F','F','R','F'], txt:'긴 길로 축제 상자를 배달해요' },
+      { n:5, s:[1,4,0], f:[4,2], goalArt:'box', rocks:[[2,3],[3,3]], btns:['F','B','L','R'], sol:['F','F','R','F','F','F'], txt:'바위 위쪽으로 돌아 배달해요' }
+    ]
+  ];
+
+  // === 3단원: 똑같이 또 ===
+  P.u3_rep = [
+    // 가 (3x3, 기본 명령 미리 들어있음, 반복 버튼만 크게!)
+    [
+      { n:3, s:[1,2,0], f:[1,0], goalArt:'flower', pre:['F'], needRuns:2, needRepeat:true, compare:true, btns:['REP'], sol:['F'], txt:'반복 버튼으로 두 칸 가요' },
+      { n:3, s:[0,1,1], f:[2,1], goalArt:'flower', pre:['F'], needRuns:2, needRepeat:true, compare:true, btns:['REP'], sol:['F'], txt:'앞으로를 반복해서 꽃에 가요' },
+      { n:3, s:[1,0,0], f:[1,2], goalArt:'candy',  pre:['B'], needRuns:2, needRepeat:true, compare:true, btns:['REP'], sol:['B'], txt:'뒤로를 반복해서 별사탕을 주워요' },
+      { n:3, s:[1,1,0], f:[1,1], goalArt:'stage',  pre:['D'], needDance:2, needRuns:2, needRepeat:true, compare:true, btns:['REP'], sol:['D'], txt:'춤추기를 반복해서 두 번 춤춰요' }
+    ],
+    // 나 (4x4, 기본 1~2개 + 반복 + 시작)
+    [
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'flower', needRuns:2, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'앞으로 + 반복으로 두 칸 가요', road:mkRoad(1,3,'UU').road },
+      { n:4, s:[1,3,0], f:[1,0], goalArt:'flower', needRuns:3, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'앞으로 + 반복으로 세 칸 가요', road:mkRoad(1,3,'UUU').road },
+      { n:4, s:[0,2,1], f:[3,2], goalArt:'lantern',needRuns:3, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'반복으로 세 칸 앞으로 가요', road:mkRoad(0,2,'RRR').road },
+      { n:4, s:[2,0,0], f:[2,3], goalArt:'candy',  needRuns:3, needRepeat:true, compare:true, btns:['F','B','REP'], sol:['B'], txt:'뒤로 + 반복으로 세 칸 가요', road:mkRoad(2,0,'DDD').road }
+    ],
+    // 다 (5x5, 반복 패턴 줄이기 + 바위)
+    [
+      { n:5, s:[2,4,0], f:[2,0], goalArt:'flower', rocks:[[1,2],[3,2]], needRuns:4, needRepeat:true, compare:true, btns:['F','B','L','R','REP'], sol:['F'], txt:'네 칸 길을 반복으로 짧게 만들어요' },
+      { n:5, s:[0,2,1], f:[4,2], goalArt:'lantern',rocks:[[2,1],[2,3]], needRuns:2, needRepeat:true, compare:true, btns:['F','B','L','R','REP'], sol:['F','F'], txt:'두 칸씩 두 번 반복해 도착해요' },
+      { n:5, s:[0,4,0], f:[2,2], goalArt:'flower', rocks:[[1,4],[0,2]], needRuns:2, needRepeat:true, compare:true, btns:['F','B','L','R','REP'], sol:['F','R','F','L'], txt:'계단 길을 반복으로 올라가요' },
+      { n:5, s:[4,4,0], f:[2,2], goalArt:'lantern',rocks:[[3,4],[4,2]], needRuns:2, needRepeat:true, compare:true, btns:['F','B','L','R','REP'], sol:['F','L','F','R'], txt:'왼쪽 계단 길을 반복으로 올라가요' }
+    ]
+  ];
+
+  P.u3_count = [
+    // 가 (3x3, 숫자 트랙 0-1-2, pre:['F'])
+    [
+      { n:3, s:[0,1,1], f:[2,1], goalArt:'flag', pre:['F'], needRuns:2, needRepeat:true, numbered:[[0,1,0],[1,1,1],[2,1,2]], btns:['REP'], sol:['F'], txt:'숫자 2에 멈춰요! 반복을 눌러요' },
+      { n:3, s:[1,2,0], f:[1,0], goalArt:'flag', pre:['F'], needRuns:2, needRepeat:true, numbered:[[1,2,0],[1,1,1],[1,0,2]], btns:['REP'], sol:['F'], txt:'숫자 2까지 반복해 달려요' },
+      { n:3, s:[2,1,3], f:[0,1], goalArt:'flag', pre:['F'], needRuns:2, needRepeat:true, numbered:[[2,1,0],[1,1,1],[0,1,2]], btns:['REP'], sol:['F'], txt:'2번 칸 깃발에 멈춰요' },
+      { n:3, s:[1,0,2], f:[1,2], goalArt:'flag', pre:['F'], needRuns:2, needRepeat:true, numbered:[[1,0,0],[1,1,1],[1,2,2]], btns:['REP'], sol:['F'], txt:'숫자 2에 딱 맞춰 멈춰요' }
+    ],
+    // 나 (4x4, 숫자 트랙 2~3칸)
+    [
+      { n:4, s:[0,2,1], f:[2,2], goalArt:'flag', needRuns:2, needRepeat:true, numbered:[[0,2,0],[1,2,1],[2,2,2],[3,2,3]], btns:['F','REP'], sol:['F'], txt:'숫자 2에 멈추게 반복해요' },
+      { n:4, s:[0,2,1], f:[3,2], goalArt:'flag', needRuns:3, needRepeat:true, numbered:[[0,2,0],[1,2,1],[2,2,2],[3,2,3]], btns:['F','REP'], sol:['F'], txt:'숫자 3에 멈추게 반복해요' },
+      { n:4, s:[1,3,0], f:[1,0], goalArt:'flag', needRuns:3, needRepeat:true, numbered:[[1,3,0],[1,2,1],[1,1,2],[1,0,3]], btns:['F','REP'], sol:['F'], txt:'위로 달려 숫자 3에 멈춰요' },
+      { n:4, s:[2,3,0], f:[2,1], goalArt:'flag', needRuns:2, needRepeat:true, numbered:[[2,3,0],[2,2,1],[2,1,2],[2,0,3]], btns:['F','REP'], sol:['F'], txt:'위로 달려 숫자 2에 멈춰요' }
+    ],
+    // 다 (5x5, 4칸 / 2칸씩 / 바위)
+    [
+      { n:5, s:[0,2,1], f:[4,2], goalArt:'flag', rocks:[[2,1],[2,3]], needRuns:4, needRepeat:true, numbered:[[0,2,0],[1,2,1],[2,2,2],[3,2,3],[4,2,4]], btns:['F','B','L','R','REP'], sol:['F'], txt:'숫자 4에 멈추게 반복해요' },
+      { n:5, s:[0,3,1], f:[4,3], goalArt:'flag', rocks:[[1,2],[3,2]], needRuns:2, needRepeat:true, numbered:[[0,3,0],[1,3,1],[2,3,2],[3,3,3],[4,3,4]], btns:['F','B','L','R','REP'], sol:['F','F'], txt:'두 칸씩 반복해 숫자 4에 멈춰요' },
+      { n:5, s:[2,4,0], f:[2,0], goalArt:'flag', rocks:[[1,1],[3,3]], needRuns:4, needRepeat:true, numbered:[[2,4,0],[2,3,1],[2,2,2],[2,1,3],[2,0,4]], btns:['F','B','L','R','REP'], sol:['F'], txt:'위로 네 번 반복해 4에 멈춰요' },
+      { n:5, s:[4,1,3], f:[1,1], goalArt:'flag', rocks:[[2,0],[2,2]], needRuns:3, needRepeat:true, numbered:[[4,1,0],[3,1,1],[2,1,2],[1,1,3],[0,1,4]], btns:['F','B','L','R','REP'], sol:['F'], txt:'숫자 3에 딱 멈추게 반복해요' }
+    ]
+  ];
+
+  P.u3_party = [
+    // 가 (3x3, 반복 5번 = 계속 춤추기, 시작 다시 눌러 멈추기)
+    [
+      { n:3, s:[1,1,0], decor:[[1,0,'stage']],  pre:['D'], endless:true, needDance:1, needRuns:Infinity, btns:['REP'], sol:['D'], txt:'반복을 다섯 번 눌러 계속 춤춰요' },
+      { n:3, s:[1,1,0], decor:[[0,1,'rabbit']], pre:['D'], endless:true, needDance:1, needRuns:Infinity, btns:['REP'], sol:['D'], txt:'별토끼와 끝없는 춤 파티를 열어요' },
+      { n:3, s:[1,1,0], decor:[[2,1,'cat']],    pre:['R'], endless:true, needRuns:Infinity, btns:['REP'], sol:['R'], txt:'빙글빙글 계속 돌아 봐요' },
+      { n:3, s:[1,1,0], decor:[[1,2,'balloon']],pre:['D'], endless:true, needDance:1, needRuns:Infinity, btns:['REP'], sol:['D'], txt:'신나게 계속 춤추고 멈춰 봐요' }
+    ],
+    // 나 (4x4, 춤/돌기 + 반복 5번 + 시작 → 다시 시작으로 멈춤)
+    [
+      { n:4, s:[1,2,0], decor:[[1,1,'stage']],  endless:true, needDance:1, needRuns:Infinity, btns:['D','R','REP'], sol:['D'], txt:'춤추기 + 반복 다섯 번! 시작을 눌러요' },
+      { n:4, s:[2,2,0], decor:[[2,1,'rabbit']], endless:true, needDance:1, needRuns:Infinity, btns:['D','R','REP'], sol:['R','D'], txt:'돌고 춤추기를 계속 반복해요' },
+      { n:4, s:[1,2,0], decor:[[2,2,'cat']],    endless:true, needDance:1, needRuns:Infinity, btns:['D','L','REP'], sol:['L','D'], txt:'왼쪽으로 돌고 춤추기를 계속 해요' },
+      { n:4, s:[2,1,0], decor:[[1,1,'balloon']],endless:true, needDance:2, needRuns:Infinity, btns:['D','R','REP'], sol:['D','D'], txt:'춤추기 두 번을 계속 반복해요' }
+    ],
+    // 다 (5x5, 나만의 춤 순서 + 반복 5번)
+    [
+      { n:5, s:[2,2,0], decor:[[2,0,'stage']], rocks:[[0,0],[4,4]], endless:true, needDance:1, needRuns:Infinity, btns:['F','B','L','R','D','REP'], sol:['L','D','R'], txt:'나만의 춤을 만들고 계속 반복해요' },
+      { n:5, s:[2,2,0], decor:[[2,0,'stage']], rocks:[[0,4],[4,0]], endless:true, needDance:1, needRuns:Infinity, btns:['F','B','L','R','D','REP'], sol:['F','D','B'], txt:'앞뒤로 움직이며 춤 파티를 열어요' },
+      { n:5, s:[2,2,0], decor:[[1,0,'balloon'],[3,0,'balloon']], rocks:[[0,2],[4,2]], endless:true, needDance:2, needRuns:Infinity, btns:['F','B','L','R','D','REP'], sol:['D','R','D'], txt:'춤과 돌기를 섞어 계속 반복해요' },
+      { n:5, s:[2,2,0], decor:[[2,0,'cake']], rocks:[[1,4],[3,4]], endless:true, needDance:1, needRuns:Infinity, btns:['F','B','L','R','D','REP'], sol:['R','R','D'], txt:'멋진 축제 춤을 계속 반복하고 멈춰요' }
+    ]
+  ];
+
+  // === 4단원: 목소리와 그림 ===
+  P.u4_voice = [
+    // 가 (3x3, 녹음하거나 말풍선 골라 바로 들려주기)
+    [
+      { n:3, s:[1,1,0], decor:[[1,0,'rabbit']], needVoice:true, voiceOnly:true, btns:['REC'], sol:['V'], txt:'별토끼에게 초대 말을 들려줘요' },
+      { n:3, s:[1,1,0], decor:[[1,0,'cat']],    needVoice:true, voiceOnly:true, btns:['REC'], sol:['V'], txt:'달고양이에게 반갑게 인사해요' },
+      { n:3, s:[1,1,0], decor:[[1,0,'puppy']],  needVoice:true, voiceOnly:true, btns:['REC'], sol:['V'], txt:'구름강아지를 축제에 초대해요' },
+      { n:3, s:[1,1,0], decor:[[1,0,'bird']],   needVoice:true, voiceOnly:true, btns:['REC'], sol:['V'], txt:'해님새에게 축하 말을 전해요' }
+    ],
+    // 나 (4x4, 1~2칸 이동 + 녹음(짧게) + 시작)
+    [
+      { n:4, s:[1,2,0], f:[1,1], goalArt:'rabbit', needVoice:true, btns:['F','REC'], sol:['F','V'], txt:'별토끼에게 가서 초대 말을 들려줘요', road:mkRoad(1,2,'U').road },
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'cat',    needVoice:true, btns:['F','REC'], sol:['F','F','V'], txt:'두 칸 가서 달고양이를 초대해요', road:mkRoad(1,3,'UU').road },
+      { n:4, s:[0,2,1], f:[2,2], goalArt:'puppy',  needVoice:true, btns:['F','REC'], sol:['F','F','V'], txt:'구름강아지에게 가서 말해요', road:mkRoad(0,2,'RR').road },
+      { n:4, s:[2,2,0], f:[3,1], goalArt:'bird',   needVoice:true, btns:['F','R','REC'], sol:['F','R','F','V'], txt:'코너를 돌아 해님새에게 말해요', road:mkRoad(2,2,'UR').road }
+    ],
+    // 다 (5x5, 바위 피해 이동 + 녹음 + 시작)
+    [
+      { n:5, s:[1,4,0], f:[3,2], goalArt:'rabbit', rocks:[[2,3],[2,4]], needVoice:true, btns:['F','B','L','R','REC'], sol:['F','F','R','F','F','V'], txt:'바위를 피해 별토끼에게 초대장을 전해요' },
+      { n:5, s:[3,4,0], f:[1,2], goalArt:'cat',    rocks:[[2,3],[2,4]], needVoice:true, btns:['F','B','L','R','REC'], sol:['F','F','L','F','F','V'], txt:'왼쪽으로 돌아 달고양이에게 말해요' },
+      { n:5, s:[2,4,0], f:[2,1], via:[[2,2]], viaArt:'box', goalArt:'bakery', rocks:[[1,3],[3,2]], needVoice:true, btns:['F','B','L','R','REC'], sol:['F','F','F','V'], txt:'빵집에 도착해 반짝 인사를 전해요' },
+      { n:5, s:[1,4,0], f:[3,1], goalArt:'stage',  rocks:[[2,3],[2,2]], needVoice:true, needDance:1, btns:['F','B','L','R','D','REC'], sol:['F','F','F','R','F','F','V','D'], txt:'무대에 가서 인사하고 춤춰요' }
+    ]
+  ];
+
+  P.u4_draw = [
+    // 가 (3x3, 짧은 1자 선 긋기, 버튼 1개 F)
+    [
+      { n:3, s:[1,2,0], goalEdges:mkEdges(1,2,'U').edges, btns:['F'], sol:['F'], txt:'위로 쓱! 반짝 선을 그려요' },
+      { n:3, s:[0,1,1], goalEdges:mkEdges(0,1,'R').edges, btns:['F'], sol:['F'], txt:'옆으로 쓱! 선을 그려요' },
+      { n:3, s:[1,0,2], goalEdges:mkEdges(1,0,'D').edges, btns:['F'], sol:['F'], txt:'아래로 쓱! 선을 그려요' },
+      { n:3, s:[2,1,3], goalEdges:mkEdges(2,1,'L').edges, btns:['F'], sol:['F'], txt:'왼쪽으로 쓱! 선을 그려요' }
+    ],
+    // 나 (4x4, 긴 선 / ㄱ자)
+    [
+      { n:4, s:[1,3,0], goalEdges:mkEdges(1,3,'UU').edges,  btns:['F','L','R'], sol:['F','F'], txt:'길쭉한 직선을 그려요' },
+      { n:4, s:[0,2,1], goalEdges:mkEdges(0,2,'RRR').edges, btns:['F','L','R'], sol:['F','F','F'], txt:'긴 가로선을 그려요' },
+      { n:4, s:[1,2,0], goalEdges:mkEdges(1,2,'UR').edges,  btns:['F','L','R'], sol:['F','R','F'], txt:'ㄱ자 선을 그려 봐요' },
+      { n:4, s:[2,2,0], goalEdges:mkEdges(2,2,'UL').edges,  btns:['F','L','R'], sol:['F','L','F'], txt:'반대쪽 ㄱ자 선을 그려요' }
+    ],
+    // 다 (5x5, ㄷ자 / 네모 / 계단 / 큰 ㄱ자)
+    [
+      { n:5, s:[1,3,0], goalEdges:mkEdges(1,3,'UURRDD').edges, rocks:[[2,2]], btns:['F','B','L','R','REP'], sol:['F','F','R','F','F','R','F','F'], txt:'커다란 ㄷ자 현수막을 그려요' },
+      { n:5, s:[1,3,0], goalEdges:mkEdges(1,3,'URDL').edges,   rocks:[[3,1]], needRuns:4, needRepeat:true, btns:['F','B','L','R','REP'], sol:['F','R'], txt:'반복으로 반듯한 네모를 그려요' },
+      { n:5, s:[1,4,0], goalEdges:mkEdges(1,4,'URUR').edges,   rocks:[[0,2]], needRuns:2, needRepeat:true, btns:['F','B','L','R','REP'], sol:['F','R','F','L'], txt:'반복으로 계단 무늬를 그려요' },
+      { n:5, s:[1,4,0], goalEdges:mkEdges(1,4,'UUURRR').edges, rocks:[[2,3]], btns:['F','B','L','R','REP'], sol:['F','F','F','R','F','F','F'], txt:'커다란 ㄱ자 길을 그려요' }
+    ]
+  ];
+
+  // === 5단원: 별빛 축제 ===
+  P.u5_music = [
+    // 가 (3x3, 가까운 소리 칸 1개)
+    [
+      { n:3, s:[1,2,0], notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 실로폰 도 소리를 내요' },
+      { n:3, s:[0,1,1], notes:[{x:1,y:1,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별종 미 소리를 내요' },
+      { n:3, s:[1,0,2], notes:[{x:1,y:1,note:'G5',inst:'drum',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 북을 둥둥 쳐요' },
+      { n:3, s:[2,1,3], notes:[{x:1,y:1,note:'C6',inst:'harp',lab:'도',c:'#F3E5F5',dk:'#8E24AA'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 하프를 튕겨요' }
+    ],
+    // 나 (4x4, 악기 1~2곳 + 춤추기)
+    [
+      { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'}], needDance:1, btns:['F','D'], sol:['F','D'], txt:'실로폰을 치고 춤춰요' },
+      { n:4, s:[0,2,1], notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'도-미 연주하고 춤춰요' },
+      { n:4, s:[2,3,0], notes:[{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:2,y:1,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'미-솔 연주하고 춤춰요' },
+      { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'G5',inst:'drum',lab:'솔',c:'#E3F2FD',dk:'#1E88E5'},{x:2,y:1,note:'C6',inst:'harp',lab:'도',c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','R','D'], sol:['F','R','F'], txt:'돌아서 두 악기를 연주해요' }
+    ],
+    // 다 (5x5, 2~3곳 연주 + 바위 + 춤)
+    [
+      { n:5, s:[0,2,1], rocks:[[2,1],[3,3]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:2,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','F','D'], txt:'도-미-솔 순서대로 연주하고 춤춰요' },
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:3,y:2,note:'G5',inst:'bell',lab:'솔',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'바위를 피해 두 악기를 연주하고 춤춰요' },
+      { n:5, s:[3,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:3,y:2,note:'D5',inst:'drum',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:1,y:2,note:'A5',inst:'harp',lab:'라',c:'#F3E5F5',dk:'#8E24AA'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'왼쪽으로 돌아 연주하고 춤춰요' },
+      { n:5, s:[1,3,0], rocks:[[2,2],[0,1]], noteOrder:true, notes:[{x:1,y:1,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:1,note:'G5',inst:'bell',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:3,y:2,note:'C6',inst:'harp',lab:'도',c:'#E3F2FD',dk:'#1E88E5'}], btns:['F','B','L','R','D'], sol:['F','F','R','F','F','R','F'], txt:'세 악기를 이어서 연주해요' }
+    ]
+  ];
+
+  P.u5_mission = [
+    // 가 (3x3, 1칸 도우미 출동)
+    [
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'lantern', btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별등불을 켜요' },
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'cake',    btns:['F'], sol:['F'], txt:'축제 케이크를 옮겨요' },
+      { n:3, s:[1,0,0], f:[1,1], goalArt:'balloon', btns:['B'], sol:['B'], txt:'뒤로 한 칸! 풍선을 챙겨요' },
+      { n:3, s:[2,1,3], f:[1,1], goalArt:'stage',   btns:['F'], sol:['F'], txt:'별빛 무대로 출동해요' }
+    ],
+    // 나 (4x4, 장소 1곳 + 춤/인사)
+    [
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'lantern', needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'등불을 켜고 기뻐하며 춤춰요', road:mkRoad(1,3,'UU').road },
+      { n:4, s:[1,2,0], f:[2,1], goalArt:'cake',    btns:['F','R'], sol:['F','R','F'], txt:'오른쪽으로 돌아 케이크를 배달해요', road:mkRoad(1,2,'UR').road },
+      { n:4, s:[2,2,0], f:[1,1], goalArt:'balloon', btns:['F','L'], sol:['F','L','F'], txt:'왼쪽으로 돌아 풍선을 걸어요', road:mkRoad(2,2,'UL').road },
+      { n:4, s:[0,2,1], f:[2,2], goalArt:'stage',   needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'무대에 도착해 인사 춤을 춰요', road:mkRoad(0,2,'RR').road }
+    ],
+    // 다 (5x5, 경유지 + 바위 + 도착)
+    [
+      { n:5, s:[1,4,0], via:[[1,2]], viaArt:'lantern', f:[3,2], goalArt:'stage', rocks:[[2,3],[2,4]], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'등불을 켜고 무대에서 춤춰요' },
+      { n:5, s:[3,4,0], via:[[3,2]], viaArt:'cake',    f:[1,2], goalArt:'rabbit',rocks:[[2,3],[2,4]], btns:['F','B','L','R','D'], sol:['F','F','L','F','F'], txt:'케이크를 챙겨 별토끼에게 배달해요' },
+      { n:5, s:[0,3,1], via:[[2,3]], viaArt:'balloon', f:[2,1], goalArt:'stage', rocks:[[1,2],[3,2]], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'풍선을 챙겨 무대에서 춤춰요' },
+      { n:5, s:[2,4,0], via:[[2,2]], viaArt:'box',     f:[4,2], goalArt:'bakery',rocks:[[3,3],[1,2]], btns:['F','B','L','R','D'], sol:['F','F','R','F','F'], txt:'상자를 챙겨 빵집에 배달해요' }
+    ]
+  ];
+
+  P.u5_story = [
+    // 가 (3x3, 소품 1개 놓고 1칸 이동)
+    [
+      { n:3, s:[1,2,0], spots:[[1,1]], f:[1,1], propOpts:['lantern','flower','cake'], btns:['F'], sol:['F'], txt:'반짝 칸에 그림을 놓고 앞으로 가요' },
+      { n:3, s:[0,1,1], spots:[[1,1]], f:[1,1], propOpts:['cake','balloon','box'],   btns:['F'], sol:['F'], txt:'그림을 놓아 축제 이야기를 만들어요' },
+      { n:3, s:[1,0,2], spots:[[1,1]], f:[1,1], propOpts:['tree','stage','flower'],  btns:['F'], sol:['F'], txt:'장면 그림을 놓고 로봇을 보내요' },
+      { n:3, s:[2,1,3], spots:[[1,1]], f:[1,1], propOpts:['balloon','lantern','cake'],btns:['F'], sol:['F'], txt:'멋진 그림을 놓고 앞으로 가요' }
+    ],
+    // 나 (4x4, 소품 1개 놓고 이동 + 춤)
+    [
+      { n:4, s:[1,3,0], spots:[[1,1]], f:[1,1], propOpts:['lantern','cake','stage'],   needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'그림을 놓고 가서 춤추는 장면을 만들어요' },
+      { n:4, s:[1,2,0], spots:[[2,1]], f:[2,1], propOpts:['flower','balloon','box'],   btns:['F','R','D'], sol:['F','R','F'], txt:'그림을 놓고 코너를 돌아 도착해요' },
+      { n:4, s:[2,2,0], spots:[[1,1]], f:[1,1], propOpts:['cake','lantern','tree'],    btns:['F','L','D'], sol:['F','L','F'], txt:'그림을 놓고 왼쪽으로 돌아 도착해요' },
+      { n:4, s:[0,2,1], spots:[[2,2]], f:[2,2], propOpts:['stage','balloon','flower'], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'무대를 꾸미고 춤추는 장면을 만들어요' }
+    ],
+    // 다 (5x5, 소품 2개 놓고 두 곳 잇기 + 춤)
+    [
+      { n:5, s:[1,4,0], spots:[[1,2],[3,2]], f:[3,2], rocks:[[2,3],[2,4]], propOpts:['lantern','cake','balloon','stage'], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'그림 두 개를 놓고 두 장면을 이어 춤춰요' },
+      { n:5, s:[3,4,0], spots:[[3,2],[1,2]], f:[1,2], rocks:[[2,3],[2,4]], propOpts:['flower','tree','box','stage'],      needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'그림 두 개를 놓고 왼쪽 길로 이어가요' },
+      { n:5, s:[0,3,1], spots:[[2,3],[2,1]], f:[2,1], rocks:[[1,2],[3,2]], propOpts:['lantern','balloon','cake','flower'],needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'두 곳을 꾸미고 축제 이야기를 펼쳐요' },
+      { n:5, s:[2,4,0], spots:[[2,2],[4,2]], f:[4,2], rocks:[[3,3],[1,2]], propOpts:['cake','box','stage','tree'],        needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'우리 반 별빛 축제 이야기를 완성해요' }
+    ]
+  ];
+
+  P.u5_relay = [
+    // 가 (3x3, 1모둠→2모둠→3모둠→결승 각 1칸)
+    [
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'baton',  leg:1, btns:['F'], sol:['F'], txt:'1구간! 바톤을 건네러 한 칸 달려요', road:mkRoad(0,1,'R').road },
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'baton',  leg:2, btns:['F'], sol:['F'], txt:'2구간! 다음 모둠에게 한 칸 달려요', road:mkRoad(1,2,'U').road },
+      { n:3, s:[2,1,3], f:[1,1], goalArt:'baton',  leg:3, btns:['F'], sol:['F'], txt:'3구간! 마지막 주자에게 달려요',   road:mkRoad(2,1,'L').road },
+      { n:3, s:[1,1,0], f:[1,0], goalArt:'finish', leg:4, btns:['F'], sol:['F'], txt:'결승선! 다 함께 골인해요',          road:mkRoad(1,1,'U').road }
+    ],
+    // 나 (4x4, 2~3개 명령 구간)
+    [
+      { n:4, s:[0,2,1], f:[2,2], goalArt:'baton',  leg:1, btns:['F','L','R'], sol:['F','F'], txt:'1구간! 앞으로 두 칸 달려요', road:mkRoad(0,2,'RR').road },
+      { n:4, s:[1,2,0], f:[2,1], goalArt:'baton',  leg:2, btns:['F','L','R'], sol:['F','R','F'], txt:'2구간! 코너를 돌아 바톤을 넘겨요', road:mkRoad(1,2,'UR').road },
+      { n:4, s:[2,2,0], f:[1,1], goalArt:'baton',  leg:3, btns:['F','L','R'], sol:['F','L','F'], txt:'3구간! 왼쪽 코너를 돌아 달려요', road:mkRoad(2,2,'UL').road },
+      { n:4, s:[1,3,0], f:[1,0], goalArt:'finish', leg:4, btns:['F','L','R'], sol:['F','F','F'], txt:'결승선까지 세 칸 달려 골인!', road:mkRoad(1,3,'UUU').road }
+    ],
+    // 다 (5x5, 꺾인 길·반복·바위 구간)
+    [
+      { n:5, s:[0,2,1], f:[4,2], goalArt:'baton',  leg:1, rocks:[[2,1],[2,3]], btns:['F','B','L','R','REP'], sol:['F','F','F','F'], txt:'1구간! 네 칸 직선 트랙을 달려요' },
+      { n:5, s:[1,4,0], f:[3,2], goalArt:'baton',  leg:2, rocks:[[2,3],[2,4]], btns:['F','B','L','R','REP'], sol:['F','F','R','F','F'], txt:'2구간! 오른쪽 코너를 돌아 바톤을 넘겨요' },
+      { n:5, s:[3,4,0], f:[1,2], goalArt:'baton',  leg:3, rocks:[[2,3],[2,4]], btns:['F','B','L','R','REP'], sol:['F','F','L','F','F'], txt:'3구간! 왼쪽 코너를 돌아 달려요' },
+      { n:5, s:[1,4,0], f:[3,1], goalArt:'finish', leg:4, rocks:[[2,3],[2,2]], btns:['F','B','L','R','REP'], sol:['F','F','F','R','F','F'], txt:'결승선까지 힘차게 달려 골인해요!' }
+    ]
+  ];
+
+  // road set 사전 계산
+  Object.values(P).forEach(levels => {
+    levels.forEach(list => {
+      list.forEach(item => {
+        if (item.road) item.rs = new Set(item.road.map(c => c[0] + ',' + c[1]));
+      });
+    });
+  });
+  return P;
+}
+const PROBLEMS = buildProblems();
+
+/* =========================================================================
+   7. 차례판 모듈 ("다음은 누구예요?")
+   ========================================================================= */
+const Turn = {
+  idx: 0,
+  current(){ return TEAMS[this.idx % SETTINGS.teamCount]; },
+  advance(){ this.idx = (this.idx + 1) % SETTINGS.teamCount; this.render(); },
+  reset(){ this.idx = 0; this.render(); },
+  render(){
+    const pill = $('#turnPill');
+    if (!pill) return;
+    if (!SETTINGS.turnOn){ pill.style.display = 'none'; return; }
+    pill.style.display = 'flex';
+    const t = this.current();
+    pill.style.setProperty('--tc', t.color);
+    pill.innerHTML = `<span class="turn-dot"></span><span>${t.name}</span>`;
+  }
+};
+
+/* =========================================================================
+   8. 최소-최대 촉구 위계 공통 모듈 (0 스스로 → 5 함께하기)
+   ========================================================================= */
+const Prompt = {
+  level: 0,
+  maxUsed: 0,
+  timer: null,
+  demoing: false,
+
+  resetForQuestion(){
+    this.stopTimer();
+    this.hideHand();
+    this.clearTogether();
+    const startLv = SETTINGS.startPrompt[S.lv] != null ? SETTINGS.startPrompt[S.lv] : 0;
+    this.level = startLv;
+    this.maxUsed = startLv;
+    this.render();
+    this.applyCurrent(false);
+    this.armTimer();
+  },
+  stopTimer(){
+    if (this.timer){ clearTimeout(this.timer); this.timer = null; }
+  },
+  armTimer(){
+    this.stopTimer();
+    if (!SETTINGS.autoPromptSec || G.lock || this.level >= 5) return;
+    if (!$('#play').classList.contains('on')) return;
+    const tok = G.tok;
+    this.timer = setTimeout(() => {
+      if (tok !== G.tok || G.lock || !$('#play').classList.contains('on')) return;
+      this.escalate('timeout');
+    }, SETTINGS.autoPromptSec * 1000 * Math.max(SPEED, 0.2));
+  },
+  touchActivity(){
+    if (G.lock) return;
+    this.armTimer();
+  },
+  escalate(reason){
+    this.stopTimer();
+    if (this.level < 5){
+      this.level++;
+      if (this.level > this.maxUsed) this.maxUsed = this.level;
+    }
+    this.render();
+    this.applyCurrent(true, reason);
+    this.armTimer();
+  },
+  render(){
+    const pill = $('#promptPill');
+    const meta = PROMPT_META[this.level] || PROMPT_META[0];
+    if (pill){
+      pill.className = 'prompt-pill' + (this.level === 5 ? ' lv5' : '');
+      pill.innerHTML = `${ICON[meta.ic]}<span>촉구 ${meta.lv}: ${meta.name}</span>`;
+    }
+    const banner = $('#promptBanner');
+    if (!banner) return;
+    if (this.level === 5){
+      banner.className = 'prompt-banner on together';
+      banner.innerHTML = `${ICON.p5}<span>선생님과 함께 반짝이는 버튼을 눌러요</span>`;
+    } else if (this.level >= 1){
+      const msg = getVerbalHint();
+      banner.className = 'prompt-banner on say';
+      banner.innerHTML = `${ICON[meta.ic]}<span>${msg}</span>`;
+    } else {
+      banner.className = 'prompt-banner';
+      banner.innerHTML = '';
+    }
+  },
+  applyCurrent(speakNow, reason){
+    this.hideHand();
+    this.clearTogether();
+    clearGuidePath();
+    clearAllGlow();
+
+    // 2단계 이상: 길 점선 + 방향 카드 표시
+    if (this.level >= 2){
+      drawGuidePath();
+    }
+    renderStrip();
+
+    // 1단계 이상: 말 촉구 음성
+    if (speakNow && this.level >= 1 && this.level !== 4){
+      if (this.level === 5) say('선생님과 함께 반짝이는 버튼을 눌러요.');
+      else say(getVerbalHint());
+    }
+
+    // 3단계 이상: 정답 버튼/대상 반짝임 + 손 그림
+    if (this.level >= 3){
+      const target = getNextTargetEl();
+      if (target){
+        target.classList.add('go');
+        this.pointAt(target);
+      }
+    }
+
+    // 4단계: 흐린 로봇 시범 (중복 방지)
+    if (this.level === 4 && speakNow && !this.demoing){
+      runGhostDemo();
+    }
+
+    // 5단계: 함께하기 — 정답 버튼만 켜고 나머지 잠금
+    if (this.level === 5){
+      const target = getNextTargetEl();
+      if (target){
+        this.applyTogether(target);
+        target.classList.add('go');
+        this.pointAt(target);
+      }
+    }
+  },
+  pointAt(el){
+    const hand = $('#handPtr');
+    if (!el || !hand) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return;
+    hand.style.left = Math.min(window.innerWidth - 78, r.left + r.width * 0.56) + 'px';
+    hand.style.top = Math.min(window.innerHeight - 78, r.top + r.height * 0.56) + 'px';
+    hand.classList.add('on');
+  },
+  hideHand(){
+    const hand = $('#handPtr');
+    if (hand) hand.classList.remove('on');
+  },
+  applyTogether(target){
+    $$('#pad .pb').forEach(b => {
+      if (b !== target && !b.classList.contains('hide')) b.classList.add('together-dim', 'dim');
+    });
+    $$('#strip .cd, #strip .gap, #extras .prop-btn').forEach(el => {
+      if (el !== target) el.classList.add('together-dim');
+    });
+    $$('#strip .together-dim, #extras .together-dim').forEach(el => {
+      el.style.opacity = '0.28';
+      el.style.pointerEvents = 'none';
+    });
+  },
+  clearTogether(){
+    $$('.together-dim').forEach(el => {
+      el.classList.remove('together-dim', 'dim');
+      el.style.opacity = '';
+      el.style.pointerEvents = '';
+    });
+  }
+};
+
+/* =========================================================================
+   9. 화면 상태 및 격자/로봇 렌더링
+   ========================================================================= */
+const S = { unit: null, act: null, lv: null };
+const G = {
+  q: 0, list: [], results: [], cur: null, lock: false, tok: 0,
+  prog: [], rep: 0, phase: '',
+  penColor: PEN_COLORS[0].c,
+  drawnEdges: [],
+  placedProps: {}, // 'x,y' -> artKey
+  selectedProp: null,
+  endlessRunning: false,
+  endlessStopReq: false
+};
+const BS = { P: null, ang: 0, st: null };
+
+function roadTile(R, i){
+  const [x, y] = R[i], con = new Set();
+  [R[i - 1], R[i + 1]].forEach(c => {
+    if (!c) return;
+    con.add(c[0] < x ? 'l' : c[0] > x ? 'r' : c[1] < y ? 'u' : 'd');
+  });
+  const E = { u:[0,0,100,0,50,0], d:[0,100,100,100,50,100], l:[0,0,0,100,0,50], r:[100,0,100,100,100,50] };
+  let g = '<rect width="100" height="100" fill="#9E9E9E"/>';
+  for (const k in E){
+    const e = E[k];
+    if (con.has(k)) g += `<path d="M50 50L${e[4]} ${e[5]}" stroke="#fff" stroke-width="5" stroke-dasharray="9 8"/>`;
+    else g += `<path d="M${e[0]} ${e[1]}L${e[2]} ${e[3]}" stroke="#42A5F5" stroke-width="11"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${g}<circle cx="50" cy="50" r="3.5" fill="#fff"/></svg>`;
+}
+
+function posStyle(x, y, n){
+  return `left:${x * 100 / n}%;top:${y * 100 / n}%;width:${100 / n}%;height:${100 / n}%`;
+}
+
+function drawBoard(P){
+  const board = $('#board');
+  const n = P.n;
+  BS.P = P;
+  board.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  board.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+  const numMap = new Map();
+  (P.numbered || []).forEach(([x, y, num]) => numMap.set(x + ',' + y, num));
+  const noteMap = new Map();
+  (P.notes || []).forEach((nt, idx) => noteMap.set(nt.x + ',' + nt.y, { ...nt, idx }));
+  const spotSet = new Set((P.spots || []).map(c => c[0] + ',' + c[1]));
+  const viaSet = new Set((P.via || []).map(c => c[0] + ',' + c[1]));
+
+  let h = '';
+  for (let y = 0; y < n; y++){
+    for (let x = 0; x < n; x++){
+      const key = x + ',' + y;
+      const ri = P.road ? P.road.findIndex(c => c[0] === x && c[1] === y) : -1;
+      const nt = noteMap.get(key);
+      const isSpot = spotSet.has(key);
+      const hasNum = numMap.has(key);
+      if (P.road){
+        h += `<div class="cell ${ri < 0 ? 'off' : 'road'}" data-x="${x}" data-y="${y}">${ri < 0 ? '' : roadTile(P.road, ri)}</div>`;
+      } else if (nt){
+        h += `<div class="cell note-cell" data-x="${x}" data-y="${y}" data-note="${nt.idx}" style="--nc:${nt.c};--ndk:${nt.dk}"></div>`;
+      } else if (isSpot){
+        h += `<div class="cell spot-cell" data-x="${x}" data-y="${y}" data-spot="${key}"></div>`;
+      } else if (hasNum){
+        h += `<div class="cell track track-num" data-x="${x}" data-y="${y}" data-num="${numMap.get(key)}"></div>`;
+      } else {
+        const cls = viaSet.has(key) ? 'cell via-cell' : `cell${(x + y) % 2 ? ' alt' : ''}`;
+        h += `<div class="${cls}" data-x="${x}" data-y="${y}"></div>`;
+      }
+    }
+  }
+
+  // 장식 / 바위 / 경유지 / 악기 / 목표 / 놓은 소품
+  (P.rocks || []).forEach(r => {
+    h += `<div class="it rock" style="${posStyle(r[0], r[1], n)}">${SVG_ART.rock}</div>`;
+  });
+  (P.decor || []).forEach(([x, y, art]) => {
+    h += `<div class="it decor" style="${posStyle(x, y, n)}">${SVG_ART[art] || SVG_ART.flower}</div>`;
+  });
+  (P.via || []).forEach(([x, y], i) => {
+    const art = P.viaArt || 'lantern';
+    h += `<div class="it via" data-via="${i}" style="${posStyle(x, y, n)}">${SVG_ART[art] || SVG_ART.lantern}</div>`;
+  });
+  (P.notes || []).forEach((nt, i) => {
+    const art = SVG_ART['inst_' + nt.inst] || SVG_ART.inst_xylo;
+    h += `<div class="it note-ico" data-nico="${i}" style="${posStyle(nt.x, nt.y, n)}">${art}<span class="nlab">${nt.lab}</span></div>`;
+  });
+  Object.entries(G.placedProps).forEach(([k, art]) => {
+    const [x, y] = k.split(',').map(Number);
+    h += `<div class="it prop-placed popin" style="${posStyle(x, y, n)}">${SVG_ART[art] || SVG_ART.lantern}</div>`;
+  });
+  if (P.f && !P.spots && (!P.endDir || P.f[0] !== P.s[0] || P.f[1] !== P.s[1])){
+    const art = SVG_ART[P.goalArt || 'flag'] || SVG_ART.flag;
+    h += `<div class="it goal flag" style="${posStyle(P.f[0], P.f[1], n)}">${art}</div>`;
+  }
+
+  // 선 그리기 & 점선 안내 SVG 레이어
+  h += `<svg id="trailSvg" viewBox="0 0 ${n * 100} ${n * 100}"></svg>`;
+  h += `<svg id="guideSvg" viewBox="0 0 ${n * 100} ${n * 100}"></svg>`;
+  h += `<div class="rb" id="rb"><div class="rot">${BOT_SVG}</div></div>`;
+
+  board.innerHTML = h;
+  renderTrailSvg();
+  placeBot(startSt(P), true);
+  fitBoard();
+}
+
+function renderTrailSvg(){
+  const svg = $('#trailSvg');
+  const P = BS.P;
+  if (!svg || !P) return;
+  let s = '';
+  // 목표 그림 밑그림 (점선)
+  (P.goalEdges || []).forEach(([x1, y1, x2, y2]) => {
+    s += `<line x1="${x1 * 100 + 50}" y1="${y1 * 100 + 50}" x2="${x2 * 100 + 50}" y2="${y2 * 100 + 50}" stroke="#B0BEC5" stroke-width="18" stroke-dasharray="16 12" stroke-linecap="round"/>`;
+  });
+  // 로봇이 그린 선
+  G.drawnEdges.forEach(([x1, y1, x2, y2, col]) => {
+    s += `<line x1="${x1 * 100 + 50}" y1="${y1 * 100 + 50}" x2="${x2 * 100 + 50}" y2="${y2 * 100 + 50}" stroke="${col || G.penColor}" stroke-width="18" stroke-linecap="round"/>`;
+    s += `<circle cx="${x2 * 100 + 50}" cy="${y2 * 100 + 50}" r="9" fill="${col || G.penColor}"/>`;
+  });
+  svg.innerHTML = s;
+}
+
+function clearGuidePath(){
+  const g = $('#guideSvg');
+  if (g) g.innerHTML = '';
+}
+
+function drawGuidePath(){
+  const g = $('#guideSvg');
+  const P = G.cur;
+  if (!g || !P) return;
+  const { base, rep } = solveProblem(P);
+  const seq = expandProg(base, rep);
+  let st = startSt(P);
+  const pts = [[st.x * 100 + 50, st.y * 100 + 50]];
+  for (const c of seq){
+    const n = step(st, c, P);
+    if (n.crash) break;
+    if (n.moved) pts.push([n.x * 100 + 50, n.y * 100 + 50]);
+    st = n;
+  }
+  if (pts.length < 2){
+    // 제자리 동작(춤·회전·녹음)이면 로봇 주변에 노란 점선 고리
+    g.innerHTML = `<circle cx="${st.x * 100 + 50}" cy="${st.y * 100 + 50}" r="42" fill="none" stroke="#FFB300" stroke-width="8" stroke-dasharray="12 10"/>`;
+    return;
+  }
+  const d = 'M' + pts.map(p => p[0] + ' ' + p[1]).join('L');
+  const last = pts[pts.length - 1];
+  g.innerHTML = `<path d="${d}" fill="none" stroke="#FFB300" stroke-width="11" stroke-dasharray="16 12" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`
+              + `<circle cx="${last[0]}" cy="${last[1]}" r="14" fill="#FFB300" opacity=".85"/>`;
+}
+
+function placeBot(st, instant, el){
+  const rb = el || $('#rb');
+  if (!rb || !BS.P) return;
+  const n = BS.P.n;
+  const rot = rb.querySelector('.rot');
+  if (instant){
+    rb.style.transition = 'none'; rot.style.transition = 'none';
+    if (!el) BS.ang = st.d * 90;
+    rb.dataset.ang = String(st.d * 90);
+  } else {
+    const curAng = el ? Number(rb.dataset.ang || 0) : BS.ang;
+    const prev = ((curAng % 360) + 360) % 360 / 90;
+    let diff = st.d - prev;
+    if (diff === 3) diff = -1;
+    if (diff === -3) diff = 1;
+    const nextAng = curAng + diff * 90;
+    if (!el) BS.ang = nextAng;
+    rb.dataset.ang = String(nextAng);
+  }
+  rb.style.left = (st.x * 100 / n) + '%';
+  rb.style.top = (st.y * 100 / n) + '%';
+  rb.style.width = rb.style.height = (100 / n) + '%';
+  rot.style.transform = `rotate(${el ? Number(rb.dataset.ang) : BS.ang}deg)`;
+  if (!el) BS.st = { ...st };
+  if (instant){
+    void rb.offsetWidth;
+    rb.style.transition = ''; rot.style.transition = '';
+  }
+}
+
+function showBotBubble(text, el){
+  const rb = el || $('#rb');
+  if (!rb) return;
+  const old = rb.querySelector('.rb-bubble');
+  if (old) old.remove();
+  const b = document.createElement('div');
+  b.className = 'rb-bubble';
+  b.textContent = text;
+  rb.appendChild(b);
+  setTimeout(() => b.remove(), 2200 * Math.max(SPEED, 0.35));
+}
+
+async function animStep(c, tok, ghostEl){
+  const P = BS.P;
+  const rb = ghostEl || $('#rb');
+  const curSt = ghostEl ? JSON.parse(rb.dataset.st) : BS.st;
+  const n = step(curSt, c, P);
+
+  if (n.crash){
+    if (!ghostEl){
+      const d = curSt.d, s = c === 'F' ? 1 : -1, N = P.n;
+      rb.classList.add('bump');
+      rb.style.left = ((curSt.x + DX[d] * s * 0.28) * 100 / N) + '%';
+      rb.style.top = ((curSt.y + DY[d] * s * 0.28) * 100 / N) + '%';
+      sGentle();
+      await sleep(200);
+      rb.style.left = (curSt.x * 100 / N) + '%';
+      rb.style.top = (curSt.y * 100 / N) + '%';
+      await sleep(220);
+      rb.classList.remove('bump');
+      flash(rb, 'shake', 460);
+    }
+    return n;
+  }
+
+  if (c === 'D'){
+    if (!ghostEl) sDance();
+    rb.classList.add('dancing');
+    await sleep(820);
+    rb.classList.remove('dancing');
+    return n;
+  }
+  if (c === 'V'){
+    if (!ghostEl){
+      await Voice.play(txt => showBotBubble(txt, rb));
+    } else {
+      showBotBubble(Voice.phrase, rb);
+      await sleep(550);
+    }
+    return n;
+  }
+
+  const turn = (c === 'L' || c === 'R');
+  if (turn){
+    if (!ghostEl) sTurn();
+    rb.classList.add('turning');
+  } else {
+    if (!ghostEl) sStep();
+    if (!ghostEl && ACTIVITIES[S.act].mode === 'draw' && n.moved){
+      G.drawnEdges.push([n.moved[0], n.moved[1], n.moved[2], n.moved[3], G.penColor]);
+      renderTrailSvg();
+    }
+  }
+  if (ghostEl) rb.dataset.st = JSON.stringify(n);
+  placeBot(n, false, ghostEl);
+  await sleep(turn ? 800 : 700);
+  rb.classList.remove('turning');
+
+  if (!ghostEl && tok === G.tok){
+    // 경유지 체크
+    (P.via || []).forEach(([vx, vy], i) => {
+      if (n.x === vx && n.y === vy){
+        const el = $(`#board .it.via[data-via="${i}"]`);
+        if (el && !el.classList.contains('done')){ el.classList.add('done'); sGood(); }
+      }
+    });
+    // 음악 칸 소리 재생
+    (P.notes || []).forEach((nt, i) => {
+      if (n.x === nt.x && n.y === nt.y){
+        const cell = $(`#board .cell[data-note="${i}"]`);
+        if (cell){ cell.classList.add('played'); flash(cell, 'popin', 400); }
+        playInstNote(nt.note, nt.inst);
+      }
+    });
+  }
+  return n;
+}
+
+function fitBoard(){
+  const wrap = $('#boardWrap'), board = $('#board');
+  if (!wrap || !board || !wrap.clientWidth) return;
+  const s = Math.max(150, Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight)));
+  board.style.width = board.style.height = s + 'px';
+  // 촉구 손 위치 갱신
+  if (Prompt.level >= 3 && $('#play').classList.contains('on')){
+    const t = getNextTargetEl();
+    if (t) Prompt.pointAt(t);
+  }
+}
+window.addEventListener('resize', fitBoard);
+try { new ResizeObserver(fitBoard).observe($('#boardWrap')); } catch (e) {}
+
+/* =========================================================================
+   10. 촉구 힌트 계산 (모든 활동 공통)
+   ========================================================================= */
+function diffAt(prog, want){
+  for (let i = 0; i < Math.max(prog.length, want.length); i++){
+    if (prog[i] !== want[i]){
+      if (prog.length < want.length && prog.slice(i).join('') === want.slice(i + 1).join('')) return { gap: i };
+      return { card: i };
+    }
+  }
+  return null;
+}
+
+function unplacedSpot(){
+  const P = G.cur;
+  if (!P || !P.spots) return null;
+  for (const [x, y] of P.spots){
+    if (!G.placedProps[x + ',' + y]) return x + ',' + y;
+  }
+  return null;
+}
+
+function getNextNeed(){
+  const P = G.cur, act = ACTIVITIES[S.act];
+  if (!P || !act) return null;
+
+  // 이야기 만들기: 먼저 소품을 놓아야 함
+  if (act.mode === 'story'){
+    const sp = unplacedSpot();
+    if (sp){
+      if (!G.selectedProp) return { kind: 'prop', key: P.propOpts[0] };
+      return { kind: 'spot', key: sp };
+    }
+  }
+
+  // 녹음 활동: 아직 녹음/말풍선 미선택이면 먼저 녹음 안내
+  if (act.mode === 'voice' && S.lv === 0 && P.voiceOnly){
+    return { kind: 'btn', c: 'REC' };
+  }
+
+  // 무한 반복 중 멈추기
+  if (G.endlessRunning){
+    return { kind: 'btn', c: 'GO', stop: true };
+  }
+
+  // 고치기 활동
+  if (act.mode === 'fix'){
+    const want = P.want.split('');
+    const d = diffAt(G.prog, want);
+    if (S.lv === 0){
+      return { kind: 'btn', c: want[want.length - 1] };
+    }
+    if (G.phase === 'watch') return { kind: 'btn', c: 'GO' };
+    if (!d) return { kind: 'btn', c: 'GO' };
+    if (d.gap != null) return { kind: 'gap', i: d.gap };
+    return { kind: 'card', i: d.card };
+  }
+
+  // 가 수준(버튼 1개, 누르면 바로 결과)
+  if (S.lv === 0){
+    const { base, rep } = solveProblem(P);
+    if (P.endless){
+      return { kind: 'btn', c: 'REP' };
+    }
+    if (P.needRuns && P.pre){
+      return { kind: 'btn', c: 'REP' };
+    }
+    const c = base[0] || 'F';
+    return { kind: 'btn', c: c === 'V' ? 'REC' : c };
+  }
+
+  // 나/다 수준: 반복 문제
+  if (P.needRuns){
+    const wantBase = P.sol;
+    const wantRep = pressesForRuns(P.needRuns);
+    // 현재 prog가 wantBase의 접두사인지 확인
+    for (let i = 0; i < G.prog.length; i++){
+      if (G.prog[i] !== wantBase[i]) return { kind: 'btn', c: 'X' };
+    }
+    if (G.prog.length < wantBase.length){
+      const nc = wantBase[G.prog.length];
+      return { kind: 'btn', c: nc === 'V' ? 'REC' : nc };
+    }
+    if (G.rep < wantRep) return { kind: 'btn', c: 'REP' };
+    if (G.rep > wantRep) return { kind: 'btn', c: 'X' };
+    return { kind: 'btn', c: 'GO' };
+  }
+
+  // 나/다 수준: 일반 시퀀스
+  const sim = simulate(P, G.prog, G.rep);
+  if (sim.ok) return { kind: 'btn', c: 'GO' };
+  if (sim.crash) return { kind: 'btn', c: 'X' };
+
+  const want = P.sol || [];
+  let prefixOk = true;
+  for (let i = 0; i < G.prog.length; i++){
+    if (G.prog[i] !== want[i]){ prefixOk = false; break; }
+  }
+  if (prefixOk && G.prog.length < want.length){
+    const nc = want[G.prog.length];
+    return { kind: 'btn', c: nc === 'V' ? 'REC' : nc };
+  }
+  if (G.prog.length >= 8) return { kind: 'btn', c: 'X' };
+  // 현재 상태에서 목표까지 BFS 시도 (단순 path)
+  if (P.f && !P.via && !P.notes && !P.goalEdges && !P.needDance && !P.needVoice){
+    const bp = bestPath(P, sim.st, P.btns);
+    if (bp && G.prog.length + bp.length <= 8) return { kind: 'btn', c: bp[0] };
+  }
+  return { kind: 'btn', c: 'X' };
+}
+
+function getNextTargetEl(){
+  const need = getNextNeed();
+  if (!need) return null;
+  if (need.kind === 'btn') return $(`#pad [data-c="${need.c}"]`);
+  if (need.kind === 'card') return $(`#strip .cd[data-i="${need.i}"]`);
+  if (need.kind === 'gap') return $(`#strip .gap[data-gap="${need.i}"]`);
+  if (need.kind === 'prop') return $(`#extras .prop-btn[data-prop="${need.key}"]`);
+  if (need.kind === 'spot') return $(`#board .cell[data-spot="${need.key}"]`);
+  return null;
+}
+
+function getVerbalHint(){
+  const need = getNextNeed();
+  if (!need) return '천천히 생각해 봐요';
+  if (need.kind === 'prop') return '아래 그림을 먼저 골라 봐요';
+  if (need.kind === 'spot') return '반짝이는 칸을 눌러 그림을 놓아요';
+  if (need.kind === 'card') return `${need.i + 1}번 카드를 눌러 고쳐 볼까요?`;
+  if (need.kind === 'gap') return '더하기를 눌러 빠진 카드를 넣어 봐요';
+  if (need.stop) return '시작 버튼을 다시 눌러 멈춰요!';
+  if (need.c === 'X') return '지우기 버튼을 눌러 다시 고쳐 봐요';
+  if (need.c === 'GO') return '이제 시작 버튼을 눌러 볼까요?';
+  if (need.c === 'REP'){
+    const P = G.cur;
+    if (P && P.endless) return `반복 버튼을 다섯 번 눌러 계속 춤춰요 (지금 ${G.rep}번)`;
+    const wantRep = P && P.needRuns ? pressesForRuns(P.needRuns) : 1;
+    return `반복 버튼을 ${wantRep}번 눌러 볼까요?`;
+  }
+  if (need.c === 'REC') return '녹음 버튼을 눌러 목소리나 말풍선을 넣어요';
+  return `${CMD[need.c] ? CMD[need.c].btn : '버튼'}을 눌러 볼까요?`;
+}
+
+function clearAllGlow(){
+  $$('.go').forEach(el => el.classList.remove('go'));
+}
+
+/* 4단계: 흐린 로봇 시범 */
+async function runGhostDemo(){
+  const P = G.cur;
+  if (!P || G.lock || Prompt.demoing) return;
+  const tok = G.tok;
+  Prompt.demoing = true;
+  G.lock = true;
+  Prompt.hideHand();
+  say('로봇이 먼저 보여 줄게요. 잘 봐요!');
+
+  const board = $('#board');
+  const old = $('#ghostBot');
+  if (old) old.remove();
+  const ghost = document.createElement('div');
+  ghost.id = 'ghostBot';
+  ghost.className = 'rb ghost';
+  ghost.innerHTML = `<div class="rot">${BOT_SVG}</div>`;
+  const st0 = startSt(P);
+  ghost.dataset.st = JSON.stringify(st0);
+  board.appendChild(ghost);
+  placeBot(st0, true, ghost);
+
+  const { base, rep } = solveProblem(P);
+  const seq = P.endless ? base.concat(base) : expandProg(base, rep);
+  await sleep(350);
+  for (let i = 0; i < seq.length; i++){
+    if (tok !== G.tok) break;
+    await animStep(seq[i], tok, ghost);
+    await sleep(140);
+  }
+  await sleep(450);
+  ghost.remove();
+  Prompt.demoing = false;
+  if (tok === G.tok){
+    G.lock = false;
+    say('이제 해 봐요!');
+    const t = getNextTargetEl();
+    if (t){ t.classList.add('go'); Prompt.pointAt(t); }
+    Prompt.armTimer();
+  }
+}
+
+/* =========================================================================
+   11. 버튼판 · 명령줄 · 보조 바 렌더링
+   ========================================================================= */
+function renderPad(){
+  const P = G.cur, act = ACTIVITIES[S.act];
+  const pad = $('#pad');
+  const isSingle = (S.lv === 0);
+  pad.classList.toggle('single-mode', isSingle);
+
+  const allowed = new Set(P.btns || ['F']);
+  // 나/다 수준에서는 GO와 X 항상 사용 가능
+  if (!isSingle){
+    allowed.add('GO');
+    if (act.mode !== 'fix' || S.lv === 2) allowed.add('X');
+    if (act.mode === 'fix' && S.lv === 1) allowed.add('X');
+  } else {
+    // 가 수준에서 무한 반복 멈추기 중이면 GO 표시
+    if (G.endlessRunning){
+      allowed.clear();
+      allowed.add('GO');
+    }
+  }
+
+  $$('#pad .pb').forEach(b => {
+    const c = b.dataset.c;
+    b.classList.remove('single-on', 'hide', 'dim', 'stopping', 'recording');
+    if (isSingle){
+      if (allowed.has(c)) b.classList.add('single-on');
+      else b.classList.add('hide');
+    } else {
+      // 방향 4개는 다 수준에서 전부 활성, 나 수준에서는 필요 없는 방향은 dim
+      const isDir = ['F', 'B', 'L', 'R'].includes(c);
+      if (allowed.has(c)){
+        b.classList.remove('hide', 'dim');
+      } else if (isDir){
+        b.classList.add('dim');
+      } else {
+        b.classList.add('hide');
+      }
+    }
+
+    // 시작 버튼: 무한 반복 중이면 멈춤 표시
+    if (c === 'GO'){
+      if (G.endlessRunning){
+        b.classList.add('stopping');
+        b.innerHTML = arrowSVG('STOP', '#fff') + '<span class="lb">멈추기</span>';
+        b.setAttribute('aria-label', '멈추기');
+      } else {
+        b.innerHTML = arrowSVG('GO', '#fff') + '<span class="lb">시작</span>';
+        b.setAttribute('aria-label', '시작');
+      }
+    }
+    // 반복 버튼 횟수 뱃지
+    if (c === 'REP'){
+      const badge = G.rep > 0 ? `<span class="cnt-dot">${G.rep >= 5 ? '계속' : G.rep}</span>` : '';
+      b.innerHTML = arrowSVG('REP', '#fff') + '<span class="lb">반복</span>' + badge;
+    }
+    // 녹음 버튼 상태
+    if (c === 'REC'){
+      b.classList.toggle('recording', Voice.recording);
+      const sub = Voice.recording ? `${Voice.sec}초` : '길게=녹음';
+      b.innerHTML = arrowSVG('REC', '#fff') + `<span class="lb">녹음<div class="sub-lb">${sub}</div></span>`;
+    }
+  });
+  updateLeds();
+}
+
+function updateLeds(curIdx){
+  const leds = $('#leds');
+  if (!leds) return;
+  leds.classList.toggle('endless', G.rep >= 5);
+  leds.innerHTML = Array.from({ length: 8 }, (_, i) => {
+    const k = G.prog[i];
+    if (!k) return '<i></i>';
+    return `<i class="on${curIdx === i ? ' cur' : ''}" style="${cvars(k)}"></i>`;
+  }).join('');
+}
+
+function renderStrip(){
+  const strip = $('#strip');
+  const P = G.cur, act = ACTIVITIES[S.act];
+  if (!strip || !P) return;
+
+  const showStrip = !(S.lv === 0 && !P.pre && act.mode !== 'fix');
+  $('#stripWrap').style.display = showStrip ? 'flex' : 'none';
+  if (!showStrip) return;
+
+  let h = '';
+  const isFix = (act.mode === 'fix');
+  const hardFix = isFix && S.lv === 2 && G.phase === 'fix';
+  const editFix = isFix && G.phase === 'fix';
+
+  // 입력된 명령 카드들
+  G.prog.forEach((c, i) => {
+    if (hardFix) h += `<button class="gap" data-gap="${i}" aria-label="카드 넣기">+</button>`;
+    const tag = editFix ? 'button' : 'div';
+    const isEasyBug = isFix && S.lv === 0 && P.bug && G.prog.join('') === P.bug && i === G.prog.length - 1;
+    h += `<${tag} class="cd${editFix ? '' : ' dis'}${isEasyBug ? ' bad' : ''}" data-i="${i}" style="${cvars(c)}"><span class="no">${i + 1}</span>${arrowSVG(c)}</${tag}>`;
+  });
+  if (hardFix) h += `<button class="gap" data-gap="${G.prog.length}" aria-label="카드 넣기">+</button>`;
+
+  // 보기 촉구(2단계 이상)일 때 남은 가이드 카드 미리보기 표시 (고치기 제외)
+  if (!isFix && Prompt.level >= 2 && P.sol){
+    const want = P.sol;
+    let prefixOk = true;
+    for (let i = 0; i < G.prog.length; i++){
+      if (G.prog[i] !== want[i]){ prefixOk = false; break; }
+    }
+    if (prefixOk){
+      for (let i = G.prog.length; i < want.length; i++){
+        const c = want[i];
+        h += `<div class="cd guide dis" style="${cvars(c)}"><span class="no">${i + 1}</span>${arrowSVG(c)}</div>`;
+      }
+    }
+  } else if (!isFix && G.prog.length < 8 && S.lv === 1){
+    const targetLen = (P.sol || []).length;
+    for (let i = G.prog.length; i < targetLen; i++){
+      h += `<div class="cd empty"><span class="no">${i + 1}</span></div>`;
+    }
+  } else if (!isFix && G.prog.length === 0){
+    h += `<div class="cd empty"><span class="no">1</span></div>`;
+  }
+
+  // 반복 표시 뱃지
+  if (G.rep > 0){
+    const runs = repeatTotalRuns(G.rep);
+    const label = runs === Infinity ? '계속 반복' : `총 ${runs}번`;
+    h += `<div class="rep-badge"><span>${runs === Infinity ? '계속' : '×' + runs}</span><small>반복 ${G.rep}번 (${label})</small></div>`;
+  }
+
+  strip.innerHTML = h;
+  updateLeds();
+}
+
+function renderExtras(){
+  const box = $('#extras');
+  const P = G.cur, act = ACTIVITIES[S.act];
+  box.className = '';
+  box.innerHTML = '';
+
+  // 1) 반복 비교 패널 (긴 명령 vs 반복 명령)
+  if (P.compare && P.needRuns && P.needRuns !== Infinity){
+    const base = P.sol || ['F'];
+    const total = P.needRuns;
+    const longList = [];
+    for (let i = 0; i < total; i++) longList.push(...base);
+    const needP = pressesForRuns(total);
+    const mini = c => `<span class="cmp-mini" style="${cvars(c)}">${arrowSVG(c)}</span>`;
+    box.className = 'on';
+    box.innerHTML = `<div class="cmp-box">
+      <div class="cmp-pill"><span>긴 명령</span>${longList.map(mini).join('')}</div>
+      <span>=</span>
+      <div class="cmp-pill"><span>반복</span>${base.map(mini).join('')}<strong>× ${total}</strong><small>(반복 ${needP}번)</small></div>
+    </div>`;
+    return;
+  }
+
+  // 2) 그림 그리기 펜 색 선택
+  if (act.mode === 'draw'){
+    box.className = 'on';
+    box.innerHTML = PEN_COLORS.map(pc =>
+      `<button class="color-btn${G.penColor === pc.c ? ' sel' : ''}" data-pen="${pc.c}" style="background:${pc.c}">${pc.ko}</button>`
+    ).join('');
+    return;
+  }
+
+  // 3) 녹음 바 (길게 녹음 / 듣기 / 말풍선 고르기)
+  if (act.mode === 'voice'){
+    box.className = 'on';
+    const stat = Voice.recording ? `녹음 중 ${Voice.sec}초 (최대 30초)`
+      : Voice.hasAudio ? '내 목소리가 담겼어요!'
+      : `말풍선: "${Voice.phrase}"`;
+    box.innerHTML = `<div class="voice-bar">
+      <button class="vbtn${Voice.recording ? ' rec-on' : ''}" id="vHoldBtn">${arrowSVG('REC', '#fff')}<span>${Voice.recording ? '녹음 멈추기' : '목소리 녹음'}</span></button>
+      <button class="vbtn alt" id="vPlayBtn">${ICON.listen}<span>들어보기</span></button>
+      <button class="vbtn alt" id="vPhraseBtn">${arrowSVG('V', '#00897B')}<span>말풍선 고르기</span></button>
+      <span class="v-stat">${stat}</span>
+    </div>`;
+    return;
+  }
+
+  // 4) 이야기 만들기 소품 트레이
+  if (act.mode === 'story' && P.propOpts){
+    const labels = { lantern:'별등불', flower:'별꽃', cake:'케이크', balloon:'풍선', stage:'별무대', box:'선물상자', tree:'별나무' };
+    box.className = 'on';
+    box.innerHTML = P.propOpts.map(k =>
+      `<button class="prop-btn${G.selectedProp === k ? ' sel' : ''}" data-prop="${k}">${SVG_ART[k]}<span>${labels[k] || k}</span></button>`
+    ).join('');
+    return;
+  }
+}
+
+/* =========================================================================
+   12. 문제 시작 · 입력 처리 · 실행 · 완료
+   ========================================================================= */
+function setCard(iconHtml, title, sub){
+  $('#card').innerHTML = `${iconHtml}<span>${title}</span>${sub ? `<span class="sub-hint">${sub}</span>` : ''}`;
+  instr(title);
+}
+
+function setTopProgress(){
+  const tot = G.list.length;
+  $('#pTxt').textContent = `${Math.min(G.q + 1, tot)} / ${tot}`;
+  $('#pBar').style.width = (G.q / tot * 100) + '%';
+}
+
+function startActivity(){
+  const list = (PROBLEMS[S.act] && PROBLEMS[S.act][S.lv]) ? PROBLEMS[S.act][S.lv] : [];
+  G.q = 0;
+  G.list = list.slice();
+  G.results = [];
+  G.tok++;
+  G.lock = false;
+  Voice.resetForProblem();
+  if (S.act === 'u5_relay') Turn.reset();
+  Turn.render();
+  showScreen('play');
+  loadQuestion();
+}
+
+function loadQuestion(){
+  $('#ov').classList.remove('on');
+  $('#selModal').classList.remove('on');
+  $('#phraseModal').classList.remove('on');
+  if (G.q >= G.list.length) return showEndScreen();
+
+  G.tok++;
+  G.lock = false;
+  G.cur = G.list[G.q];
+  G.prog = G.cur.bug ? G.cur.bug.split('') : (G.cur.pre ? G.cur.pre.slice() : []);
+  G.rep = 0;
+  G.drawnEdges = [];
+  G.placedProps = {};
+  G.selectedProp = G.cur.propOpts ? G.cur.propOpts[0] : null;
+  G.endlessRunning = false;
+  G.endlessStopReq = false;
+  G.phase = ACTIVITIES[S.act].mode === 'fix' ? (S.lv === 0 ? 'fix' : 'watch') : 'play';
+
+  setTopProgress();
+  Turn.render();
+  drawBoard(G.cur);
+  renderExtras();
+  renderPad();
+  renderStrip();
+
+  const act = ACTIVITIES[S.act];
+  const cardIcon = SVG_ART[act.ic] || BOT_SVG;
+  const sub = S.lv === 0 ? '버튼을 눌러 봐요'
+    : act.mode === 'fix' ? '시작을 눌러 틀린 곳을 찾아요'
+    : act.mode === 'relay' ? `${Turn.current().name} 차례예요`
+    : '';
+  setCard(cardIcon, G.cur.txt, sub);
+
+  Prompt.resetForQuestion();
+  requestAnimationFrame(fitBoard);
+}
+
+async function handlePadPress(c){
+  const P = G.cur, act = ACTIVITIES[S.act];
+  if (!P) return;
+
+  // 무한 반복 중 멈추기 (GO 버튼)
+  if (G.endlessRunning){
+    if (c === 'GO'){
+      G.endlessStopReq = true;
+      sGood();
+      say('잘 멈췄어요!');
+    }
+    return;
+  }
+
+  if (G.lock) return;
+  Prompt.touchActivity();
+
+  // 이야기 만들기: 소품을 아직 다 안 놓았으면 안내
+  if (act.mode === 'story' && unplacedSpot()){
+    sGentle();
+    say('먼저 반짝이는 칸에 그림을 놓아요');
+    Prompt.escalate('story_spot');
+    return;
+  }
+
+  // ===== 가 수준 (lv=0): 버튼 1개, 누르면 바로 결과, 오류 최소화 =====
+  if (S.lv === 0){
+    const need = getNextNeed();
+    // 오류 최소화: 틀린 버튼이면 로봇이 엉뚱하게 가지 않고 부드럽게 안내
+    if (need && need.kind === 'btn' && c !== need.c){
+      sGentle();
+      say('반짝이는 큰 버튼을 눌러 봐요');
+      Prompt.escalate('error');
+      return;
+    }
+
+    // 가 수준 - 고치기
+    if (act.mode === 'fix'){
+      G.prog = P.want.split('');
+      sPress();
+      say(CMD[c].sp);
+      renderStrip();
+      await runProgram();
+      return;
+    }
+
+    // 가 수준 - 무한 반복 춤 파티
+    if (P.endless && c === 'REP'){
+      G.rep++;
+      sPress();
+      say(G.rep >= 5 ? '다섯 번! 계속 춤춰요!' : `반복 ${G.rep}번`);
+      renderPad();
+      renderStrip();
+      if (G.rep >= 5){
+        await runProgram();
+      } else {
+        Prompt.applyCurrent(false);
+      }
+      return;
+    }
+
+    // 가 수준 - 반복 (pre가 들어있고 REP 1~2번 누르면 바로 실행)
+    if (P.needRuns && c === 'REP'){
+      const wantRep = pressesForRuns(P.needRuns);
+      G.rep++;
+      sPress();
+      say(`반복 ${G.rep}번`);
+      renderPad();
+      renderStrip();
+      if (G.rep >= wantRep){
+        await runProgram();
+      } else {
+        Prompt.applyCurrent(false);
+      }
+      return;
+    }
+
+    // 가 수준 - 녹음 초대장
+    if (act.mode === 'voice' && c === 'REC'){
+      G.prog = ['V'];
+      sPress();
+      await runProgram();
+      return;
+    }
+
+    // 가 수준 - 일반 1버튼 즉시 실행
+    G.prog = [c];
+    sPress();
+    say(CMD[c].sp);
+    renderStrip();
+    await runProgram();
+    return;
+  }
+
+  // ===== 나 / 다 수준 =====
+  // 지우기 짧게 (마지막 1개 삭제; 반복이 있으면 반복 1 감소)
+  if (c === 'X'){
+    if (act.mode === 'fix' && G.phase === 'watch'){
+      sGentle();
+      say('먼저 시작을 눌러 로봇을 봐요');
+      return;
+    }
+    if (G.rep > 0){
+      G.rep--;
+      sDel();
+      say('반복 하나 지우기');
+    } else if (G.prog.length > 0){
+      G.prog.pop();
+      sDel();
+      say('하나 지우기');
+    } else {
+      sGentle();
+    }
+    renderPad();
+    renderStrip();
+    Prompt.applyCurrent(false);
+    return;
+  }
+
+  // 시작 버튼
+  if (c === 'GO'){
+    if (!G.prog.length){
+      sGentle();
+      say('먼저 명령 버튼을 눌러요');
+      Prompt.escalate('empty');
+      return;
+    }
+    await runProgram();
+    return;
+  }
+
+  // 반복 버튼
+  if (c === 'REP'){
+    if (!G.prog.length){
+      sGentle();
+      say('먼저 움직일 버튼을 눌러요');
+      Prompt.escalate('empty_rep');
+      return;
+    }
+    G.rep = (G.rep + 1) % 6; // 0..5 -> 0
+    sPress();
+    const runs = repeatTotalRuns(G.rep);
+    say(G.rep === 0 ? '반복 끄기' : runs === Infinity ? '반복 다섯 번! 계속 반복해요' : `반복 ${G.rep}번, 모두 ${runs}번 움직여요`);
+    renderPad();
+    renderStrip();
+    Prompt.applyCurrent(false);
+    return;
+  }
+
+  // 녹음 버튼 짧게 = 명령에 V(목소리 들려주기) 넣기
+  if (c === 'REC'){
+    if (G.prog.length >= 8){
+      sGentle();
+      say('불빛 8칸이 가득 찼어요. 시작을 눌러요');
+      return;
+    }
+    G.prog.push('V');
+    sPress();
+    say('목소리 넣기');
+    renderStrip();
+    Prompt.applyCurrent(false);
+    return;
+  }
+
+  // 방향 / 춤추기 버튼
+  if (['F', 'B', 'L', 'R', 'D'].includes(c)){
+    if (act.mode === 'fix' && G.phase === 'watch'){
+      sGentle();
+      say('먼저 시작을 눌러 로봇을 봐요');
+      return;
+    }
+    if (G.prog.length >= 8){
+      sGentle();
+      say('불빛 8칸이 가득 찼어요. 지우거나 시작을 눌러요');
+      return;
+    }
+    G.prog.push(c);
+    sPress();
+    say(CMD[c].sp);
+    renderStrip();
+    const last = $(`#strip .cd[data-i="${G.prog.length - 1}"]`);
+    if (last) last.classList.add('popin');
+    Prompt.applyCurrent(false);
+  }
+}
+
+function handleClearAll(){
+  if (G.lock) return;
+  if (ACTIVITIES[S.act].mode === 'fix' && G.phase === 'watch') return;
+  if (G.prog.length || G.rep > 0){
+    G.prog = [];
+    G.rep = 0;
+    sDel();
+    say('모두 지우기');
+    renderPad();
+    renderStrip();
+    Prompt.applyCurrent(false);
+  }
+}
+
+async function runProgram(){
+  const P = G.cur, act = ACTIVITIES[S.act];
+  const tok = G.tok;
+  G.lock = true;
+  Prompt.stopTimer();
+  Prompt.hideHand();
+  Prompt.clearTogether();
+  clearAllGlow();
+
+  // 보드 상태 초기화 (선·경유지·음표 리셋, 단 명령 G.prog는 그대로 남김!)
+  G.drawnEdges = [];
+  renderTrailSvg();
+  $$('#board .it.via.done').forEach(el => el.classList.remove('done'));
+  $$('#board .cell.played').forEach(el => el.classList.remove('played'));
+  placeBot(startSt(P), true);
+  await sleep(240);
+  if (tok !== G.tok) return;
+
+  // 무한 반복(5번) 실행
+  if (G.rep >= 5){
+    G.endlessRunning = true;
+    G.endlessStopReq = false;
+    renderPad();
+    $('#card').innerHTML = `${SVG_ART.stage}<span>신나게 계속 움직여요! 시작 버튼을 다시 눌러 멈춰요</span>`;
+    say('계속 반복해요! 멈추려면 시작 버튼을 다시 눌러요.');
+
+    let loops = 0;
+    while (!G.endlessStopReq && tok === G.tok && loops < 30){
+      for (let i = 0; i < G.prog.length; i++){
+        if (G.endlessStopReq || tok !== G.tok) break;
+        highlightStep(i);
+        const res = await animStep(G.prog[i], tok);
+        if (res.crash){ G.endlessStopReq = true; break; }
+        await sleep(90);
+      }
+      loops++;
+      // 1바퀴 이상 돌면 멈추기 버튼 강조
+      if (loops === 1 && !G.endlessStopReq){
+        const goBtn = $('#pad [data-c="GO"]');
+        if (goBtn) goBtn.classList.add('go');
+        if (Prompt.level >= 3 && goBtn) Prompt.pointAt(goBtn);
+      }
+    }
+    G.endlessRunning = false;
+    clearStepHighlight();
+    renderPad();
+    if (tok !== G.tok) return;
+
+    const simCheck = simulate(P, G.prog, G.rep);
+    if (P.endless && simCheck.ok){
+      finishQuestion();
+      return;
+    }
+    // 무한 반복이 필요한 문제가 아닌데 5번 누른 경우
+    await gentleRetry(tok, '반복 횟수를 다시 맞춰 볼까요?');
+    return;
+  }
+
+  // 일반 / 유한 반복 실행
+  const runs = repeatTotalRuns(G.rep);
+  let crashed = null;
+  for (let r = 0; r < runs; r++){
+    for (let i = 0; i < G.prog.length; i++){
+      if (tok !== G.tok) return;
+      highlightStep(i);
+      const res = await animStep(G.prog[i], tok);
+      if (tok !== G.tok) return;
+      if (res.crash){
+        crashed = res.crash;
+        const card = $(`#strip .cd[data-i="${i}"]`);
+        if (card){ card.classList.remove('now'); card.classList.add('bad'); }
+        break;
+      }
+      await sleep(90);
+    }
+    if (crashed) break;
+  }
+  clearStepHighlight();
+  if (tok !== G.tok) return;
+
+  const sim = simulate(P, G.prog, G.rep);
+  if (!crashed && sim.ok){
+    $('#rb').classList.add('hop');
+    const goalEl = $('#board .it.goal');
+    if (goalEl) goalEl.classList.add('win');
+    finishQuestion();
+    return;
+  }
+
+  // 고치기 활동 첫 관찰(watch) 후 편집(fix) 전환
+  if (act.mode === 'fix' && G.phase === 'watch'){
+    sGentle();
+    say('어디가 틀렸을까요? 틀린 카드를 눌러 고쳐 봐요!');
+    await sleep(1100);
+    if (tok !== G.tok) return;
+    $$('#strip .cd').forEach(e => e.classList.remove('bad'));
+    placeBot(startSt(P), false);
+    await sleep(650);
+    if (tok !== G.tok) return;
+    G.phase = 'fix';
+    G.lock = false;
+    $('#card').innerHTML = `${SVG_ART.flag}<span>틀린 카드를 눌러 고치고 시작을 눌러요</span>`;
+    renderStrip();
+    Prompt.applyCurrent(false);
+    Prompt.armTimer();
+    return;
+  }
+
+  // 틀렸을 때: 실패 화면 없이 부드럽게 안내 + 명령은 그대로 남기고 촉구 단계 +1
+  const msg = crashed === 'rock' ? '바위를 피해 다시 해 봐요. 지우고 고쳐 볼까요?'
+    : crashed === 'off' ? '길 안으로 다시 해 봐요.'
+    : crashed === 'wall' ? '벽 앞이에요. 칸 수를 다시 세어 봐요.'
+    : P.needRepeat && G.rep === 0 ? '반복 버튼을 눌러서 짧게 만들어 봐요.'
+    : P.needVoice && sim.voices < 1 ? '녹음 버튼을 짧게 눌러 목소리도 넣어 봐요.'
+    : P.needDance && sim.dances < P.needDance ? '춤추기 버튼도 같이 눌러 봐요.'
+    : '조금만 더! 지우기 버튼으로 고치고 다시 시작해 봐요.';
+
+  await gentleRetry(tok, msg);
+}
+
+async function gentleRetry(tok, msg){
+  sGentle();
+  say(msg);
+  await sleep(1250);
+  if (tok !== G.tok) return;
+  $$('#strip .cd').forEach(e => e.classList.remove('bad'));
+  G.drawnEdges = [];
+  renderTrailSvg();
+  placeBot(startSt(G.cur), false);
+  await sleep(650);
+  if (tok !== G.tok) return;
+  G.lock = false;
+  // 시작 후에도 명령은 그대로 남아 있다! (지우기 → 누르기 → 시작)
+  Prompt.escalate('wrong');
+}
+
+function highlightStep(i){
+  $$('#strip .cd').forEach(e => e.classList.remove('now'));
+  const el = $(`#strip .cd[data-i="${i}"]`);
+  if (el) el.classList.add('now');
+  updateLeds(i);
+}
+function clearStepHighlight(){
+  $$('#strip .cd').forEach(e => e.classList.remove('now'));
+  updateLeds();
+}
+
+function finishQuestion(){
+  G.lock = true;
+  Prompt.stopTimer();
+  Prompt.hideHand();
+  Prompt.clearTogether();
+
+  G.results.push({ q: G.q + 1, maxPrompt: Prompt.maxUsed });
+  sWin();
+  burstEl($('#board'));
+  const praise = rnd(PRAISE);
+
+  G.q++;
+  $('#pBar').style.width = (G.q / G.list.length * 100) + '%';
+
+  // 차례판 넘기기
+  const hasMore = G.q < G.list.length;
+  if (SETTINGS.turnOn && hasMore){
+    Turn.advance();
+  }
+  const nextTeam = Turn.current();
+
+  $('#ovBot').innerHTML = BOT_SVG;
+  $('#ovT').textContent = praise;
+  $('#ovStars').innerHTML = ICON.star + ICON.star + ICON.star;
+
+  const ovTurn = $('#ovTurn');
+  if (SETTINGS.turnOn && hasMore){
+    ovTurn.className = 'turn-next on';
+    ovTurn.style.setProperty('--tc', nextTeam.color);
+    ovTurn.innerHTML = `<span class="turn-dot" style="background:${nextTeam.color}"></span><span>다음은 누구예요? <strong>${nextTeam.name}</strong> 차례!</span>`;
+    say(`${praise} 다음은 누구예요? ${nextTeam.name} 차례예요!`);
+  } else {
+    ovTurn.className = 'turn-next';
+    say(praise);
+  }
+
+  $('#next').innerHTML = hasMore ? `<span>다음 문제</span>${arrowSVG('GO', '#fff')}` : `<span>결과 보기</span>${ICON.star}`;
+  setTimeout(() => $('#ov').classList.add('on'), Math.max(120, 1100 * SPEED));
+}
+
+function showEndScreen(){
+  G.tok++;
+  Prompt.stopTimer();
+  Prompt.hideHand();
+  showScreen('end');
+  sWin();
+  say('모두 다 했어요! 정말 잘했어요.');
+
+  const u = UNITS.find(x => x.id === S.unit);
+  const act = ACTIVITIES[S.act];
+  const lvKo = ['가', '나', '다'][S.lv];
+
+  $('#endCards').innerHTML = G.results.map(r => {
+    const pm = PROMPT_META[r.maxPrompt] || PROMPT_META[0];
+    return `<div class="end-item">
+      <div class="ei-q">${r.q}번 문제</div>
+      ${ICON[pm.ic]}
+      <div class="ei-p">${pm.name}</div>
+    </div>`;
+  }).join('');
+
+  const detail = G.results.map(r => `${r.q}:${PROMPT_META[r.maxPrompt].name}`).join(' ');
+  const selfCnt = G.results.filter(r => r.maxPrompt === 0).length;
+  const summary = `${u.no}단원 ${act.title} (${lvKo}) | ${detail} | 스스로 ${selfCnt}/${G.results.length}`;
+  $('#endSum').textContent = summary;
+  $('#copySum').textContent = '한 줄 요약 복사';
+}
+
+/* =========================================================================
+   13. 고치기 카드 편집 모달 (나/다)
+   ========================================================================= */
+let SEL_CTX = null;
+function openFixSelector(kind, idx){
+  const P = G.cur;
+  const want = P.want.split('');
+  let opts = ['F', 'B', 'L', 'R'];
+  if (S.lv === 1 && kind === 'card' && want[idx]){
+    const w = want[idx];
+    const others = opts.filter(k => k !== w && k !== G.prog[idx]).slice(0, 2);
+    opts = [w, ...others].sort();
+  }
+  SEL_CTX = { kind, idx };
+  $('#selQ').textContent = kind === 'gap' ? '어떤 카드를 넣을까요?' : '어떤 카드로 바꿀까요?';
+  $('#selRow').innerHTML = opts.map(k =>
+    `<button class="ans" data-o="${k}" style="${cvars(k)}">${arrowSVG(k)}<span>${CMD[k].ko}</span></button>`
+  ).join('') + (kind === 'card' && S.lv === 2 ? `<button class="ans" data-o="DEL" style="${cvars('X')}">${arrowSVG('X')}<span>지우기</span></button>` : '');
+  $('#selModal').classList.add('on');
+  say($('#selQ').textContent);
+}
+
+function pickFixOption(o){
+  if (!SEL_CTX) return;
+  const { kind, idx } = SEL_CTX;
+  SEL_CTX = null;
+  $('#selModal').classList.remove('on');
+  if (o === 'DEL') G.prog.splice(idx, 1);
+  else if (kind === 'gap') G.prog.splice(idx, 0, o);
+  else G.prog[idx] = o;
+  sPress();
+  say(o === 'DEL' ? '지우기' : CMD[o].sp);
+  renderStrip();
+  Prompt.applyCurrent(false);
+}
+
+function handleStripTap(el){
+  const act = ACTIVITIES[S.act];
+  if (G.lock || act.mode !== 'fix' || G.phase !== 'fix') return;
+  Prompt.touchActivity();
+  if (el.dataset.gap != null) return openFixSelector('gap', +el.dataset.gap);
+  const i = +el.dataset.i;
+  if (S.lv === 2) return openFixSelector('card', i);
+  const d = diffAt(G.prog, G.cur.want.split(''));
+  if (d && d.card === i) return openFixSelector('card', i);
+  sGood();
+  el.classList.add('okc');
+  if (!el.querySelector('.ok-mark')) el.insertAdjacentHTML('beforeend', `<span class="ok-mark">${ICON.check}</span>`);
+  say('이 카드는 맞아요. 다른 카드를 찾아 봐요');
+}
+
+/* =========================================================================
+   14. 교사 설정 모달 & 처음 화면
+   ========================================================================= */
+function renderSettingsModal(){
+  const grid = $('#setGrid');
+  const autoOpts = [{v:5,t:'5초'},{v:8,t:'8초'},{v:12,t:'12초'},{v:0,t:'끄기'}];
+  const lvNames = ['가 수준', '나 수준', '다 수준'];
+
+  grid.innerHTML = `
+    <div class="set-row">
+      <div class="s-title">자동 촉구 올리기 시간</div>
+      <div class="s-opts">${autoOpts.map(o => `<button class="s-chip${SETTINGS.autoPromptSec === o.v ? ' on' : ''}" data-set="auto" data-v="${o.v}">${o.t}</button>`).join('')}</div>
+    </div>
+    <div class="set-row">
+      <div class="s-title">수준별 시작 촉구 기본값</div>
+      ${[0,1,2].map(lv => `<div class="s-lv-row"><span class="s-lv-lab">${lvNames[lv]}</span>${
+        PROMPT_META.map(pm => `<button class="s-chip${SETTINGS.startPrompt[lv] === pm.lv ? ' on' : ''}" data-set="sp" data-lv="${lv}" data-v="${pm.lv}">${pm.lv} ${pm.name}</button>`).join('')
+      }</div>`).join('')}
+    </div>
+    <div class="set-row">
+      <div class="s-title">반복 버튼 횟수 규칙 (REPEAT_RULE)</div>
+      <div class="s-opts">
+        <button class="s-chip${REPEAT_RULE.extraRuns ? ' on' : ''}" data-set="rep" data-v="1">누른 횟수만큼 추가 실행 (1번=총 2회)</button>
+        <button class="s-chip${!REPEAT_RULE.extraRuns ? ' on' : ''}" data-set="rep" data-v="0">누른 횟수가 총 실행 횟수 (2번=총 2회)</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="s-title">차례판 ("다음은 누구예요?")</div>
+      <div class="s-opts">
+        <button class="s-chip${SETTINGS.turnOn ? ' on' : ''}" data-set="turn" data-v="1">켜기</button>
+        <button class="s-chip${!SETTINGS.turnOn ? ' on' : ''}" data-set="turn" data-v="0">끄기</button>
+        <button class="s-chip${SETTINGS.teamCount === 2 ? ' on' : ''}" data-set="teams" data-v="2">2모둠</button>
+        <button class="s-chip${SETTINGS.teamCount === 3 ? ' on' : ''}" data-set="teams" data-v="3">3모둠</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="s-title">화면 크기</div>
+      <div class="s-opts">
+        <button class="s-chip${!SETTINGS.bigScreen ? ' on' : ''}" data-set="big" data-v="0">보통 화면</button>
+        <button class="s-chip${SETTINGS.bigScreen ? ' on' : ''}" data-set="big" data-v="1">수업용 큰 화면</button>
+      </div>
+    </div>
+  `;
+}
+
+function openSettings(){
+  renderSettingsModal();
+  $('#setModal').classList.add('on');
+}
+
+function buildStart(){
+  $('#titleBot').innerHTML = BOT_SVG;
+  $('#openSettingsStart').innerHTML = ICON.gear + '<span>교사 설정</span>';
+  $('#unitRow').innerHTML = UNITS.map(u => `
+    <button class="opt unit-btn" data-unit="${u.id}">
+      ${ICON[u.ic]}
+      <div>${u.no}단원. ${u.title}</div>
+      <div class="u-tag">${u.sub}</div>
+    </button>
+  `).join('');
+
+  const lvData = [
+    { k:0, ko:'가 수준', desc:'버튼 1개 · 3×3 · 바로 움직여요', stars:1 },
+    { k:1, ko:'나 수준', desc:'명령 2~3개 · 4×4 · 보고 눌러요', stars:2 },
+    { k:2, ko:'다 수준', desc:'긴 순서 · 5×5 · 바위 피해 고치기', stars:3 }
+  ];
+  $('#lvRow').innerHTML = lvData.map(l => `
+    <button class="opt lv-btn" data-lv="${l.k}">
+      <span class="stars">${ICON.star.repeat(l.stars)}</span>
+      <span>${l.ko}</span>
+      <span class="lv-desc">${l.desc}</span>
+    </button>
+  `).join('');
+
+  S.unit = 'u1';
+  S.act = 'u1_dance';
+  S.lv = 0;
+  refreshStart();
+}
+
+function refreshStart(){
+  $$('#unitRow .opt').forEach(b => b.classList.toggle('sel', b.dataset.unit === S.unit));
+  const u = UNITS.find(x => x.id === S.unit) || UNITS[0];
+  $('#actRow').innerHTML = u.acts.map(aid => {
+    const a = ACTIVITIES[aid];
+    return `<button class="opt act-btn${S.act === aid ? ' sel' : ''}" data-actid="${aid}">${SVG_ART[a.ic] || BOT_SVG}<span>${a.title}</span></button>`;
+  }).join('');
+  $$('#lvRow .opt').forEach(b => b.classList.toggle('sel', +b.dataset.lv === S.lv));
+
+  const ready = !!(S.unit && S.act && S.lv != null);
+  const go = $('#go');
+  go.disabled = !ready;
+  go.innerHTML = ready ? `${arrowSVG('GO', '#fff')}<span>시작!</span>` : '<span>모두 골라 주세요</span>';
+}
+
+/* =========================================================================
+   15. 이벤트 바인딩 & 초기화
+   ========================================================================= */
+function openPhraseModal(){
+  $('#phraseRow').innerHTML = PHRASES.map(p =>
+    `<button class="phrase-btn" data-phrase="${p}">${arrowSVG('V', '#00897B')}<span>${p}</span></button>`
+  ).join('');
+  $('#phraseModal').classList.add('on');
+  say('로봇이 할 말을 골라요');
+}
+
+function bindEvents(){
+  // 상단 버튼 아이콘 세팅
+  $('[data-act="home"]').innerHTML = ICON.home + '<span>처음</span>';
+  $('[data-act="listen"]').innerHTML = ICON.listen + '<span>다시 듣기</span>';
+  $('[data-act="help"]').innerHTML = ICON.help + '<span>도움</span>';
+  $('[data-act="settings"]').innerHTML = ICON.gear + '<span>설정</span>';
+  const refreshSoundBtn = () => {
+    const b = $('[data-act="sound"]');
+    b.innerHTML = (soundOn ? ICON.son : ICON.soff) + '<span>소리</span>';
+    b.classList.toggle('off', !soundOn);
+  };
+  refreshSoundBtn();
+
+  $('#again').innerHTML = ICON.again + '<span>다시 하기</span>';
+  $('#change').innerHTML = ICON.grid + '<span>다른 활동</span>';
+  $('#handPtr').innerHTML = ICON.hand;
+
+  // 패드 기본 라벨
+  $$('#pad .pb').forEach(b => {
+    const c = b.dataset.c;
+    if (CMD[c]) b.style.cssText = cvars(c);
+    const label = c === 'L' ? '왼쪽 돌기' : c === 'R' ? '오른쪽 돌기' : c === 'X' ? '지우기<div class="sub-lb">길게=전부</div>' : (CMD[c] ? CMD[c].ko : c);
+    b.innerHTML = arrowSVG(c) + `<span class="lb">${label}</span>`;
+    b.setAttribute('aria-label', CMD[c] ? CMD[c].btn : c);
+  });
+
+  // 처음 화면 클릭
+  $('#start').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'openSettingsStart'){ openSettings(); return; }
+    if (b.dataset.unit){
+      S.unit = b.dataset.unit;
+      const u = UNITS.find(x => x.id === S.unit);
+      S.act = u.acts[0];
+      sPress(); say(`${u.no}단원 ${u.title}`);
+      refreshStart();
+    } else if (b.dataset.actid){
+      S.act = b.dataset.actid;
+      sPress(); say(ACTIVITIES[S.act].title);
+      refreshStart();
+    } else if (b.dataset.lv != null){
+      S.lv = +b.dataset.lv;
+      sPress(); say(['가 수준', '나 수준', '다 수준'][S.lv]);
+      refreshStart();
+    } else if (b.id === 'go'){
+      if (S.unit && S.act && S.lv != null){ sPress(); startActivity(); }
+    }
+  });
+
+  // 상단 바 클릭
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const a = b.dataset.act;
+    if (a === 'home'){
+      G.tok++; G.lock = false; G.endlessRunning = false;
+      Voice.stopRec(true);
+      Prompt.stopTimer(); Prompt.hideHand();
+      try { speechSynthesis.cancel(); } catch (err) {}
+      showScreen('start');
+    } else if (a === 'listen'){
+      say(lastInstr);
+    } else if (a === 'help'){
+      if (!G.lock) Prompt.escalate('help_btn');
+    } else if (a === 'sound'){
+      soundOn = !soundOn;
+      if (!soundOn) try { speechSynthesis.cancel(); } catch (err) {}
+      refreshSoundBtn();
+    } else if (a === 'settings'){
+      openSettings();
+    } else if (a === 'turn'){
+      Turn.advance();
+      sPress();
+      say(`다음은 누구예요? ${Turn.current().name} 차례예요!`);
+    }
+  });
+
+  // 패드 클릭 (지우기/녹음 길게 누르기 별도 처리)
+  $('#pad').addEventListener('click', e => {
+    const b = e.target.closest('.pb');
+    if (!b || b.classList.contains('dim') || b.classList.contains('hide')) return;
+    handlePadPress(b.dataset.c);
+  });
+
+  // 지우기 버튼 길게 누르기 = 모두 지우기
+  const xb = $('#pad [data-c="X"]');
+  let xTimer = null, xLong = false;
+  xb.addEventListener('pointerdown', () => {
+    if (xb.classList.contains('dim') || xb.classList.contains('hide')) return;
+    xLong = false;
+    xb.classList.add('holding');
+    xTimer = setTimeout(() => {
+      xLong = true;
+      xb.classList.remove('holding');
+      handleClearAll();
+    }, 650);
+  });
+  const clearXHold = () => { if (xTimer){ clearTimeout(xTimer); xTimer = null; } xb.classList.remove('holding'); };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => xb.addEventListener(ev, clearXHold));
+  xb.addEventListener('click', e => { if (xLong){ e.stopImmediatePropagation(); xLong = false; } }, true);
+
+  // 녹음 버튼 길게 누르기 = 녹음 (마이크 거부 시 말풍선 모달)
+  const recb = $('#pad [data-c="REC"]');
+  let recTimer = null, recLong = false, recHeld = false;
+  recb.addEventListener('pointerdown', () => {
+    if (recb.classList.contains('dim') || recb.classList.contains('hide')) return;
+    recLong = false;
+    recb.classList.add('holding');
+    recTimer = setTimeout(() => {
+      recLong = true;
+      recHeld = true;
+      recb.classList.remove('holding');
+      Voice.startRec(() => { renderPad(); renderExtras(); }, () => { openPhraseModal(); });
+    }, 480);
+  });
+  const endRecHold = () => {
+    if (recTimer){ clearTimeout(recTimer); recTimer = null; }
+    recb.classList.remove('holding');
+    if (Voice.recording){
+      Voice.stopRec(false);
+      renderPad(); renderExtras();
+    } else if (recHeld){
+      Voice.cancelPending();
+    }
+    recHeld = false;
+  };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => recb.addEventListener(ev, endRecHold));
+  recb.addEventListener('click', e => { if (recLong){ e.stopImmediatePropagation(); recLong = false; } }, true);
+
+  // 명령 줄 탭 (고치기)
+  $('#strip').addEventListener('click', e => {
+    const el = e.target.closest('.cd, .gap');
+    if (el) handleStripTap(el);
+  });
+
+  // 보조 바 클릭 (펜 색상, 소품 선택, 녹음 바)
+  $('#extras').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.pen){
+      G.penColor = b.dataset.pen;
+      sPress();
+      renderExtras(); renderTrailSvg();
+    } else if (b.dataset.prop){
+      G.selectedProp = b.dataset.prop;
+      sPress();
+      renderExtras();
+      Prompt.applyCurrent(false);
+    } else if (b.id === 'vHoldBtn'){
+      if (Voice.recording){
+        Voice.stopRec(false);
+        renderPad(); renderExtras();
+      } else {
+        Voice.startRec(() => { renderPad(); renderExtras(); }, () => { openPhraseModal(); });
+      }
+    } else if (b.id === 'vPlayBtn'){
+      Voice.play(txt => showBotBubble(txt));
+    } else if (b.id === 'vPhraseBtn'){
+      openPhraseModal();
+    }
+  });
+
+  // 보드 칸 클릭 (이야기 만들기 소품 놓기)
+  $('#board').addEventListener('click', e => {
+    const cell = e.target.closest('.spot-cell');
+    if (!cell || G.lock || ACTIVITIES[S.act].mode !== 'story') return;
+    const key = cell.dataset.spot;
+    const prop = G.selectedProp || (G.cur.propOpts && G.cur.propOpts[0]) || 'lantern';
+    G.placedProps[key] = prop;
+    sGood();
+    say('멋지게 놓았어요!');
+    drawBoard(G.cur);
+    Prompt.touchActivity();
+    Prompt.applyCurrent(false);
+  });
+
+  // 고치기 모달
+  $('#selRow').addEventListener('click', e => {
+    const b = e.target.closest('.ans'); if (b) pickFixOption(b.dataset.o);
+  });
+  $('#selNo').addEventListener('click', () => { $('#selModal').classList.remove('on'); SEL_CTX = null; });
+
+  // 말풍선 모달
+  $('#phraseRow').addEventListener('click', e => {
+    const b = e.target.closest('.phrase-btn'); if (!b) return;
+    Voice.pickPhrase(b.dataset.phrase);
+    $('#phraseModal').classList.remove('on');
+    renderExtras();
+    showBotBubble(Voice.phrase);
+    if (S.lv === 0 && G.cur && G.cur.voiceOnly && !G.lock){
+      handlePadPress('REC');
+    }
+  });
+  $('#phraseClose').addEventListener('click', () => $('#phraseModal').classList.remove('on'));
+
+  // 교사 설정 모달
+  $('#setGrid').addEventListener('click', e => {
+    const b = e.target.closest('.s-chip'); if (!b) return;
+    const t = b.dataset.set, v = +b.dataset.v;
+    if (t === 'auto'){ SETTINGS.autoPromptSec = v; Prompt.armTimer(); }
+    else if (t === 'sp'){ SETTINGS.startPrompt[+b.dataset.lv] = v; }
+    else if (t === 'rep'){
+      REPEAT_RULE.extraRuns = (v === 1);
+      if ($('#play').classList.contains('on')){ renderExtras(); renderStrip(); renderPad(); }
+    } else if (t === 'turn'){ SETTINGS.turnOn = (v === 1); Turn.render(); }
+    else if (t === 'teams'){ SETTINGS.teamCount = v; Turn.render(); }
+    else if (t === 'big'){
+      SETTINGS.bigScreen = (v === 1);
+      document.body.classList.toggle('big', SETTINGS.bigScreen);
+      setTimeout(fitBoard, 50);
+    }
+    sPress();
+    renderSettingsModal();
+  });
+  $('#setClose').addEventListener('click', () => $('#setModal').classList.remove('on'));
+
+  // 완료 / 끝 화면 버튼
+  $('#next').addEventListener('click', () => { $('#ov').classList.remove('on'); loadQuestion(); });
+  $('#again').addEventListener('click', () => { sPress(); startActivity(); });
+  $('#change').addEventListener('click', () => { sPress(); showScreen('start'); });
+  $('#copySum').addEventListener('click', () => {
+    const txt = $('#endSum').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(() => { $('#copySum').textContent = '복사했어요!'; }).catch(() => { $('#copySum').textContent = '선택해서 복사해 주세요'; });
+    } else {
+      $('#copySum').textContent = '선택해서 복사해 주세요';
+    }
+  });
+}
+
+/* =========================================================================
+   16. 전체 문제 자동 검증기 (window.__T.validate)
+   ========================================================================= */
+function validate(){
+  const issues = [];
+  const savedExtra = REPEAT_RULE.extraRuns;
+
+  try {
+    if (UNITS.length !== 5) issues.push({ where:'UNITS', msg:`단원 수 오류: ${UNITS.length}` });
+
+    for (const u of UNITS){
+      for (const aid of u.acts){
+        const act = ACTIVITIES[aid];
+        if (!act){ issues.push({ where:aid, msg:'활동 정의 누락' }); continue; }
+        const levels = PROBLEMS[aid];
+        if (!levels || levels.length !== 3){ issues.push({ where:aid, msg:'수준(가/나/다) 3단계 누락' }); continue; }
+
+        for (let lv = 0; lv < 3; lv++){
+          const list = levels[lv];
+          const expectN = lv === 0 ? 3 : lv === 1 ? 4 : 5;
+          if (!list || list.length < 4 || list.length > 5){
+            issues.push({ where:`${aid}[${lv}]`, msg:`문제 수 범위 밖(4~5): ${list ? list.length : 0}` });
+            continue;
+          }
+          list.forEach((P, idx) => {
+            const tag = `${aid}[lv=${lv},q=${idx + 1}]`;
+            if (P.n !== expectN) issues.push({ where:tag, msg:`격자 크기 ${P.n} != ${expectN}` });
+            const inB = (x, y) => x >= 0 && y >= 0 && x < P.n && y < P.n;
+            if (!inB(P.s[0], P.s[1])) issues.push({ where:tag, msg:'시작 좌표 범위 밖' });
+            if (P.f && !inB(P.f[0], P.f[1])) issues.push({ where:tag, msg:'목표 좌표 범위 밖' });
+
+            const rockSet = new Set((P.rocks || []).map(r => r[0] + ',' + r[1]));
+            (P.rocks || []).forEach(r => { if (!inB(r[0], r[1])) issues.push({ where:tag, msg:'바위 좌표 범위 밖' }); });
+            if (rockSet.has(P.s[0] + ',' + P.s[1])) issues.push({ where:tag, msg:'시작 위치에 바위 겹침' });
+            if (P.f && rockSet.has(P.f[0] + ',' + P.f[1])) issues.push({ where:tag, msg:'목표 위치에 바위 겹침' });
+            if (lv === 2 && (!P.rocks || !P.rocks.length)){
+              // 다 수준 바위 확인
+              issues.push({ where:tag, msg:'다 수준에 바위 없음' });
+            }
+
+            // 두 가지 REPEAT_RULE 모두에서 풀이 검증
+            for (const modeExtra of [true, false]){
+              REPEAT_RULE.extraRuns = modeExtra;
+              const { base, rep } = solveProblem(P);
+              if (!base.length || base.length > 8){
+                issues.push({ where:tag, msg:`해답 길이 오류(${base.length})` });
+              }
+              if (P.needRuns && (rep < 1 || rep > 5)){
+                issues.push({ where:tag, msg:`반복 횟수 범위 밖(extraRuns=${modeExtra}, rep=${rep})` });
+              }
+              const sim = simulate(P, base, rep);
+              if (sim.crash || !sim.ok){
+                issues.push({ where:tag, msg:`해답 실행 실패(extraRuns=${modeExtra}, crash=${sim.crash}, st=${JSON.stringify(sim.st)})` });
+              }
+            }
+
+            // 고치기 문제는 bug가 실제로 실패하고 want가 성공해야 함
+            if (act.mode === 'fix'){
+              const bSim = simulate(P, P.bug, 0);
+              const wSim = simulate(P, P.want, 0);
+              if (bSim.ok) issues.push({ where:tag, msg:'bug 명령이 이미 성공함' });
+              if (!wSim.ok || wSim.crash) issues.push({ where:tag, msg:'want 명령이 실패함' });
+            }
+          });
+        }
+      }
+    }
+  } finally {
+    REPEAT_RULE.extraRuns = savedExtra;
+  }
+  return issues;
+}
+
+/* 초기화 및 테스트 인터페이스 노출 */
+buildStart();
+bindEvents();
+
+window.__T = {
+  S, G, BS, SETTINGS, REPEAT_RULE, Prompt, Turn, Voice,
+  UNITS, ACTIVITIES, PROBLEMS, CMD,
+  step, simulate, expandProg, bfs, bestPath, diffAt,
+  repeatTotalRuns, pressesForRuns, solveProblem,
+  setSpeed, startActivity, loadQuestion, handlePadPress, handleClearAll,
+  runProgram, getNextNeed, validate
+};
+})();
+</script>
+</body>
+</html>
