@@ -11,7 +11,7 @@
 :root{
   --bg:#FFF8E7; --panel:#FFFDF6; --bar:#FFF0C9; --ink:#2B2B2B; --muted:#795548;
   --accent:#2E7D32; --accent-dk:#1B5E20; --line:#E3D8BF; --title:#FFE03D; --title-dk:#E0C21F;
-  --mv:.68s; --tv:.78s;
+  --mv:1.1s; --tv:1s;
   --pb:clamp(88px,11.2vh,130px);
   --cd:clamp(72px,8.2vh,98px);
 }
@@ -20,7 +20,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation;background:none;padding:0}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 로봇이 칸을 옮겨 가는 모습은 학습 내용이라 '동작 줄이기' 설정에서도 보여 준다 */
+@media (prefers-reduced-motion:reduce){*:not(.rb):not(.rot),*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== 처음 화면 ===== */
 #start{align-items:center;justify-content:safe space-between;padding:1.4vh 2vw 2vh;overflow-y:auto;gap:1.2vh}
@@ -943,11 +944,12 @@ const $$ = s => [...document.querySelectorAll(s)];
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const PRAISE = ['잘했어요!', '최고예요!', '멋져요!', '반짝반짝 잘했어요!'];
 let SPEED = 1;
+const STEP_GAP = 600;   // 한 칸(한 번 돌기)마다 멈춰 보이는 시간
 const sleep = ms => new Promise(r => setTimeout(r, Math.max(10, ms * SPEED)));
 function setSpeed(k){
   SPEED = k;
-  document.documentElement.style.setProperty('--mv', (0.68 * k) + 's');
-  document.documentElement.style.setProperty('--tv', (0.78 * k) + 's');
+  document.documentElement.style.setProperty('--mv', (1.1 * k) + 's');
+  document.documentElement.style.setProperty('--tv', (1.0 * k) + 's');
 }
 function showScreen(id){
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
@@ -2012,7 +2014,7 @@ async function animStep(c, tok, ghostEl){
   }
   if (ghostEl) rb.dataset.st = JSON.stringify(n);
   placeBot(n, false, ghostEl);
-  await sleep(turn ? 800 : 700);
+  await sleep(turn ? 1050 : 1150);
   rb.classList.remove('turning');
 
   if (!ghostEl && tok === G.tok){
@@ -2223,7 +2225,7 @@ async function runGhostDemo(){
   for (let i = 0; i < seq.length; i++){
     if (tok !== G.tok) break;
     await animStep(seq[i], tok, ghost);
-    await sleep(140);
+    await sleep(STEP_GAP);
   }
   await sleep(450);
   ghost.remove();
@@ -2727,7 +2729,7 @@ async function runProgram(){
         highlightStep(i);
         const res = await animStep(G.prog[i], tok);
         if (res.crash){ G.endlessStopReq = true; break; }
-        await sleep(90);
+        await sleep(STEP_GAP);
       }
       loops++;
       // 1바퀴 이상 돌면 멈추기 버튼 강조
@@ -2767,7 +2769,7 @@ async function runProgram(){
         if (card){ card.classList.remove('now'); card.classList.add('bad'); }
         break;
       }
-      await sleep(90);
+      await sleep(STEP_GAP);
     }
     if (crashed) break;
   }
@@ -2791,7 +2793,7 @@ async function runProgram(){
     if (tok !== G.tok) return;
     $$('#strip .cd').forEach(e => e.classList.remove('bad'));
     placeBot(startSt(P), false);
-    await sleep(650);
+    await sleep(1150);
     if (tok !== G.tok) return;
     G.phase = 'fix';
     G.lock = false;
@@ -2823,7 +2825,7 @@ async function gentleRetry(tok, msg){
   G.drawnEdges = [];
   renderTrailSvg();
   placeBot(startSt(G.cur), false);
-  await sleep(650);
+  await sleep(1150);
   if (tok !== G.tok) return;
   G.lock = false;
   // 시작 후에도 명령은 그대로 남아 있다! (지우기 → 누르기 → 시작)
