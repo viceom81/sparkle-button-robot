@@ -245,6 +245,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .s-chip.on{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}
 .s-lv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .s-lv-lab{min-width:96px;font-size:20px;color:#5D4037}
+.s-select{min-height:48px;max-width:100%;flex:1 1 280px;padding:6px 12px;border-radius:14px;background:#FFFDF6;border:3px solid var(--line);font-family:inherit;font-size:clamp(16px,2vh,21px);color:var(--ink)}
+.s-note{font-size:clamp(14px,1.7vh,18px);color:var(--muted);line-height:1.35}
 
 /* 끝 화면 */
 #end{align-items:center;justify-content:space-evenly;gap:1.8vh;padding:2.5vh 3vw;overflow-y:auto}
@@ -417,13 +419,38 @@ const REPEAT_RULE = {
   extraRuns: true
 };
 
+const VOICE_STORAGE_KEY = 'sparkle_bot_voice_v1';
+const VOICE_RATES = { slow: 0.84, normal: 0.95, fast: 1.08 };
+const VOICE_SAMPLE = '안녕! 반짝마을 별빛 축제에 온 걸 환영해요.';
+
 const SETTINGS = {
   autoPromptSec: 8,               // 5 | 8 | 12 | 0(끄기)
   startPrompt: { 0: 2, 1: 1, 2: 0 }, // 수준별 시작 촉구 기본값: 가=2, 나=1, 다=0
   turnOn: true,                   // 차례판 켜기/끄기
   teamCount: 3,                   // 2 또는 3 모둠
-  bigScreen: false                // 수업용 큰 화면
+  bigScreen: false,               // 수업용 큰 화면
+  voiceName: '',                  // '' = 자동 추천 (자연 음성 우선)
+  voiceRate: 'normal'             // 'slow' | 'normal' | 'fast'
 };
+
+function loadVoicePrefs(){
+  try {
+    const raw = localStorage.getItem(VOICE_STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d.voiceName === 'string') SETTINGS.voiceName = d.voiceName;
+    if (d && VOICE_RATES[d.voiceRate]) SETTINGS.voiceRate = d.voiceRate;
+  } catch (e) {}
+}
+function saveVoicePrefs(){
+  try {
+    localStorage.setItem(VOICE_STORAGE_KEY, JSON.stringify({
+      voiceName: SETTINGS.voiceName || '',
+      voiceRate: SETTINGS.voiceRate || 'normal'
+    }));
+  } catch (e) {}
+}
+loadVoicePrefs();
 
 const TEAMS = [
   { id: 0, name: '1모둠', color: '#E53935', bg: '#FFEBEE' },
@@ -624,30 +651,175 @@ function playInstNote(noteName, inst){
 }
 
 const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
+let KO_VOICES = [];
+let VOICE_MANIFEST = {};
+let voiceManifestCount = 0;
+let ttsAudio = null;
+let sayTimer = null;
+
+function escHtml(s){
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function isKoVoice(v){
+  if (!v) return false;
+  return /^ko(?:\b|[-_])/i.test(v.lang || '') || /korean|한국어|sun-?hi|in-?joon|heami|yuna|sora/i.test(v.name || '');
+}
+function isNaturalVoice(v){
+  if (!v || !v.name) return false;
+  const n = v.name;
+  if (/heami/i.test(n) && !/online|natural|neural/i.test(n)) return false;
+  return /online\s*\(natural\)|\bnatural\b|neural|wavenet|studio|enhanced|premium|google\s*(한국|korean|\bko\b)/i.test(n);
+}
+function voiceScore(v){
+  const n = (v && v.name ? v.name : '').toLowerCase();
+  const lang = (v && v.lang ? v.lang : '').toLowerCase();
+  if (/online\s*\(natural\)/.test(n) && /sun-?hi/.test(n)) return 100;
+  if (/online\s*\(natural\)/.test(n) && /in-?joon/.test(n)) return 96;
+  if (/online\s*\(natural\)|\bnatural\b/.test(n)) return 90;
+  if (/neural|wavenet|studio/.test(n)) return 82;
+  if (/google/.test(n) && (/한국|korean|\bko\b/.test(n) || /^ko/.test(lang))) return 74;
+  if (/yuna|sora|enhanced|premium|samsung/.test(n) && !/heami/.test(n)) return 62;
+  if (/heami/.test(n)) return 10;
+  if (/^ko[-_]kr/.test(lang)) return 45;
+  if (/^ko/.test(lang)) return 35;
+  return 20;
+}
+function voiceShortLabel(v){
+  if (!v) return '기본 음성';
+  let label = (v.name || '')
+    .replace(/^Microsoft\s+/i, '')
+    .replace(/\s*-\s*Korean\s*\(Korea\)/i, '')
+    .replace(/\s*\(Korea\)/i, '')
+    .trim();
+  if (isNaturalVoice(v)) label += ' [자연 음성]';
+  else if (/heami/i.test(v.name || '')) label += ' (구형)';
+  return label;
+}
+function pickActiveVoice(){
+  if (!KO_VOICES.length){ VOICE = null; return null; }
+  if (SETTINGS.voiceName){
+    const chosen = KO_VOICES.find(v => v.name === SETTINGS.voiceName);
+    if (chosen){ VOICE = chosen; return VOICE; }
+  }
+  VOICE = KO_VOICES[0];
+  return VOICE;
+}
 function loadVoice(){
   if (!hasTTS) return;
   try {
-    const vs = speechSynthesis.getVoices();
-    VOICE = vs.find(v => /^ko[-_]KR/i.test(v.lang) && /google|yuna|heami|sun-?hi|female/i.test(v.name))
-         || vs.find(v => /^ko[-_]KR/i.test(v.lang))
-         || vs.find(v => /^ko/i.test(v.lang)) || null;
+    const all = speechSynthesis.getVoices() || [];
+    KO_VOICES = all.filter(isKoVoice).sort((a, b) => voiceScore(b) - voiceScore(a) || (a.name || '').localeCompare(b.name || ''));
+    pickActiveVoice();
+    const sm = document.querySelector('#setModal');
+    if (sm && sm.classList.contains('on')) renderSettingsModal();
   } catch (e) {}
 }
-if (hasTTS){ loadVoice(); try { speechSynthesis.addEventListener('voiceschanged', loadVoice); } catch (e) {} }
-function say(text, delay){
+if (hasTTS){
+  loadVoice();
+  try { speechSynthesis.addEventListener('voiceschanged', loadVoice); } catch (e) {}
+  try { speechSynthesis.onvoiceschanged = loadVoice; } catch (e) {}
+  setTimeout(loadVoice, 400);
+}
+
+function setVoiceManifest(obj){
+  VOICE_MANIFEST = (obj && typeof obj === 'object') ? obj : {};
+  voiceManifestCount = Object.keys(VOICE_MANIFEST).length;
+  const sm = document.querySelector('#setModal');
+  if (sm && sm.classList.contains('on')) renderSettingsModal();
+}
+function loadVoiceManifest(){
+  try {
+    if (typeof fetch !== 'function') return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    fetch('voice/manifest.json', { cache: 'no-cache' })
+      .then(r => (r && r.ok) ? r.json() : null)
+      .then(d => { if (d && typeof d === 'object') setVoiceManifest(d); })
+      .catch(() => {});
+  } catch (e) {}
+}
+loadVoiceManifest();
+
+function stopSpeech(){
+  if (sayTimer){ clearTimeout(sayTimer); sayTimer = null; }
+  if (ttsAudio){
+    try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch (e) {}
+  }
+  if (hasTTS){
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+function normalizeForTTS(text){
+  return String(text || '')
+    .replace(/ㄱ자/g, '기역 자')
+    .replace(/ㄷ자/g, '디귿 자')
+    .replace(/\s*\+\s*/g, ', ')
+    .replace(/([가-힣])-([가-힣])/g, '$1, $2');
+}
+function speakTTS(text, forceVoice){
   if (!soundOn || !hasTTS || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(normalizeForTTS(text));
+    u.lang = 'ko-KR';
+    const v = forceVoice || VOICE || pickActiveVoice();
+    if (v) u.voice = v;
+    u.rate = VOICE_RATES[SETTINGS.voiceRate] || 0.95;
+    u.pitch = 1.0;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function playManifestClip(file, fallbackText){
+  const src = /^(?:https?:|\/|voice\/)/i.test(file) ? file : ('voice/' + file);
+  try {
+    if (ttsAudio){ ttsAudio.pause(); }
+    const a = new Audio(src);
+    ttsAudio = a;
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      delete VOICE_MANIFEST[fallbackText];
+      speakTTS(fallbackText);
+    };
+    a.onerror = fallback;
+    const p = a.play();
+    if (p && typeof p.catch === 'function') p.catch(fallback);
+  } catch (e) {
+    speakTTS(fallbackText);
+  }
+}
+function say(text, delay){
+  if (!soundOn || !text) return;
   const run = () => {
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; if (VOICE) u.voice = VOICE;
-      u.rate = 0.88; u.pitch = 1.08;
-      speechSynthesis.speak(u);
-    } catch (e) {}
+    stopSpeech();
+    const clip = VOICE_MANIFEST[text];
+    if (clip){
+      playManifestClip(clip, text);
+      return;
+    }
+    speakTTS(text);
   };
-  if (delay) setTimeout(run, delay); else run();
+  if (delay){
+    if (sayTimer) clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => { sayTimer = null; run(); }, delay);
+  } else {
+    run();
+  }
 }
 function instr(text, delay){ lastInstr = text; say(text, delay); }
+const TTS = {
+  get voices(){ return KO_VOICES.slice(); },
+  get active(){ return VOICE; },
+  get manifest(){ return VOICE_MANIFEST; },
+  isNatural: isNaturalVoice,
+  score: voiceScore,
+  reload: loadVoice,
+  setManifest: setVoiceManifest,
+  loadManifest: loadVoiceManifest,
+  speak: say,
+  speakTTS,
+  stop: stopSpeech
+};
 
 /* =========================================================================
    4. 녹음기 (MediaRecorder, 최대 30초, 메모리 전용, 마이크 거부 시 말풍선 대체)
@@ -1207,10 +1379,10 @@ function buildProblems(){
     ],
     // 나 (4x4, 기본 1~2개 + 반복 + 시작)
     [
-      { n:4, s:[1,3,0], f:[1,1], goalArt:'flower', needRuns:2, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'앞으로 + 반복으로 두 칸 가요', road:mkRoad(1,3,'UU').road },
-      { n:4, s:[1,3,0], f:[1,0], goalArt:'flower', needRuns:3, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'앞으로 + 반복으로 세 칸 가요', road:mkRoad(1,3,'UUU').road },
+      { n:4, s:[1,3,0], f:[1,1], goalArt:'flower', needRuns:2, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'앞으로와 반복으로 두 칸 가요', road:mkRoad(1,3,'UU').road },
+      { n:4, s:[1,3,0], f:[1,0], goalArt:'flower', needRuns:3, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'앞으로와 반복으로 세 칸 가요', road:mkRoad(1,3,'UUU').road },
       { n:4, s:[0,2,1], f:[3,2], goalArt:'lantern',needRuns:3, needRepeat:true, compare:true, btns:['F','REP'], sol:['F'], txt:'반복으로 세 칸 앞으로 가요', road:mkRoad(0,2,'RRR').road },
-      { n:4, s:[2,0,0], f:[2,3], goalArt:'candy',  needRuns:3, needRepeat:true, compare:true, btns:['F','B','REP'], sol:['B'], txt:'뒤로 + 반복으로 세 칸 가요', road:mkRoad(2,0,'DDD').road }
+      { n:4, s:[2,0,0], f:[2,3], goalArt:'candy',  needRuns:3, needRepeat:true, compare:true, btns:['F','B','REP'], sol:['B'], txt:'뒤로와 반복으로 세 칸 가요', road:mkRoad(2,0,'DDD').road }
     ],
     // 다 (5x5, 반복 패턴 줄이기 + 바위)
     [
@@ -1255,7 +1427,7 @@ function buildProblems(){
     ],
     // 나 (4x4, 춤/돌기 + 반복 5번 + 시작 → 다시 시작으로 멈춤)
     [
-      { n:4, s:[1,2,0], decor:[[1,1,'stage']],  endless:true, needDance:1, needRuns:Infinity, btns:['D','R','REP'], sol:['D'], txt:'춤추기 + 반복 다섯 번! 시작을 눌러요' },
+      { n:4, s:[1,2,0], decor:[[1,1,'stage']],  endless:true, needDance:1, needRuns:Infinity, btns:['D','R','REP'], sol:['D'], txt:'춤추기와 반복 다섯 번! 시작을 눌러요' },
       { n:4, s:[2,2,0], decor:[[2,1,'rabbit']], endless:true, needDance:1, needRuns:Infinity, btns:['D','R','REP'], sol:['R','D'], txt:'돌고 춤추기를 계속 반복해요' },
       { n:4, s:[1,2,0], decor:[[2,2,'cat']],    endless:true, needDance:1, needRuns:Infinity, btns:['D','L','REP'], sol:['L','D'], txt:'왼쪽으로 돌고 춤추기를 계속 해요' },
       { n:4, s:[2,1,0], decor:[[1,1,'balloon']],endless:true, needDance:2, needRuns:Infinity, btns:['D','R','REP'], sol:['D','D'], txt:'춤추기 두 번을 계속 반복해요' }
@@ -1330,13 +1502,13 @@ function buildProblems(){
     // 나 (4x4, 악기 1~2곳 + 춤추기)
     [
       { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'}], needDance:1, btns:['F','D'], sol:['F','D'], txt:'실로폰을 치고 춤춰요' },
-      { n:4, s:[0,2,1], notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'도-미 연주하고 춤춰요' },
-      { n:4, s:[2,3,0], notes:[{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:2,y:1,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'미-솔 연주하고 춤춰요' },
+      { n:4, s:[0,2,1], notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'도, 미 연주하고 춤춰요' },
+      { n:4, s:[2,3,0], notes:[{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:2,y:1,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'미, 솔 연주하고 춤춰요' },
       { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'G5',inst:'drum',lab:'솔',c:'#E3F2FD',dk:'#1E88E5'},{x:2,y:1,note:'C6',inst:'harp',lab:'도',c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','R','D'], sol:['F','R','F'], txt:'돌아서 두 악기를 연주해요' }
     ],
     // 다 (5x5, 2~3곳 연주 + 바위 + 춤)
     [
-      { n:5, s:[0,2,1], rocks:[[2,1],[3,3]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:2,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','F','D'], txt:'도-미-솔 순서대로 연주하고 춤춰요' },
+      { n:5, s:[0,2,1], rocks:[[2,1],[3,3]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:2,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','F','D'], txt:'도, 미, 솔 순서대로 연주하고 춤춰요' },
       { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:3,y:2,note:'G5',inst:'bell',lab:'솔',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'바위를 피해 두 악기를 연주하고 춤춰요' },
       { n:5, s:[3,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:3,y:2,note:'D5',inst:'drum',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:1,y:2,note:'A5',inst:'harp',lab:'라',c:'#F3E5F5',dk:'#8E24AA'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'왼쪽으로 돌아 연주하고 춤춰요' },
       { n:5, s:[1,3,0], rocks:[[2,2],[0,1]], noteOrder:true, notes:[{x:1,y:1,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:1,note:'G5',inst:'bell',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:3,y:2,note:'C6',inst:'harp',lab:'도',c:'#E3F2FD',dk:'#1E88E5'}], btns:['F','B','L','R','D'], sol:['F','F','R','F','F','R','F'], txt:'세 악기를 이어서 연주해요' }
@@ -2011,7 +2183,7 @@ function getVerbalHint(){
   if (need.c === 'GO') return '이제 시작 버튼을 눌러 볼까요?';
   if (need.c === 'REP'){
     const P = G.cur;
-    if (P && P.endless) return `반복 버튼을 다섯 번 눌러 계속 춤춰요 (지금 ${G.rep}번)`;
+    if (P && P.endless) return G.rep > 0 ? `반복 버튼을 다섯 번 눌러 계속 춤춰요. 지금 ${G.rep}번 눌렀어요.` : '반복 버튼을 다섯 번 눌러 계속 춤춰요.';
     const wantRep = P && P.needRuns ? pressesForRuns(P.needRuns) : 1;
     return `반복 버튼을 ${wantRep}번 눌러 볼까요?`;
   }
@@ -2475,7 +2647,7 @@ async function handlePadPress(c){
   if (c === 'REC'){
     if (G.prog.length >= 8){
       sGentle();
-      say('불빛 8칸이 가득 찼어요. 시작을 눌러요');
+      say('불빛 여덟 칸이 다 찼어요. 이제 시작 버튼을 눌러요.');
       return;
     }
     G.prog.push('V');
@@ -2495,7 +2667,7 @@ async function handlePadPress(c){
     }
     if (G.prog.length >= 8){
       sGentle();
-      say('불빛 8칸이 가득 찼어요. 지우거나 시작을 눌러요');
+      say('불빛 여덟 칸이 다 찼어요. 지우기나 시작 버튼을 눌러요.');
       return;
     }
     G.prog.push(c);
@@ -2795,8 +2967,34 @@ function renderSettingsModal(){
   const grid = $('#setGrid');
   const autoOpts = [{v:5,t:'5초'},{v:8,t:'8초'},{v:12,t:'12초'},{v:0,t:'끄기'}];
   const lvNames = ['가 수준', '나 수준', '다 수준'];
+  const rateOpts = [{v:'slow',t:'느리게'},{v:'normal',t:'보통'},{v:'fast',t:'빠르게'}];
+  const bestVoice = KO_VOICES[0] || null;
+  const activeVoice = VOICE || pickActiveVoice();
+  const autoLabel = bestVoice ? `자동 선택 (추천: ${voiceShortLabel(bestVoice)})` : '자동 선택 (기본 한국어)';
+  const voiceOptions = `<option value="">${escHtml(autoLabel)}</option>` + KO_VOICES.map(v =>
+    `<option value="${escHtml(v.name)}"${SETTINGS.voiceName === v.name ? ' selected' : ''}>${escHtml(voiceShortLabel(v))}</option>`
+  ).join('');
+  const voiceNote = voiceManifestCount > 0
+    ? `미리 녹음한 음성 파일 ${voiceManifestCount}개를 먼저 재생해요.`
+    : !KO_VOICES.length
+      ? '이 기기의 한국어 목소리를 불러오는 중이에요.'
+      : (activeVoice && !isNaturalVoice(activeVoice))
+        ? '이 브라우저에는 구형 목소리만 있어요. Edge 나 Chrome 최신 버전에서 자연 음성을 쓸 수 있어요.'
+        : '자연스러운 한국어 목소리가 선택되어 있어요.';
 
   grid.innerHTML = `
+    <div class="set-row">
+      <div class="s-title">목소리 (안내 음성)</div>
+      <div class="s-opts">
+        <select class="s-select" id="voiceSel" aria-label="한국어 목소리 선택">${voiceOptions}</select>
+        <button class="s-chip" data-set="voiceTest" style="background:#FFF8E1;border-color:#FFB300">미리 듣기</button>
+      </div>
+      <div class="s-opts">
+        <span class="s-lv-lab">말 빠르기</span>
+        ${rateOpts.map(o => `<button class="s-chip${SETTINGS.voiceRate === o.v ? ' on' : ''}" data-set="vrate" data-v="${o.v}">${o.t}</button>`).join('')}
+      </div>
+      <div class="s-note">${escHtml(voiceNote)}</div>
+    </div>
     <div class="set-row">
       <div class="s-title">자동 촉구 올리기 시간</div>
       <div class="s-opts">${autoOpts.map(o => `<button class="s-chip${SETTINGS.autoPromptSec === o.v ? ' on' : ''}" data-set="auto" data-v="${o.v}">${o.t}</button>`).join('')}</div>
@@ -2834,6 +3032,7 @@ function renderSettingsModal(){
 }
 
 function openSettings(){
+  loadVoice();
   renderSettingsModal();
   $('#setModal').classList.add('on');
 }
@@ -2951,7 +3150,7 @@ function bindEvents(){
       G.tok++; G.lock = false; G.endlessRunning = false;
       Voice.stopRec(true);
       Prompt.stopTimer(); Prompt.hideHand();
-      try { speechSynthesis.cancel(); } catch (err) {}
+      stopSpeech();
       showScreen('start');
     } else if (a === 'listen'){
       say(lastInstr);
@@ -2959,7 +3158,7 @@ function bindEvents(){
       if (!G.lock) Prompt.escalate('help_btn');
     } else if (a === 'sound'){
       soundOn = !soundOn;
-      if (!soundOn) try { speechSynthesis.cancel(); } catch (err) {}
+      if (!soundOn) stopSpeech();
       refreshSoundBtn();
     } else if (a === 'settings'){
       openSettings();
@@ -3088,10 +3287,28 @@ function bindEvents(){
   $('#phraseClose').addEventListener('click', () => $('#phraseModal').classList.remove('on'));
 
   // 교사 설정 모달
+  $('#setGrid').addEventListener('change', e => {
+    const sel = e.target.closest('#voiceSel'); if (!sel) return;
+    SETTINGS.voiceName = sel.value || '';
+    pickActiveVoice();
+    saveVoicePrefs();
+    renderSettingsModal();
+    speakTTS(VOICE_SAMPLE);
+  });
   $('#setGrid').addEventListener('click', e => {
     const b = e.target.closest('.s-chip'); if (!b) return;
-    const t = b.dataset.set, v = +b.dataset.v;
-    if (t === 'auto'){ SETTINGS.autoPromptSec = v; Prompt.armTimer(); }
+    const t = b.dataset.set, rawV = b.dataset.v, v = +rawV;
+    if (t === 'voiceTest'){
+      stopSpeech();
+      speakTTS(VOICE_SAMPLE);
+      return;
+    } else if (t === 'vrate' && VOICE_RATES[rawV]){
+      SETTINGS.voiceRate = rawV;
+      saveVoicePrefs();
+      renderSettingsModal();
+      speakTTS(VOICE_SAMPLE);
+      return;
+    } else if (t === 'auto'){ SETTINGS.autoPromptSec = v; Prompt.armTimer(); }
     else if (t === 'sp'){ SETTINGS.startPrompt[+b.dataset.lv] = v; }
     else if (t === 'rep'){
       REPEAT_RULE.extraRuns = (v === 1);
@@ -3200,7 +3417,7 @@ buildStart();
 bindEvents();
 
 window.__T = {
-  S, G, BS, SETTINGS, REPEAT_RULE, Prompt, Turn, Voice,
+  S, G, BS, SETTINGS, REPEAT_RULE, Prompt, Turn, Voice, TTS,
   UNITS, ACTIVITIES, PROBLEMS, CMD,
   step, simulate, expandProg, bfs, bestPath, diffAt,
   repeatTotalRuns, pressesForRuns, solveProblem,
