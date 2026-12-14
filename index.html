@@ -38,24 +38,41 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1vw,16px);width:100%}
 .opt{min-height:88px;min-width:88px;padding:8px clamp(14px,1.4vw,24px);background:#fff;border:5px solid var(--line);border-radius:22px;font-size:clamp(20px,2.7vh,32px);display:flex;align-items:center;justify-content:center;gap:.6vw;box-shadow:0 5px 0 #d8ccb0;word-break:keep-all;transition:transform .1s}
 .opt:active{transform:translateY(3px)}
-.opt.unit-btn{min-height:clamp(94px,11.5vh,126px);flex:1 1 210px;max-width:320px;flex-direction:column;gap:4px;padding:10px 12px;text-align:center}
-.opt.unit-btn .u-tag{font-size:.66em;color:var(--muted)}
-.opt.act-btn{min-height:clamp(88px,10vh,112px);flex:0 1 auto;padding:8px 20px}
+.opt.unit-btn{min-height:clamp(88px,10.2vh,116px);flex:1 1 170px;max-width:290px;flex-direction:column;gap:3px;padding:8px 10px;text-align:center;font-size:clamp(18px,2.3vh,28px)}
+.opt.unit-btn .u-tag{font-size:.64em;color:var(--muted)}
+.opt.act-btn{min-height:clamp(88px,9.6vh,108px);flex:0 1 auto;padding:8px 18px;font-size:clamp(19px,2.4vh,29px)}
 .opt.lv-btn{min-height:88px;min-width:clamp(180px,18vw,280px);flex-direction:column;gap:2px;padding:8px 18px}
 .opt.lv-btn .lv-desc{font-size:.62em;color:var(--muted)}
-.opt svg{width:clamp(38px,5.5vh,58px);height:clamp(38px,5.5vh,58px);flex:none}
+.opt svg{width:clamp(36px,5vh,52px);height:clamp(36px,5vh,52px);flex:none}
 .opt .stars{display:inline-flex;gap:3px;align-items:center}
 .opt .stars svg{width:24px;height:24px}
 .opt.sel{border-color:var(--accent);background:#E8F5E9;box-shadow:0 5px 0 var(--accent-dk)}
-#go{min-height:clamp(92px,11vh,120px);min-width:280px;padding:0 4vw;border-radius:30px;background:var(--accent);color:#fff;font-size:clamp(28px,4.4vh,50px);box-shadow:0 7px 0 var(--accent-dk);display:flex;align-items:center;justify-content:center;gap:14px}
+#go{min-height:clamp(88px,10vh,114px);min-width:280px;padding:0 4vw;border-radius:30px;background:var(--accent);color:#fff;font-size:clamp(28px,4.2vh,48px);box-shadow:0 7px 0 var(--accent-dk);display:flex;align-items:center;justify-content:center;gap:14px}
 #go:disabled{background:#BDBDBD;box-shadow:0 7px 0 #9E9E9E;cursor:default}
 #go svg{width:40px;height:40px}
 
 @media (orientation:portrait){
-  .start-head{flex-direction:column;gap:8px}
+  #start{padding:1vh 1.8vw 1.4vh;gap:.8vh}
+  .start-head{min-height:88px;justify-content:space-between;padding:0 4px}
+  .start-head h1{font-size:clamp(26px,4.2vw,42px);padding:6px 18px}
+  .start-head h1 svg{width:46px;height:46px}
   .gear-corner{position:static;transform:none}
-  .opt.unit-btn{flex:1 1 42%;max-width:48%}
-  .opt.act-btn{width:min(580px,92vw);justify-content:flex-start}
+  .start-sub{display:none}
+  .step{gap:.5vh}
+  .step .lab{font-size:clamp(19px,2.4vh,26px)}
+  .row{gap:8px}
+  .opt.unit-btn{flex:1 1 30%;max-width:32.5%;min-height:88px;font-size:clamp(17px,2.3vw,22px);padding:6px 6px}
+  .opt.unit-btn .u-tag{display:none}
+  .opt.unit-btn svg{width:34px;height:34px}
+  .opt.act-btn{flex:1 1 30%;min-width:210px;max-width:48.5%;min-height:88px;font-size:clamp(17px,2.3vw,23px);padding:6px 10px}
+  .opt.act-btn svg{width:34px;height:34px}
+  .opt.lv-btn{flex:1 1 30%;min-width:0;min-height:88px;font-size:clamp(18px,2.5vw,24px);padding:6px 8px}
+  .opt.lv-btn .lv-desc{font-size:.66em}
+  #go{min-height:88px;font-size:clamp(26px,3.6vw,38px)}
+}
+@media (max-width:640px){
+  .start-head{flex-direction:column;gap:8px}
+  .opt.act-btn{min-width:45%;max-width:49%}
 }
 
 /* ===== 상단 바 ===== */
@@ -113,8 +130,38 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 #board .cell.road svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #board .cell.track{background:#E8F5E9;border:2px solid #A5D6A7}
 #board .cell.track-num::after{content:attr(data-num);position:absolute;left:6px;top:4px;font-size:clamp(16px,2.2vh,26px);color:#2E7D32;opacity:.75;z-index:1}
-#board .cell.note-cell{background:var(--nc,#FFF3E0);border:3px solid var(--ndk,#FB8C00)}
+#board .cell.note-cell{background:var(--nc,#FFF3E0);border:3px solid var(--ndk,#FB8C00);cursor:pointer;transition:transform .15s,box-shadow .18s,filter .18s}
+#board .cell.note-cell:active{transform:scale(.95)}
 #board .cell.note-cell.played{box-shadow:inset 0 0 0 6px #FFD54F}
+#board .cell.note-cell.ringing{box-shadow:inset 0 0 0 8px #FFE03D,0 0 22px 6px rgba(255,193,7,.92);filter:brightness(1.08);z-index:4}
+#board .note-pop{position:absolute;left:50%;top:10%;transform:translate(-50%,-15%);background:#FFFDE7;border:5px solid #FF8F00;color:#3E2723;border-radius:20px;padding:6px 16px;font-size:clamp(22px,3.2vh,36px);line-height:1.1;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.22);z-index:12;pointer-events:none;animation:notePop .95s ease-out forwards}
+#board .note-pop small{display:block;font-size:.56em;color:#6D4C41;text-align:center}
+@keyframes notePop{0%{opacity:0;transform:translate(-50%,10%) scale(.7)}18%{opacity:1;transform:translate(-50%,-18%) scale(1.08)}78%{opacity:1;transform:translate(-50%,-26%) scale(1)}100%{opacity:0;transform:translate(-50%,-44%) scale(.96)}}
+.music-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+.mbtn{min-width:88px;min-height:88px;padding:0 18px;border-radius:20px;background:#FF8F00;color:#fff;box-shadow:0 5px 0 #E65100;font-size:clamp(19px,2.4vh,26px);display:flex;align-items:center;justify-content:center;gap:8px}
+.mbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #E65100}
+.mbtn svg{width:30px;height:30px;flex:none}
+.mchips{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.mchip{padding:6px 12px;border-radius:14px;background:var(--nc,#FFF8E1);border:3px solid var(--ndk,#FFB300);color:#3E2723;font-size:clamp(18px,2.2vh,25px);display:inline-flex;align-items:center;gap:6px}
+.mchip svg{width:30px;height:30px;flex:none}
+.mchip.lit{background:#FFE03D;transform:scale(1.12);box-shadow:0 0 12px rgba(255,193,7,.9)}
+.mchip.done{background:#E8F5E9;border-color:#2E7D32;opacity:.72}
+.mhint{font-size:clamp(17px,2vh,22px);color:#5D4037}
+.dice-svg{width:76px;height:76px;flex:none}
+.dice-num{font-size:clamp(24px,3.2vh,36px);color:#E65100}
+#board .cell.pick-cell{cursor:pointer}
+#board .cell.pick-cell:hover{background:#FFF8E1}
+#board .cell.pick-cell.go{box-shadow:inset 0 0 0 7px #FFB300;animation:twinkle 1s ease-in-out infinite}
+#board .cell.animal-cell{background:var(--nc,#FFF8E1);border:3px solid var(--ndk,#FFB300);cursor:pointer}
+#board .cell.place-cell{background:#FFFDF6;border:3px solid #BCAAA4}
+#board .it.stop-ico .snum{position:absolute;top:4px;left:5px;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:#FF8F00;color:#fff;font-size:clamp(15px,2vh,22px);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+#board .it.stop-ico .nlab,#board .it.place-ico .nlab,#board .it.animal-ico .nlab,#board .it.item-ico .nlab,#board .it.avoid-ico .nlab{position:absolute;bottom:2px;right:5px;font-size:clamp(13px,1.7vh,20px);background:rgba(255,255,255,.92);padding:1px 6px;border-radius:9px;color:#3E2723;border:1.5px solid #E3D8BF}
+#board .it.avoid-ico{opacity:.92}
+#board .it.stop-ico.done,#board .it.item-ico.done{opacity:.38;transform:scale(.82)}
+#board .it.guess-mark{z-index:4;animation:pop .3s}
+.rb-rider{position:absolute;right:-8%;top:-8%;width:52%;height:52%;background:#FFFDE7;border:3px solid #FF8F00;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(0,0,0,.22);z-index:7}
+.rb-rider svg{width:84%;height:84%}
+.predict-tip{padding:16px 24px;border-radius:24px;background:#FFFDF6;border:5px solid #F9A825;font-size:clamp(22px,3vh,34px);color:#4E342E;text-align:center;box-shadow:0 5px 0 #E0C21F;max-width:620px;word-break:keep-all}
 #board .cell.spot-cell{cursor:pointer;background:#FFFDE7;border:4px dashed #FFB300}
 #board .cell.spot-cell.go{animation:twinkle 1s ease-in-out infinite}
 #board .cell.via-cell{background:#FFF8E1}
@@ -285,7 +332,7 @@ body.big .top{height:clamp(88px,9vh,104px)}
 @keyframes holdring{0%{opacity:.4;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
 @keyframes rainbow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
 #start>*{flex-shrink:0}
-@media (max-width:1100px){.start-head{flex-direction:column;gap:10px}.start-head .gear-corner{position:static;transform:none}}
+@media (max-width:1100px) and (orientation:landscape){.start-head{flex-direction:column;gap:10px}.start-head .gear-corner{position:static;transform:none}}
 </style>
 </head>
 <body>
@@ -566,10 +613,37 @@ const SVG_ART = {
   tree: `<svg viewBox="0 0 100 100"><rect x="43" y="64" width="14" height="24" rx="3" fill="#795548"/><circle cx="50" cy="42" r="24" fill="#66BB6A" stroke="#2E7D32" stroke-width="3"/><circle cx="34" cy="52" r="16" fill="#43A047"/><circle cx="66" cy="52" r="16" fill="#43A047"/><path d="M50 24l3 6 6.5 1-4.8 4.5 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5-4.8-4.5 6.5-1z" fill="#FFE03D"/></svg>`,
   baton: `<svg viewBox="0 0 100 100"><g transform="rotate(-35 50 50)"><rect x="16" y="40" width="68" height="20" rx="10" fill="#FF7043" stroke="#BF360C" stroke-width="3.5"/><rect x="38" y="40" width="24" height="20" fill="#FFE03D"/></g></svg>`,
   finish: `<svg viewBox="0 0 100 100"><rect x="14" y="18" width="8" height="70" rx="3" fill="#5D4037"/><rect x="78" y="18" width="8" height="70" rx="3" fill="#5D4037"/><rect x="22" y="24" width="56" height="22" fill="#fff" stroke="#37474F" stroke-width="3"/><rect x="22" y="24" width="14" height="11" fill="#37474F"/><rect x="50" y="24" width="14" height="11" fill="#37474F"/><rect x="36" y="35" width="14" height="11" fill="#37474F"/><rect x="64" y="35" width="14" height="11" fill="#37474F"/></svg>`,
-  inst_xylo: `<svg viewBox="0 0 100 100"><rect x="14" y="22" width="14" height="58" rx="5" fill="#E53935"/><rect x="33" y="28" width="14" height="48" rx="5" fill="#FFB300"/><rect x="52" y="34" width="14" height="38" rx="5" fill="#43A047"/><rect x="71" y="40" width="14" height="28" rx="5" fill="#1E88E5"/></svg>`,
-  inst_drum: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="36" rx="32" ry="12" fill="#FFF8E1" stroke="#E65100" stroke-width="4"/><path d="M18 36v28c0 8 14 14 32 14s32-6 32-14V36" fill="#FF7043" stroke="#BF360C" stroke-width="4"/><path d="M24 44l14 26 12-26 12 26 14-26" stroke="#FFE03D" stroke-width="4" fill="none"/></svg>`,
-  inst_bell: `<svg viewBox="0 0 100 100"><path d="M50 18c-16 0-24 14-24 30v16l-8 10h64l-8-10V48c0-16-8-30-24-30z" fill="#FFD54F" stroke="#F57C00" stroke-width="4"/><circle cx="50" cy="80" r="8" fill="#E65100"/></svg>`,
-  inst_harp: `<svg viewBox="0 0 100 100"><path d="M26 82V24c0-8 12-10 26-4s24 16 24 34c0 16-10 28-24 28z" fill="none" stroke="#8E24AA" stroke-width="7"/><path d="M38 22v60M49 24v58M60 32v50" stroke="#FFB300" stroke-width="3.5"/></svg>`
+  inst_xylo: `<svg viewBox="0 0 100 100"><rect x="10" y="20" width="15" height="60" rx="5" fill="#E53935" stroke="#B71C1C" stroke-width="2.5"/><rect x="30" y="26" width="15" height="50" rx="5" fill="#FFB300" stroke="#E65100" stroke-width="2.5"/><rect x="50" y="32" width="15" height="40" rx="5" fill="#43A047" stroke="#1B5E20" stroke-width="2.5"/><rect x="70" y="38" width="15" height="30" rx="5" fill="#1E88E5" stroke="#0D47A1" stroke-width="2.5"/><line x1="22" y1="14" x2="86" y2="28" stroke="#6D4C41" stroke-width="4.5" stroke-linecap="round"/><circle cx="20" cy="14" r="6" fill="#FF7043"/></svg>`,
+  inst_bell: `<svg viewBox="0 0 100 100"><path d="M50 18c-16 0-24 14-24 30v16l-8 10h64l-8-10V48c0-16-8-30-24-30z" fill="#FFD54F" stroke="#F57C00" stroke-width="4"/><circle cx="50" cy="80" r="8" fill="#E65100"/><path d="M18 32q-6 10 0 20M82 32q6 10 0 20" stroke="#FFB300" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  inst_harp: `<svg viewBox="0 0 100 100"><path d="M24 84V22c0-9 14-12 29-4s25 18 25 36c0 18-11 30-26 30z" fill="#F3E5F5" stroke="#8E24AA" stroke-width="7"/><path d="M37 22v60M49 24v58M61 32v50" stroke="#FFB300" stroke-width="3.8"/><rect x="18" y="78" width="38" height="10" rx="4" fill="#6A1B9A"/></svg>`,
+  inst_piano: `<svg viewBox="0 0 100 100"><rect x="10" y="24" width="80" height="56" rx="8" fill="#FFFDF8" stroke="#37474F" stroke-width="4.5"/><path d="M30 24v56M50 24v56M70 24v56" stroke="#78909C" stroke-width="2.5"/><rect x="23" y="24" width="12" height="33" rx="3" fill="#263238"/><rect x="44" y="24" width="12" height="33" rx="3" fill="#263238"/><rect x="65" y="24" width="12" height="33" rx="3" fill="#263238"/></svg>`,
+  inst_drum_big: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="34" rx="36" ry="13" fill="#FFF8E1" stroke="#BF360C" stroke-width="4"/><path d="M14 34v32c0 10 16 16 36 16s36-6 36-16V34" fill="#E64A19" stroke="#BF360C" stroke-width="4"/><path d="M20 44l15 28 15-28 15 28 15-28" stroke="#FFE03D" stroke-width="4.5" fill="none" stroke-linejoin="round"/><line x1="68" y1="12" x2="46" y2="33" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="34" r="7.5" fill="#FFF"/></svg>`,
+  inst_drum: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="34" rx="36" ry="13" fill="#FFF8E1" stroke="#BF360C" stroke-width="4"/><path d="M14 34v32c0 10 16 16 36 16s36-6 36-16V34" fill="#E64A19" stroke="#BF360C" stroke-width="4"/><path d="M20 44l15 28 15-28 15 28 15-28" stroke="#FFE03D" stroke-width="4.5" fill="none" stroke-linejoin="round"/><line x1="68" y1="12" x2="46" y2="33" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="34" r="7.5" fill="#FFF"/></svg>`,
+  inst_drum_small: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="48" rx="31" ry="11" fill="#FFF" stroke="#1565C0" stroke-width="4"/><path d="M19 48v20c0 7 14 12 31 12s31-5 31-12V48" fill="#42A5F5" stroke="#1565C0" stroke-width="4"/><path d="M30 56v19M50 59v19M70 56v19" stroke="#E3F2FD" stroke-width="3.5"/><line x1="20" y1="20" x2="54" y2="44" stroke="#8D6E63" stroke-width="5" stroke-linecap="round"/><line x1="80" y1="20" x2="46" y2="44" stroke="#8D6E63" stroke-width="5" stroke-linecap="round"/><circle cx="55" cy="45" r="4.5" fill="#FFCA28"/><circle cx="45" cy="45" r="4.5" fill="#FFCA28"/></svg>`,
+  inst_tamb: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="32" fill="#FFF8E1" stroke="#F57C00" stroke-width="8"/><circle cx="50" cy="20" r="6.5" fill="#FFD54F" stroke="#E65100" stroke-width="2.5"/><circle cx="78" cy="36" r="6.5" fill="#FFD54F" stroke="#E65100" stroke-width="2.5"/><circle cx="78" cy="68" r="6.5" fill="#FFD54F" stroke="#E65100" stroke-width="2.5"/><circle cx="50" cy="84" r="6.5" fill="#FFD54F" stroke="#E65100" stroke-width="2.5"/><circle cx="22" cy="68" r="6.5" fill="#FFD54F" stroke="#E65100" stroke-width="2.5"/><circle cx="22" cy="36" r="6.5" fill="#FFD54F" stroke="#E65100" stroke-width="2.5"/></svg>`,
+  inst_tri: `<svg viewBox="0 0 100 100"><path d="M50 18 82 78H20L46 28" fill="none" stroke="#607D8B" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="68" y1="22" x2="90" y2="46" stroke="#FF8F00" stroke-width="6" stroke-linecap="round"/><path d="M22 30l-8-6M20 44h-10M78 20l8-6" stroke="#FFB300" stroke-width="4" stroke-linecap="round"/></svg>`,
+  inst_clap: `<svg viewBox="0 0 100 100"><path d="M22 70 32 36a5 5 0 0 1 9 2l-4 14 9-16a5 5 0 0 1 9 4l-7 16 8-12a5 5 0 0 1 8 6L49 82c-5 6-14 7-20 2l-7-6a8 8 0 0 1 0-8z" fill="#FFCC80" stroke="#8D5524" stroke-width="3.5" stroke-linejoin="round"/><path d="M78 72 68 38a5 5 0 0 0-9 2l4 14-8-14a5 5 0 0 0-8 5l7 16-7-10a5 5 0 0 0-8 6l14 25c5 6 14 7 20 2l6-6a8 8 0 0 0-1-6z" fill="#FFE0B2" stroke="#8D5524" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 10v12M32 16l6 10M68 16l-6 10" stroke="#EC407A" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+  // 자라는 순서 & 장바구니 & 장소 & 동물 원본 SVG
+  seed: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="34" ry="10" fill="#A1887F"/><path d="M50 28c16 14 18 36 0 46-18-10-16-32 0-46z" fill="#8D6E63" stroke="#4E342E" stroke-width="4"/><path d="M50 38v26" stroke="#D7CCC8" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  sprout: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="32" ry="8" fill="#A1887F"/><path d="M50 82V44" stroke="#43A047" stroke-width="7" stroke-linecap="round"/><path d="M50 54c-18-2-28-14-24-24 14-2 24 8 24 24z" fill="#66BB6A" stroke="#2E7D32" stroke-width="3.5"/><path d="M50 48c18-2 28-14 24-24-14-2-24 8-24 24z" fill="#81C784" stroke="#2E7D32" stroke-width="3.5"/></svg>`,
+  fruit: `<svg viewBox="0 0 100 100"><path d="M50 26c-20-6-32 12-30 30 2 18 14 30 30 26 16 4 28-8 30-26 2-18-10-36-30-30z" fill="#FF7043" stroke="#BF360C" stroke-width="4"/><path d="M50 24c2-10 8-14 14-14" stroke="#5D4037" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 22c10-10 22-8 22 2-8 6-16 4-22-2z" fill="#66BB6A" stroke="#2E7D32" stroke-width="2.5"/></svg>`,
+  egg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="28" ry="7" fill="#C8E6C9"/><path d="M50 18c18 0 28 24 28 42 0 14-12 24-28 24S22 74 22 60c0-18 10-42 28-42z" fill="#FFFDE7" stroke="#BCAAA4" stroke-width="4"/><circle cx="40" cy="48" r="5" fill="#FFE082"/><circle cx="60" cy="60" r="6" fill="#FFE082"/><circle cx="52" cy="36" r="4" fill="#FFE082"/></svg>`,
+  caterpillar: `<svg viewBox="0 0 100 100"><circle cx="72" cy="62" r="14" fill="#81C784" stroke="#2E7D32" stroke-width="3.5"/><circle cx="54" cy="60" r="15" fill="#66BB6A" stroke="#2E7D32" stroke-width="3.5"/><circle cx="34" cy="54" r="17" fill="#43A047" stroke="#1B5E20" stroke-width="3.5"/><circle cx="28" cy="50" r="3.5" fill="#fff"/><circle cx="27" cy="50" r="2" fill="#263238"/><path d="M24 38l-6-12M36 37l2-12" stroke="#2E7D32" stroke-width="3.5" stroke-linecap="round"/><circle cx="18" cy="25" r="3.5" fill="#FFB300"/><circle cx="38" cy="24" r="3.5" fill="#FFB300"/></svg>`,
+  butterfly: `<svg viewBox="0 0 100 100"><ellipse cx="32" cy="40" rx="20" ry="18" fill="#F48FB1" stroke="#AD1457" stroke-width="3.5"/><ellipse cx="68" cy="40" rx="20" ry="18" fill="#F48FB1" stroke="#AD1457" stroke-width="3.5"/><ellipse cx="35" cy="64" rx="15" ry="13" fill="#FFD54F" stroke="#F57C00" stroke-width="3.5"/><ellipse cx="65" cy="64" rx="15" ry="13" fill="#FFD54F" stroke="#F57C00" stroke-width="3.5"/><rect x="45" y="28" width="10" height="48" rx="5" fill="#5D4037"/><path d="M48 28l-8-12M52 28l8-12" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  tadpole: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="40" ry="28" fill="#E1F5FE"/><path d="M52 54q20-12 32 4-12 10-32-2" fill="#546E7A"/><circle cx="38" cy="54" r="16" fill="#455A64" stroke="#263238" stroke-width="3"/><circle cx="32" cy="50" r="3.5" fill="#fff"/><circle cx="31" cy="50" r="2" fill="#263238"/></svg>`,
+  frog: `<svg viewBox="0 0 100 100"><circle cx="34" cy="34" r="11" fill="#66BB6A" stroke="#2E7D32" stroke-width="3.5"/><circle cx="66" cy="34" r="11" fill="#66BB6A" stroke="#2E7D32" stroke-width="3.5"/><circle cx="34" cy="33" r="5" fill="#fff"/><circle cx="66" cy="33" r="5" fill="#fff"/><circle cx="34" cy="33" r="2.5" fill="#263238"/><circle cx="66" cy="33" r="2.5" fill="#263238"/><ellipse cx="50" cy="58" rx="30" ry="22" fill="#66BB6A" stroke="#2E7D32" stroke-width="3.5"/><ellipse cx="50" cy="65" rx="18" ry="11" fill="#C8E6C9"/><path d="M36 58q14 10 28 0" stroke="#1B5E20" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+  duck: `<svg viewBox="0 0 100 100"><circle cx="52" cy="44" r="22" fill="#FFD54F" stroke="#F57C00" stroke-width="3.5"/><ellipse cx="48" cy="70" rx="28" ry="16" fill="#FFCA28" stroke="#F57C00" stroke-width="3.5"/><ellipse cx="76" cy="48" rx="13" ry="6.5" fill="#FF7043" stroke="#BF360C" stroke-width="3"/><circle cx="58" cy="39" r="4" fill="#263238"/></svg>`,
+  cow: `<svg viewBox="0 0 100 100"><path d="M26 26c-6-10 2-16 10-8M74 26c6-10-2-16-10-8" fill="#FFE082" stroke="#8D6E63" stroke-width="3.5"/><ellipse cx="22" cy="40" rx="10" ry="6" fill="#37474F"/><ellipse cx="78" cy="40" rx="10" ry="6" fill="#37474F"/><rect x="24" y="26" width="52" height="54" rx="22" fill="#FFFDF8" stroke="#546E7A" stroke-width="3.5"/><circle cx="36" cy="38" r="9" fill="#37474F"/><circle cx="38" cy="46" r="4" fill="#263238"/><circle cx="62" cy="46" r="4" fill="#263238"/><ellipse cx="50" cy="66" rx="22" ry="13" fill="#FFCDD2" stroke="#E57373" stroke-width="3"/><circle cx="42" cy="66" r="3" fill="#8D6E63"/><circle cx="58" cy="66" r="3" fill="#8D6E63"/></svg>`,
+  apple: `<svg viewBox="0 0 100 100"><path d="M50 28c-20-6-32 10-30 28 2 18 14 28 30 24 16 4 28-6 30-24 2-18-10-34-30-28z" fill="#E53935" stroke="#B71C1C" stroke-width="3.5"/><path d="M50 26v-12" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/><path d="M52 22c10-9 20-7 20 2-8 5-15 3-20-2z" fill="#66BB6A" stroke="#2E7D32" stroke-width="2.5"/></svg>`,
+  carrot: `<svg viewBox="0 0 100 100"><path d="M46 28c-8-14-2-20 4-10 4-10 12-8 6 6 10-6 16 2 4 10" fill="#66BB6A" stroke="#2E7D32" stroke-width="3"/><path d="M36 32h28l-10 52a4 4 0 0 1-8 0z" fill="#FB8C00" stroke="#E65100" stroke-width="3.5"/><path d="M42 46h12M45 60h10" stroke="#FFE0B2" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  bread: `<svg viewBox="0 0 100 100"><path d="M18 50c0-18 14-28 32-28s32 10 32 28v24a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8z" fill="#FFB74D" stroke="#E65100" stroke-width="4"/><path d="M34 36l8 12M50 34l8 12M64 38l6 10" stroke="#FFF3E0" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+  milk: `<svg viewBox="0 0 100 100"><path d="M30 34 40 18h20l10 16v48a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6z" fill="#FFF" stroke="#1E88E5" stroke-width="4"/><rect x="30" y="48" width="40" height="22" fill="#BBDEFB"/><circle cx="50" cy="59" r="7" fill="#1E88E5"/></svg>`,
+  banana: `<svg viewBox="0 0 100 100"><path d="M24 72c24 8 52-10 54-44 8 24-4 54-36 56-10 0-16-4-18-12z" fill="#FFEE58" stroke="#F57F17" stroke-width="4" stroke-linejoin="round"/><path d="M74 26l6-6" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/></svg>`,
+  house: `<svg viewBox="0 0 100 100"><path d="M14 48 50 18 86 48z" fill="#FF7043" stroke="#BF360C" stroke-width="4" stroke-linejoin="round"/><rect x="22" y="46" width="56" height="40" rx="6" fill="#FFF8E1" stroke="#8D6E63" stroke-width="4"/><rect x="42" y="60" width="16" height="26" rx="4" fill="#8D6E63"/><circle cx="33" cy="59" r="6" fill="#81D4FA" stroke="#0288D1" stroke-width="2.5"/><circle cx="67" cy="59" r="6" fill="#81D4FA" stroke="#0288D1" stroke-width="2.5"/></svg>`,
+  hospital: `<svg viewBox="0 0 100 100"><rect x="16" y="24" width="68" height="62" rx="8" fill="#FFF" stroke="#26A69A" stroke-width="4"/><rect x="43" y="34" width="14" height="30" rx="3" fill="#26A69A"/><rect x="35" y="42" width="30" height="14" rx="3" fill="#26A69A"/><rect x="40" y="68" width="20" height="18" rx="3" fill="#80CBC4"/></svg>`,
+  firestation: `<svg viewBox="0 0 100 100"><rect x="14" y="32" width="72" height="54" rx="8" fill="#FFEBEE" stroke="#C62828" stroke-width="4"/><path d="M10 34 22 18h56l12 16z" fill="#E53935" stroke="#B71C1C" stroke-width="3.5"/><rect x="28" y="54" width="44" height="32" rx="5" fill="#EF5350"/><path d="M50 36c6 7 6 13 0 15-6-2-6-8 0-15z" fill="#FFB300"/></svg>`,
+  police: `<svg viewBox="0 0 100 100"><rect x="16" y="32" width="68" height="54" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="4"/><path d="M12 34 50 14 88 34z" fill="#1E88E5" stroke="#0D47A1" stroke-width="3.5"/><path d="M50 40l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1z" fill="#FFD54F" stroke="#F57C00" stroke-width="2"/></svg>`,
+  school: `<svg viewBox="0 0 100 100"><rect x="14" y="40" width="72" height="46" rx="8" fill="#FFF8E1" stroke="#F57C00" stroke-width="4"/><path d="M10 42 50 18 90 42z" fill="#FFB300" stroke="#E65100" stroke-width="3.5"/><circle cx="50" cy="34" r="9" fill="#FFF" stroke="#5D4037" stroke-width="2.5"/><path d="M50 30v5l3 2" stroke="#5D4037" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="40" y="60" width="20" height="26" rx="4" fill="#8D6E63"/></svg>`
 };
 
 const ICON = {
@@ -597,8 +671,18 @@ const ICON = {
   u2: `<svg viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="8" fill="#FFFDF5" stroke="#BCAAA4" stroke-width="3"/><path d="M17 3v42M31 3v42M3 17h42M3 31h42" stroke="#D7CCC8" stroke-width="2"/><path d="M14 38V24h20V12" stroke="#1E88E5" stroke-width="4" fill="none" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="34" cy="12" r="5" fill="#FF7043"/></svg>`,
   u3: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#F3E5F5" stroke="#8E24AA" stroke-width="3"/><path d="M13 22a11 11 0 0 1 20-7" stroke="#8E24AA" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M35 10l2 8-8-1.5z" fill="#8E24AA"/><path d="M35 26a11 11 0 0 1-20 7" stroke="#8E24AA" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M13 38l-2-8 8 1.5z" fill="#8E24AA"/></svg>`,
   u4: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#E0F2F1" stroke="#00897B" stroke-width="3"/><rect x="19" y="10" width="10" height="16" rx="5" fill="#00897B"/><path d="M14 23a10 10 0 0 0 20 0M24 33v6M18 39h12" stroke="#00897B" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>`,
-  u5: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#FFF8E1" stroke="#F9A825" stroke-width="3"/><path d="M24 7l4.6 9.8 10.6 1.4-7.8 7.4 1.9 10.6L24 31.2l-9.3 5 1.9-10.6-7.8-7.4 10.6-1.4z" fill="#FFD54F" stroke="#F57C00" stroke-width="2"/></svg>`
+  u5: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#FFF8E1" stroke="#F9A825" stroke-width="3"/><path d="M24 7l4.6 9.8 10.6 1.4-7.8 7.4 1.9 10.6L24 31.2l-9.3 5 1.9-10.6-7.8-7.4 10.6-1.4z" fill="#FFD54F" stroke="#F57C00" stroke-width="2"/></svg>`,
+  u6: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#FCE4EC" stroke="#EC407A" stroke-width="3"/><path d="M19 33V14l16-4v19" stroke="#AD1457" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="33" r="4.5" fill="#EC407A"/><circle cx="31" cy="29" r="4.5" fill="#EC407A"/></svg>`
 };
+function diceSVG(n){
+  const dots = {
+    1: [[50,50]],
+    2: [[30,30],[70,70]],
+    3: [[28,28],[50,50],[72,72]],
+    4: [[30,30],[70,30],[30,70],[70,70]]
+  }[n] || [[50,50]];
+  return `<svg class="dice-svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="8" width="84" height="84" rx="18" fill="#FFFDF6" stroke="#FF8F00" stroke-width="6"/>${dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9.5" fill="#3E2723"/>`).join('')}</svg>`;
+}
 
 const PROMPT_META = [
   { lv:0, name:'스스로',   ic:'p0' },
@@ -612,47 +696,260 @@ const PROMPT_META = [
 /* =========================================================================
    3. 소리 및 한국어 음성 안내 (Web Audio + speechSynthesis)
    ========================================================================= */
-let soundOn = true, AC = null, VOICE = null, lastInstr = '';
+let soundOn = true, AC = null, MASTER = null, NOISE_BUF = null, VOICE = null, lastInstr = '';
 function getAC(){
   if (!soundOn) return null;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
+    if (!AC){
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = AC.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 14;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.16;
+      const g = AC.createGain();
+      g.gain.value = 1.15;
+      g.connect(comp);
+      comp.connect(AC.destination);
+      MASTER = g;
+    }
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
     return AC;
   } catch (e) { return null; }
 }
+function unlockAudio(){
+  try {
+    const ac = getAC();
+    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+  } catch (e) {}
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+  window.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+});
+function getNoiseBuf(ac){
+  if (NOISE_BUF && NOISE_BUF.sampleRate === ac.sampleRate) return NOISE_BUF;
+  const len = Math.floor(ac.sampleRate * 1.0);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  NOISE_BUF = buf;
+  return buf;
+}
 function tone(seq){
-  const ac = getAC(); if (!ac) return;
+  const ac = getAC(); if (!ac || !MASTER) return;
   try {
     let t = ac.currentTime;
     seq.forEach(([f, d, type, vol]) => {
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = type || 'sine'; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol || 0.24, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(vol || 0.24, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(ac.destination);
+      o.connect(g).connect(MASTER);
       o.start(t); o.stop(t + d + 0.02);
       t += d * 0.82;
     });
   } catch (e) {}
 }
-const sPress  = () => tone([[740, .06, 'sine', .18]]);
-const sDel    = () => tone([[480, .08, 'triangle', .18]]);
-const sGood   = () => tone([[659, .11], [880, .16]]);
-const sGentle = () => tone([[330, .14, 'triangle', .16], [294, .16, 'triangle', .14]]);
-const sWin    = () => tone([[523, .12], [659, .12], [784, .12], [1047, .28]]);
-const sStep   = () => tone([[520, .08, 'triangle', .18], [620, .08, 'triangle', .18]]);
-const sTurn   = () => tone([[440, .1, 'triangle', .18], [554, .12, 'triangle', .18]]);
-const sDance  = () => tone([[523, .1, 'triangle'], [659, .1, 'triangle'], [784, .1, 'triangle'], [659, .1, 'triangle'], [880, .16, 'triangle']]);
+const sPress    = () => tone([[740, .06, 'sine', .16]]);
+const sDel      = () => tone([[480, .08, 'triangle', .16]]);
+const sGood     = () => tone([[659.25, .11], [880, .16]]);
+const sGentle   = () => tone([[330, .14, 'triangle', .15], [293.66, .16, 'triangle', .13]]);
+const sWin      = () => tone([[523.25, .12], [659.25, .12], [783.99, .12], [1046.50, .28]]);
+const sStep     = () => tone([[520, .08, 'triangle', .16], [620, .08, 'triangle', .16]]);
+const sStepSoft = () => tone([[480, .05, 'sine', .05]]);
+const sTurn     = () => tone([[440, .1, 'triangle', .15], [554.37, .12, 'triangle', .15]]);
+const sDance    = () => tone([[523.25, .1, 'triangle'], [659.25, .1, 'triangle'], [783.99, .1, 'triangle'], [659.25, .1, 'triangle'], [880, .16, 'triangle']]);
 
-const NOTE_FREQ = { C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, B5:987.77, C6:1046.50 };
-function playInstNote(noteName, inst){
-  const f = NOTE_FREQ[noteName] || 523.25;
-  if (inst === 'drum') tone([[160, .12, 'triangle', .32], [110, .16, 'sine', .28]]);
-  else if (inst === 'bell') tone([[f, .32, 'sine', .24], [f * 2, .16, 'sine', .1]]);
-  else if (inst === 'harp') tone([[f, .24, 'triangle', .22], [f * 1.25, .2, 'sine', .15]]);
-  else tone([[f, .22, 'triangle', .26]]);
+/* 12평균율 정확한 계이름 주파수 (A4 = 440Hz, C5 ~ C6) */
+const NOTE_FREQ = {
+  C5: 523.2511, D5: 587.3295, E5: 659.2551, F5: 698.4565,
+  G5: 783.9909, A5: 880.0000, B5: 987.7666, C6: 1046.5023
+};
+const NOTE_LABEL = {
+  C5: '도', D5: '레', E5: '미', F5: '파',
+  G5: '솔', A5: '라', B5: '시', C6: "도'"
+};
+const INST_KO = {
+  xylo: '실로폰', bell: '별종', harp: '하프', piano: '피아노',
+  drum_big: '큰북', drum: '큰북', drum_small: '작은북',
+  tamb: '탬버린', tri: '트라이앵글', clap: '손뼉'
+};
+const PITCHED_INSTS = new Set(['xylo', 'bell', 'harp', 'piano']);
+
+function addOsc(ac, dest, type, freq, t, dur, peak, atk, endFreq){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + Math.min(dur, 0.14));
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + (atk || 0.005));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(dest);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+function addNoise(ac, dest, t, dur, peak, filterType, freq, q){
+  const src = ac.createBufferSource();
+  src.buffer = getNoiseBuf(ac);
+  const flt = ac.createBiquadFilter();
+  flt.type = filterType || 'bandpass';
+  flt.frequency.setValueAtTime(freq || 1500, t);
+  if (q != null) flt.Q.value = q;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(flt).connect(g).connect(dest);
+  src.start(t); src.stop(t + dur + 0.03);
+}
+
+/* 악기별 Web Audio 합성기 (전자칠판 스피커에서도 크고 또렷하게 구별) */
+function playInstNote(noteName, inst, atTime){
+  const kind = inst === 'drum' ? 'drum_big' : (inst || 'xylo');
+  const durMap = { xylo:460, bell:840, harp:720, piano:700, drum_big:480, drum_small:340, tamb:440, tri:780, clap:320 };
+  const ac = getAC();
+  if (!ac || !MASTER) return durMap[kind] || 460;
+  const t = atTime != null ? atTime : (ac.currentTime + 0.01);
+  const f = NOTE_FREQ[noteName] || NOTE_FREQ.C5;
+
+  try {
+    if (kind === 'xylo'){
+      // 실로폰: 나무 막대 타격 어택 + 기본음 + 3배음(목금 특유의 울림)
+      addOsc(ac, MASTER, 'sine', f, t, 0.42, 0.62, 0.003);
+      addOsc(ac, MASTER, 'triangle', f, t, 0.22, 0.24, 0.002);
+      addOsc(ac, MASTER, 'sine', f * 3, t, 0.11, 0.28, 0.002);
+      addOsc(ac, MASTER, 'sine', f * 4, t, 0.06, 0.12, 0.002);
+      addNoise(ac, MASTER, t, 0.022, 0.34, 'bandpass', 2500, 1.8);
+    } else if (kind === 'bell'){
+      // 별종: 비조화 금속 배음 + 길고 맑은 여운
+      const partials = [[1, 0.48, 1.15], [2.0, 0.28, 0.78], [2.756, 0.22, 0.56], [4.07, 0.14, 0.38], [5.404, 0.09, 0.24]];
+      partials.forEach(([ratio, amp, d]) => addOsc(ac, MASTER, 'sine', f * ratio, t, d, amp, 0.003));
+      addNoise(ac, MASTER, t, 0.016, 0.2, 'highpass', 3800, 0.8);
+    } else if (kind === 'harp'){
+      // 하프: 줄을 뜯는 따뜻한 어택 + 로우패스 필터 감쇠
+      const flt = ac.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(Math.min(7200, f * 6.5), t);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(400, f * 1.5), t + 0.45);
+      flt.connect(MASTER);
+      addOsc(ac, flt, 'triangle', f, t, 0.88, 0.52, 0.005);
+      addOsc(ac, flt, 'sawtooth', f, t, 0.42, 0.18, 0.004);
+      addOsc(ac, flt, 'sine', f * 2, t, 0.52, 0.24, 0.005);
+      addOsc(ac, flt, 'sine', f * 3, t, 0.28, 0.12, 0.004);
+    } else if (kind === 'piano'){
+      // 피아노풍: 해머 어택 + 미세 디튠 + 풍부한 배음 + 필터 감쇠
+      const flt = ac.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(Math.min(6800, f * 5.8), t);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(450, f * 1.7), t + 0.55);
+      flt.connect(MASTER);
+      addOsc(ac, flt, 'triangle', f, t, 0.78, 0.46, 0.004);
+      addOsc(ac, flt, 'sine', f * 1.0018, t, 0.74, 0.28, 0.004);
+      addOsc(ac, flt, 'sine', f * 2, t, 0.46, 0.26, 0.004);
+      addOsc(ac, flt, 'sine', f * 3, t, 0.28, 0.13, 0.004);
+      addOsc(ac, flt, 'sine', f * 4, t, 0.16, 0.07, 0.003);
+      addNoise(ac, MASTER, t, 0.015, 0.18, 'bandpass', 1800, 1.2);
+    } else if (kind === 'drum_big'){
+      // 큰북(쿵): 전자칠판/태블릿 작은 스피커에서도 또렷하게 들리는 100~250Hz 바디 스윕 + 어택
+      addOsc(ac, MASTER, 'sine', 210, t, 0.44, 0.85, 0.003, 82);
+      addOsc(ac, MASTER, 'triangle', 260, t, 0.26, 0.46, 0.003, 128);
+      addNoise(ac, MASTER, t, 0.055, 0.42, 'bandpass', 560, 1.1);
+    } else if (kind === 'drum_small'){
+      // 작은북(딱): 날카로운 스네어 노이즈 버스트 + 짧은 북통 음
+      addNoise(ac, MASTER, t, 0.24, 1.3, 'bandpass', 1900, 0.6);
+      addNoise(ac, MASTER, t, 0.08, 0.42, 'highpass', 3200, 0.7);
+      addOsc(ac, MASTER, 'triangle', 330, t, 0.09, 0.42, 0.002, 185);
+    } else if (kind === 'tamb'){
+      // 탬버린(찰랑): 두 번 흔드는 금속 징글 노이즈 + 고주파 금속 배음
+      addNoise(ac, MASTER, t, 0.18, 0.50, 'highpass', 5200, 0.9);
+      addNoise(ac, MASTER, t + 0.055, 0.24, 0.46, 'highpass', 6200, 1.0);
+      [4150, 5780, 7420].forEach(mf => {
+        addOsc(ac, MASTER, 'sine', mf, t, 0.16, 0.08, 0.002);
+        addOsc(ac, MASTER, 'sine', mf * 1.03, t + 0.055, 0.20, 0.07, 0.002);
+      });
+      addOsc(ac, MASTER, 'triangle', 270, t, 0.05, 0.26, 0.002, 175);
+    } else if (kind === 'tri'){
+      // 트라이앵글(팅): 고주파 비조화 금속 배음 + 맑은 긴 여운
+      const tp = [[2180, 0.28, 0.95], [3190, 0.22, 0.78], [4630, 0.16, 0.62], [6190, 0.12, 0.45], [7880, 0.08, 0.30]];
+      tp.forEach(([mf, amp, d]) => addOsc(ac, MASTER, 'sine', mf, t, d, amp, 0.002));
+      addNoise(ac, MASTER, t, 0.012, 0.18, 'highpass', 5000, 0.9);
+    } else if (kind === 'clap'){
+      // 손뼉(짝): 3연속 미세 노이즈 버스트 + 짧은 박수 잔향
+      [0, 0.012, 0.024].forEach((off, idx) => {
+        addNoise(ac, MASTER, t + off, 0.045, idx === 2 ? 1.4 : 1.1, 'bandpass', 1300, 0.8);
+      });
+      addNoise(ac, MASTER, t + 0.028, 0.2, 0.95, 'bandpass', 1100, 0.7);
+    }
+  } catch (e) {}
+  return durMap[kind] || 460;
+}
+
+/* 동물 소리 Web Audio 합성기 (멍멍/야옹/짹짹/개굴개굴/꽥꽥/음메) */
+function playAnimalSound(animal){
+  const ac = getAC();
+  const durMap = { puppy:560, cat:680, bird:540, frog:580, duck:520, cow:780 };
+  if (!ac || !MASTER) return durMap[animal] || 560;
+  const t = ac.currentTime + 0.01;
+  try {
+    if (animal === 'puppy'){
+      // 멍멍! 2회 짧고 힘찬 짖음
+      [0, 0.22].forEach(off => {
+        const flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(720, t + off); flt.Q.value = 1.6; flt.connect(MASTER);
+        addOsc(ac, flt, 'sawtooth', 390, t + off, 0.14, 0.65, 0.008, 175);
+        addNoise(ac, flt, t + off, 0.07, 0.35, 'bandpass', 900, 1.4);
+      });
+    } else if (animal === 'cat'){
+      // 야옹~ 부드러운 상승→하강 미야옹
+      const o = ac.createOscillator(), g = ac.createGain(), flt = ac.createBiquadFilter();
+      o.type = 'triangle'; flt.type = 'bandpass'; flt.frequency.setValueAtTime(1100, t); flt.Q.value = 1.2;
+      o.frequency.setValueAtTime(480, t);
+      o.frequency.linearRampToValueAtTime(840, t + 0.22);
+      o.frequency.exponentialRampToValueAtTime(430, t + 0.60);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.62, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      o.connect(flt).connect(g).connect(MASTER); o.start(t); o.stop(t + 0.65);
+      addOsc(ac, MASTER, 'sine', 960, t + 0.06, 0.36, 0.18, 0.05, 620);
+    } else if (animal === 'bird'){
+      // 짹짹짹 맑은 고음 지저귐
+      [0, 0.15, 0.30].forEach(off => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(1850, t + off);
+        o.frequency.exponentialRampToValueAtTime(2900, t + off + 0.045);
+        o.frequency.exponentialRampToValueAtTime(1950, t + off + 0.10);
+        g.gain.setValueAtTime(0.0001, t + off); g.gain.linearRampToValueAtTime(0.45, t + off + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.11);
+        o.connect(g).connect(MASTER); o.start(t + off); o.stop(t + off + 0.13);
+      });
+    } else if (animal === 'frog'){
+      // 개굴개굴 공명 울음 2회
+      [0, 0.25].forEach(off => {
+        const flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(680, t + off); flt.Q.value = 3.8; flt.connect(MASTER);
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(185, t + off);
+        o.frequency.exponentialRampToValueAtTime(320, t + off + 0.13);
+        g.gain.setValueAtTime(0.0001, t + off); g.gain.linearRampToValueAtTime(0.75, t + off + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.17);
+        o.connect(flt); flt.connect(g); g.connect(MASTER); o.start(t + off); o.stop(t + off + 0.19);
+      });
+    } else if (animal === 'duck'){
+      // 꽥꽥 비음 2회
+      [0, 0.21].forEach(off => {
+        const flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(1180, t + off); flt.Q.value = 3.2; flt.connect(MASTER);
+        addOsc(ac, flt, 'sawtooth', 430, t + off, 0.14, 0.72, 0.012, 275);
+      });
+    } else if (animal === 'cow'){
+      // 음메~ 굵고 길게
+      const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(480, t); flt.connect(MASTER);
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.linearRampToValueAtTime(195, t + 0.25);
+      o.frequency.linearRampToValueAtTime(138, t + 0.70);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.65, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.74);
+      o.connect(flt); flt.connect(g); g.connect(MASTER); o.start(t); o.stop(t + 0.76);
+    }
+  } catch (e) {}
+  return durMap[animal] || 560;
 }
 
 const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -1003,6 +1300,7 @@ function step(st, c, P){
   const nx = x + DX[d] * s, ny = y + DY[d] * s;
   if (nx < 0 || ny < 0 || nx >= P.n || ny >= P.n) return { x, y, d, crash: 'wall', nx, ny };
   if ((P.rocks || []).some(r => r[0] === nx && r[1] === ny)) return { x, y, d, crash: 'rock', nx, ny };
+  if ((P.avoid || []).some(a => a.x === nx && a.y === ny)) return { x, y, d, crash: 'avoid', nx, ny };
   if (P.rs && !P.rs.has(nx + ',' + ny)) return { x, y, d, crash: 'off', nx, ny };
   return { x: nx, y: ny, d, moved: [x, y, nx, ny] };
 }
@@ -1033,7 +1331,25 @@ function checkGoal(P, sim){
       if (!sim.visited.has(v[0] + ',' + v[1])) return false;
     }
   }
-  if (P.notes && P.notes.length){
+  if (P.stops && P.stops.length){
+    if (P.stopOrder){
+      let idx = 0;
+      for (const pos of sim.visitSeq){
+        if (idx < P.stops.length && pos === P.stops[idx].x + ',' + P.stops[idx].y) idx++;
+      }
+      if (idx < P.stops.length) return false;
+    } else {
+      for (const sp of P.stops){
+        if (!sim.visited.has(sp.x + ',' + sp.y)) return false;
+      }
+    }
+  }
+  if (P.items && P.items.length){
+    for (const it of P.items){
+      if (!sim.visited.has(it.x + ',' + it.y)) return false;
+    }
+  }
+  if (!P.matchOnly && P.notes && P.notes.length){
     if (P.noteOrder){
       let idx = 0;
       for (const pos of sim.visitSeq){
@@ -1150,31 +1466,45 @@ function mkEdges(sx, sy, moves){
 }
 
 const UNITS = [
-  { id:'u1', no:1, title:'안녕, 로봇',       sub:'춤추기 · 앞으로 · 뒤로',   ic:'u1', acts:['u1_dance','u1_fwd','u1_back','u1_chase'] },
-  { id:'u2', no:2, title:'빙글빙글 길 찾기', sub:'돌기 · 고치기 · 배달',     ic:'u2', acts:['u2_right','u2_left','u2_fix','u2_deliver'] },
-  { id:'u3', no:3, title:'똑같이 또',       sub:'반복 마법 · 춤 파티',     ic:'u3', acts:['u3_rep','u3_count','u3_party'] },
-  { id:'u4', no:4, title:'목소리와 그림',    sub:'녹음 초대장 · 길 그리기',  ic:'u4', acts:['u4_voice','u4_draw'] },
-  { id:'u5', no:5, title:'별빛 축제',       sub:'음악회 · 미션 · 이야기 · 달리기', ic:'u5', acts:['u5_music','u5_mission','u5_story','u5_relay'] }
+  { id:'u1', no:1, title:'안녕, 로봇',       sub:'춤추기 · 앞으로 · 뒤로',           ic:'u1', acts:['u1_dance','u1_fwd','u1_back','u1_chase'] },
+  { id:'u2', no:2, title:'빙글빙글 길 찾기', sub:'돌기 · 고치기 · 배달 · 도착 맞히기', ic:'u2', acts:['u2_right','u2_left','u2_fix','u2_deliver','u2_predict'] },
+  { id:'u3', no:3, title:'숫자와 반복',      sub:'숫자 · 차례 · 반복 · 춤 파티',      ic:'u3', acts:['u3_dice','u3_order','u3_rep','u3_count','u3_party'] },
+  { id:'u4', no:4, title:'목소리와 생활',    sub:'녹음 · 그림 · 자람 · 장바구니',     ic:'u4', acts:['u4_voice','u4_draw','u4_grow','u4_basket'] },
+  { id:'u5', no:5, title:'반짝마을 축제',    sub:'친구 태우기 · 수수께끼 · 미션 · 이야기', ic:'u5', acts:['u5_ride','u5_riddle','u5_mission','u5_story','u5_relay'] },
+  { id:'u6', no:6, title:'소리와 음악회',    sub:'음악회 · 가락 · 장단 · 소리 · 동물', ic:'u6', acts:['u5_music','u5_melody','u5_rhythm','u5_match','u6_animal'] }
 ];
 
+const isMusicMode = m => m === 'music' || m === 'melody' || m === 'rhythm' || m === 'match';
+
 const ACTIVITIES = {
-  u1_dance:   { u:'u1', title:'함께 춤춰요',     mode:'dance',  ic:'stage',   say:'춤추기 버튼으로 친구에게 인사해요' },
-  u1_fwd:     { u:'u1', title:'앞으로 한 걸음',  mode:'path',   ic:'flower',  say:'앞으로 버튼으로 반짝길을 걸어요' },
-  u1_back:    { u:'u1', title:'뒤로 쏙쏙',       mode:'path',   ic:'candy',   say:'앞으로와 뒤로 버튼으로 별사탕을 주워요' },
-  u1_chase:   { u:'u1', title:'깃발을 찾아라',   mode:'path',   ic:'thief',   say:'바람도둑이 가져간 축제 깃발을 찾아요' },
-  u2_right:   { u:'u2', title:'오른쪽으로 빙글', mode:'path',   ic:'rabbit',  say:'오른쪽으로 돌아 친구에게 가요' },
-  u2_left:    { u:'u2', title:'왼쪽으로 빙글',   mode:'path',   ic:'bakery',  say:'왼쪽과 오른쪽을 구별해 마을을 찾아요' },
-  u2_fix:     { u:'u2', title:'하나만 고쳐요',   mode:'fix',    ic:'flag',    say:'틀린 명령을 찾아 고쳐요' },
-  u2_deliver: { u:'u2', title:'별빛 배달',   mode:'path',   ic:'box',     say:'네 방향으로 축제 상자를 배달해요' },
-  u3_rep:     { u:'u3', title:'반복 마법',       mode:'repeat', ic:'flower',  say:'반복 버튼으로 명령을 짧게 만들어요' },
-  u3_count:   { u:'u3', title:'몇 번 반복할까',  mode:'repeat', ic:'flag',    say:'몇 번 반복할지 맞춰서 도착해요' },
-  u3_party:   { u:'u3', title:'춤 파티',         mode:'repeat', ic:'stage',   say:'반복을 다섯 번 눌러 계속 춤춰요' },
-  u4_voice:   { u:'u4', title:'녹음 초대장',     mode:'voice',  ic:'balloon', say:'목소리를 녹음해서 친구를 초대해요' },
-  u4_draw:    { u:'u4', title:'쓱쓱 길 그리기',  mode:'draw',   ic:'lantern', say:'로봇이 지나간 길에 멋진 선을 그려요' },
-  u5_music:   { u:'u5', title:'소리 칸 음악회',  mode:'music',  ic:'inst_xylo', say:'악기 칸을 밟으며 음악회를 열어요' },
-  u5_mission: { u:'u5', title:'축제 미션 배달',  mode:'path',   ic:'lantern', say:'반짝마을 축제 도우미로 출동해요' },
-  u5_story:   { u:'u5', title:'이야기 만들기',   mode:'story',  ic:'cake',    say:'마을 그림을 놓고 이야기를 만들어요' },
-  u5_relay:   { u:'u5', title:'이어달리기',mode:'relay',  ic:'baton',   say:'친구들과 이어달리기를 해요' }
+  u1_dance:   { u:'u1', title:'함께 춤춰요',      mode:'dance',   ic:'stage',         say:'춤추기 버튼으로 친구에게 인사해요' },
+  u1_fwd:     { u:'u1', title:'앞으로 한 걸음',   mode:'path',    ic:'flower',        say:'앞으로 버튼으로 반짝길을 걸어요' },
+  u1_back:    { u:'u1', title:'뒤로 쏙쏙',        mode:'path',    ic:'candy',         say:'앞으로와 뒤로 버튼으로 별사탕을 주워요' },
+  u1_chase:   { u:'u1', title:'깃발을 찾아라',    mode:'path',    ic:'thief',         say:'바람도둑이 가져간 축제 깃발을 찾아요' },
+  u2_right:   { u:'u2', title:'오른쪽으로 빙글',  mode:'path',    ic:'rabbit',        say:'오른쪽으로 돌아 친구에게 가요' },
+  u2_left:    { u:'u2', title:'왼쪽으로 빙글',    mode:'path',    ic:'bakery',        say:'왼쪽과 오른쪽을 구별해 마을을 찾아요' },
+  u2_fix:     { u:'u2', title:'하나만 고쳐요',    mode:'fix',     ic:'flag',          say:'틀린 명령을 찾아 고쳐요' },
+  u2_deliver: { u:'u2', title:'별빛 배달',        mode:'path',    ic:'box',           say:'네 방향으로 축제 상자를 배달해요' },
+  u2_predict: { u:'u2', title:'어디에 도착할까',  mode:'predict', ic:'flag',          say:'명령 카드를 보고 도착할 칸을 골라요' },
+  u3_dice:    { u:'u3', title:'숫자만큼 가기',    mode:'dice',    ic:'flag',          say:'주사위 숫자만큼 칸을 세어 가요' },
+  u3_order:   { u:'u3', title:'차례대로 들르기',  mode:'order',   ic:'lantern',       say:'번호 순서대로 모두 들러요' },
+  u3_rep:     { u:'u3', title:'반복 마법',        mode:'repeat',  ic:'flower',        say:'반복 버튼으로 명령을 짧게 만들어요' },
+  u3_count:   { u:'u3', title:'몇 번 반복할까',   mode:'repeat',  ic:'flag',          say:'몇 번 반복할지 맞춰서 도착해요' },
+  u3_party:   { u:'u3', title:'춤 파티',          mode:'repeat',  ic:'stage',         say:'반복을 다섯 번 눌러 계속 춤춰요' },
+  u4_voice:   { u:'u4', title:'녹음 초대장',      mode:'voice',   ic:'balloon',       say:'목소리를 녹음해서 친구를 초대해요' },
+  u4_draw:    { u:'u4', title:'쓱쓱 길 그리기',   mode:'draw',    ic:'lantern',       say:'로봇이 지나간 길에 멋진 선을 그려요' },
+  u4_grow:    { u:'u4', title:'자라는 순서',      mode:'grow',    ic:'sprout',        say:'씨앗과 알이 자라는 순서대로 가요' },
+  u4_basket:  { u:'u4', title:'장바구니 모으기',  mode:'basket',  ic:'apple',         say:'목록에 있는 물건만 장바구니에 모아요' },
+  u5_ride:    { u:'u5', title:'친구 데려다주기',  mode:'ride',    ic:'house',         say:'친구를 태우고 집까지 데려다줘요' },
+  u5_riddle:  { u:'u5', title:'수수께끼 장소 찾기',mode:'riddle', ic:'hospital',      say:'수수께끼를 듣고 알맞은 장소로 가요' },
+  u5_mission: { u:'u5', title:'축제 미션 배달',   mode:'path',    ic:'lantern',       say:'반짝마을 축제 도우미로 출동해요' },
+  u5_story:   { u:'u5', title:'이야기 만들기',    mode:'story',   ic:'cake',          say:'마을 그림을 놓고 이야기를 만들어요' },
+  u5_relay:   { u:'u5', title:'이어달리기',       mode:'relay',   ic:'baton',         say:'친구들과 이어달리기를 해요' },
+  u5_music:   { u:'u6', title:'소리 칸 음악회',   mode:'music',   ic:'inst_xylo',     say:'악기 칸을 밟으며 음악회를 열어요' },
+  u5_melody:  { u:'u6', title:'별빛 가락 만들기', mode:'melody',  ic:'inst_piano',    say:'가락을 듣고 순서대로 밟아 연주해요' },
+  u5_rhythm:  { u:'u6', title:'북 장단 따라 가기',mode:'rhythm',  ic:'inst_drum_big', say:'쿵딱 신나는 북 장단을 따라 가요' },
+  u5_match:   { u:'u6', title:'같은 소리 찾기',   mode:'match',   ic:'inst_bell',     say:'들려준 소리와 같은 악기 칸을 찾아요' },
+  u6_animal:  { u:'u6', title:'동물 소리 찾기',   mode:'animal',  ic:'puppy',         say:'동물 소리를 듣고 알맞은 동물을 찾아요' }
 };
 
 function buildProblems(){
@@ -1374,6 +1704,81 @@ function buildProblems(){
     ]
   ];
 
+  // === 새 활동 8: 어디에 도착할까 (명령 보고 도착 칸 손으로 고르기) ===
+  P.u2_predict = [
+    // 가 (3x3, 명령 1개 보고 도착 칸 고르기)
+    [
+      { n:3, s:[1,2,0], f:[1,1], matchOnly:true, progSeq:['F'], sol:['F'], btns:['F'], txt:'카드를 보고 도착할 칸을 손으로 눌러요' },
+      { n:3, s:[0,1,1], f:[1,1], matchOnly:true, progSeq:['F'], sol:['F'], btns:['F'], txt:'앞으로 한 칸 가면 어디일까요?' },
+      { n:3, s:[1,0,0], f:[1,1], matchOnly:true, progSeq:['B'], sol:['B'], btns:['B'], txt:'뒤로 한 칸 가면 어디에 멈출까요?' },
+      { n:3, s:[2,1,3], f:[1,1], matchOnly:true, progSeq:['F'], sol:['F'], btns:['F'], txt:'로봇이 도착할 칸을 눌러 봐요' }
+    ],
+    // 나 (4x4, 명령 2~3개 보고 도착 칸 고르기)
+    [
+      { n:4, s:[1,3,0], f:[1,1], matchOnly:true, progSeq:['F','F'], sol:['F','F'], btns:['F','L','R'], txt:'두 칸 앞으로 가면 어디에 도착할까요?' },
+      { n:4, s:[1,2,0], f:[2,1], matchOnly:true, progSeq:['F','R','F'], sol:['F','R','F'], btns:['F','L','R'], txt:'오른쪽으로 돌아 가면 어디일까요?' },
+      { n:4, s:[2,2,0], f:[1,1], matchOnly:true, progSeq:['F','L','F'], sol:['F','L','F'], btns:['F','L','R'], txt:'왼쪽으로 돌아 가면 어디에 도착할까요?' },
+      { n:4, s:[0,2,1], f:[3,2], matchOnly:true, progSeq:['F','F','F'], sol:['F','F','F'], btns:['F','L','R'], txt:'세 칸 앞으로 가면 어디에 멈출까요?' }
+    ],
+    // 다 (5x5 + 바위, 긴 명령 5~7개 보고 도착 칸 고르기)
+    [
+      { n:5, s:[1,4,0], f:[3,2], rocks:[[2,3],[2,4]], matchOnly:true, progSeq:['F','F','R','F','F'], sol:['F','F','R','F','F'], btns:['F','B','L','R'], txt:'카드를 차례대로 따라가 도착 칸을 눌러요' },
+      { n:5, s:[3,4,0], f:[1,2], rocks:[[2,3],[2,4]], matchOnly:true, progSeq:['F','F','L','F','F'], sol:['F','F','L','F','F'], btns:['F','B','L','R'], txt:'왼쪽으로 돌아 어디에 도착할까요?' },
+      { n:5, s:[1,4,0], f:[2,1], rocks:[[1,2],[2,4]], matchOnly:true, progSeq:['F','R','F','L','F','F'], sol:['F','R','F','L','F','F'], btns:['F','B','L','R'], txt:'꺾인 길을 따라 도착할 칸을 맞혀요' },
+      { n:5, s:[1,4,0], f:[3,3], rocks:[[2,3],[2,4]], matchOnly:true, progSeq:['F','F','R','F','F','R','F'], sol:['F','F','R','F','F','R','F'], btns:['F','B','L','R'], txt:'ㄷ자 명령을 끝까지 따라가 골라요' }
+    ]
+  ];
+
+  // === 새 활동 1: 숫자만큼 가기 (주사위/숫자 보고 칸 수만큼) ===
+  P.u3_dice = [
+    // 가 (3x3, 주사위 1)
+    [
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'flag', dice:1, numbered:[[1,2,0],[1,1,1],[1,0,2]], btns:['F'], sol:['F'], txt:'주사위가 1이에요! 앞으로 한 칸 가요' },
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'flag', dice:1, numbered:[[0,1,0],[1,1,1],[2,1,2]], btns:['F'], sol:['F'], txt:'숫자 1만큼 앞으로 한 칸 가요' },
+      { n:3, s:[1,0,0], f:[1,1], goalArt:'flag', dice:1, numbered:[[1,0,0],[1,1,1],[1,2,2]], btns:['B'], sol:['B'], txt:'주사위가 1이에요! 뒤로 한 칸 가요' },
+      { n:3, s:[2,1,3], f:[1,1], goalArt:'flag', dice:1, numbered:[[2,1,0],[1,1,1],[0,1,2]], btns:['F'], sol:['F'], txt:'숫자 1만큼 칸을 세어 가요' }
+    ],
+    // 나 (4x4, 주사위 2~3)
+    [
+      { n:4, s:[0,2,1], f:[2,2], goalArt:'flag', dice:2, numbered:[[0,2,0],[1,2,1],[2,2,2],[3,2,3]], btns:['F','B'], sol:['F','F'], txt:'주사위가 2예요! 앞으로 두 칸 가요' },
+      { n:4, s:[1,3,0], f:[1,0], goalArt:'flag', dice:3, numbered:[[1,3,0],[1,2,1],[1,1,2],[1,0,3]], btns:['F','B'], sol:['F','F','F'], txt:'주사위가 3이에요! 앞으로 세 칸 가요' },
+      { n:4, s:[2,0,0], f:[2,2], goalArt:'flag', dice:2, numbered:[[2,0,0],[2,1,1],[2,2,2],[2,3,3]], btns:['F','B'], sol:['B','B'], txt:'주사위가 2예요! 뒤로 두 칸 가요' },
+      { n:4, s:[0,1,1], f:[3,1], goalArt:'flag', dice:3, numbered:[[0,1,0],[1,1,1],[2,1,2],[3,1,3]], btns:['F','B'], sol:['F','F','F'], txt:'숫자 3만큼 앞으로 세 칸 가요' }
+    ],
+    // 다 (5x5 + 바위, 주사위 4 + 꺾인 트랙)
+    [
+      { n:5, s:[2,4,0], f:[2,0], goalArt:'flag', dice:4, rocks:[[1,2],[3,2]], numbered:[[2,4,0],[2,3,1],[2,2,2],[2,1,3],[2,0,4]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'주사위가 4예요! 앞으로 네 칸 가요' },
+      { n:5, s:[0,2,1], f:[4,2], goalArt:'flag', dice:4, rocks:[[2,1],[2,3]], numbered:[[0,2,0],[1,2,1],[2,2,2],[3,2,3],[4,2,4]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'숫자 4만큼 끝까지 네 칸 가요' },
+      { n:5, s:[1,4,0], f:[3,2], goalArt:'flag', dice:4, rocks:[[2,3],[2,4]], numbered:[[1,4,0],[1,3,1],[1,2,2],[2,2,3],[3,2,4]], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 주사위 4만큼 돌아 가요' },
+      { n:5, s:[3,4,0], f:[1,2], goalArt:'flag', dice:4, rocks:[[2,3],[2,4]], numbered:[[3,4,0],[3,3,1],[3,2,2],[2,2,3],[1,2,4]], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'왼쪽으로 돌아 숫자 4 칸에 도착해요' }
+    ]
+  ];
+
+  // === 새 활동 2: 차례대로 들르기 (1→2→3 번호 순) ===
+  P.u3_order = [
+    // 가 (3x3, 1번 칸 들르기)
+    [
+      { n:3, s:[1,2,0], stopOrder:true, stops:[{x:1,y:1,num:1,art:'lantern',lab:'1번'}], btns:['F'], sol:['F'], txt:'1번 등불로 앞으로 한 칸 가요' },
+      { n:3, s:[0,1,1], stopOrder:true, stops:[{x:1,y:1,num:1,art:'flower',lab:'1번'}],  btns:['F'], sol:['F'], txt:'1번 별꽃으로 앞으로 한 칸 가요' },
+      { n:3, s:[1,0,0], stopOrder:true, stops:[{x:1,y:1,num:1,art:'candy',lab:'1번'}],   btns:['B'], sol:['B'], txt:'뒤로 한 칸! 1번 별사탕에 가요' },
+      { n:3, s:[2,1,3], stopOrder:true, stops:[{x:1,y:1,num:1,art:'balloon',lab:'1번'}], btns:['F'], sol:['F'], txt:'1번 풍선 칸으로 가요' }
+    ],
+    // 나 (4x4, 1번→2번)
+    [
+      { n:4, s:[1,3,0], stopOrder:true, stops:[{x:1,y:2,num:1,art:'lantern',lab:'1번'},{x:1,y:1,num:2,art:'flower',lab:'2번'}], btns:['F','L','R'], sol:['F','F'], txt:'1번, 2번 순서대로 앞으로 가요' },
+      { n:4, s:[0,2,1], stopOrder:true, stops:[{x:1,y:2,num:1,art:'candy',lab:'1번'},{x:2,y:2,num:2,art:'balloon',lab:'2번'}],  btns:['F','L','R'], sol:['F','F'], txt:'1번을 지나 2번까지 가요' },
+      { n:4, s:[1,2,0], stopOrder:true, stops:[{x:1,y:1,num:1,art:'lantern',lab:'1번'},{x:2,y:1,num:2,art:'cake',lab:'2번'}],   btns:['F','L','R'], sol:['F','R','F'], txt:'1번에서 오른쪽으로 돌아 2번에 가요' },
+      { n:4, s:[2,2,0], stopOrder:true, stops:[{x:2,y:1,num:1,art:'flower',lab:'1번'},{x:1,y:1,num:2,art:'stage',lab:'2번'}],   btns:['F','L','R'], sol:['F','L','F'], txt:'1번에서 왼쪽으로 돌아 2번에 가요' }
+    ],
+    // 다 (5x5 + 바위, 1번→2번→3번)
+    [
+      { n:5, s:[0,2,1], rocks:[[2,1],[3,3]], stopOrder:true, stops:[{x:1,y:2,num:1,art:'lantern',lab:'1번'},{x:2,y:2,num:2,art:'flower',lab:'2번'},{x:4,y:2,num:3,art:'stage',lab:'3번'}], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'1번, 2번, 3번을 차례대로 모두 들러요' },
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], stopOrder:true, stops:[{x:1,y:2,num:1,art:'lantern',lab:'1번'},{x:2,y:2,num:2,art:'candy',lab:'2번'},{x:3,y:2,num:3,art:'cake',lab:'3번'}],   btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 1번, 2번, 3번으로 가요' },
+      { n:5, s:[3,4,0], rocks:[[2,3],[2,4]], stopOrder:true, stops:[{x:3,y:2,num:1,art:'flower',lab:'1번'},{x:2,y:2,num:2,art:'balloon',lab:'2번'},{x:1,y:2,num:3,art:'stage',lab:'3번'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'왼쪽 길로 1번, 2번, 3번을 들러요' },
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], stopOrder:true, stops:[{x:1,y:2,num:1,art:'lantern',lab:'1번'},{x:3,y:2,num:2,art:'flower',lab:'2번'},{x:3,y:3,num:3,art:'cake',lab:'3번'}],  btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F'], txt:'ㄷ자 길을 돌며 1번, 2번, 3번을 들러요' }
+    ]
+  ];
+
   // === 3단원: 똑같이 또 ===
   P.u3_rep = [
     // 가 (3x3, 기본 명령 미리 들어있음, 반복 버튼만 크게!)
@@ -1496,28 +1901,200 @@ function buildProblems(){
     ]
   ];
 
+  // === 새 활동 3: 자라는 순서 따라가기 (씨앗→새싹→꽃, 알→애벌레→나비 등) ===
+  P.u4_grow = [
+    // 가 (3x3, 다음 자람 단계 1칸)
+    [
+      { n:3, s:[1,2,0], decor:[[1,2,'seed']],    stopOrder:true, stops:[{x:1,y:1,num:1,art:'sprout',lab:'새싹'}],     btns:['F'], sol:['F'], txt:'씨앗이 쑥! 새싹으로 한 칸 가요' },
+      { n:3, s:[0,1,1], decor:[[0,1,'sprout']],  stopOrder:true, stops:[{x:1,y:1,num:1,art:'flower',lab:'꽃'}],       btns:['F'], sol:['F'], txt:'새싹이 활짝! 꽃으로 한 칸 가요' },
+      { n:3, s:[1,0,2], decor:[[1,0,'egg']],     stopOrder:true, stops:[{x:1,y:1,num:1,art:'caterpillar',lab:'애벌레'}], btns:['F'], sol:['F'], txt:'알에서 톡! 애벌레로 한 칸 가요' },
+      { n:3, s:[2,1,3], decor:[[2,1,'tadpole']], stopOrder:true, stops:[{x:1,y:1,num:1,art:'frog',lab:'개구리'}],     btns:['F'], sol:['F'], txt:'올챙이가 폴짝! 개구리로 가요' }
+    ],
+    // 나 (4x4, 2단계 순서 잇기)
+    [
+      { n:4, s:[1,3,0], stopOrder:true, stops:[{x:1,y:2,num:1,art:'seed',lab:'씨앗'},{x:1,y:1,num:2,art:'sprout',lab:'새싹'}], btns:['F','L','R'], sol:['F','F'], txt:'씨앗에서 새싹 순서대로 가요' },
+      { n:4, s:[0,2,1], stopOrder:true, stops:[{x:1,y:2,num:1,art:'egg',lab:'알'},{x:2,y:2,num:2,art:'caterpillar',lab:'애벌레'}], btns:['F','L','R'], sol:['F','F'], txt:'알에서 애벌레 순서대로 가요' },
+      { n:4, s:[1,2,0], stopOrder:true, stops:[{x:1,y:1,num:1,art:'sprout',lab:'새싹'},{x:2,y:1,num:2,art:'flower',lab:'꽃'}], btns:['F','L','R'], sol:['F','R','F'], txt:'새싹에서 꽃으로 돌아 가요' },
+      { n:4, s:[2,2,0], stopOrder:true, stops:[{x:2,y:1,num:1,art:'tadpole',lab:'올챙이'},{x:1,y:1,num:2,art:'frog',lab:'개구리'}], btns:['F','L','R'], sol:['F','L','F'], txt:'올챙이에서 개구리 순서로 가요' }
+    ],
+    // 다 (5x5 + 바위, 3단계 한살이 순서)
+    [
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], stopOrder:true, stops:[{x:1,y:2,num:1,art:'seed',lab:'씨앗'},{x:2,y:2,num:2,art:'sprout',lab:'새싹'},{x:3,y:2,num:3,art:'flower',lab:'꽃'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'씨앗, 새싹, 꽃 순서대로 가요' },
+      { n:5, s:[3,4,0], rocks:[[2,3],[2,4]], stopOrder:true, stops:[{x:3,y:2,num:1,art:'egg',lab:'알'},{x:2,y:2,num:2,art:'caterpillar',lab:'애벌레'},{x:1,y:2,num:3,art:'butterfly',lab:'나비'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'알, 애벌레, 나비 순서대로 가요' },
+      { n:5, s:[0,3,1], rocks:[[1,2],[3,2]], stopOrder:true, stops:[{x:1,y:3,num:1,art:'egg',lab:'알'},{x:2,y:3,num:2,art:'tadpole',lab:'올챙이'},{x:2,y:1,num:3,art:'frog',lab:'개구리'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'알, 올챙이, 개구리 순서대로 가요' },
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], stopOrder:true, stops:[{x:1,y:2,num:1,art:'sprout',lab:'새싹'},{x:3,y:2,num:2,art:'flower',lab:'꽃'},{x:3,y:3,num:3,art:'fruit',lab:'열매'}], btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F'], txt:'새싹, 꽃, 열매가 자라는 순서로 가요' }
+    ]
+  ];
+
+  // === 새 활동 4: 장바구니 모으기 (목록에 있는 것만 모으고, 다 수준은 아닌 것 피하기) ===
+  P.u4_basket = [
+    // 가 (3x3, 장바구니 물건 1개 담기)
+    [
+      { n:3, s:[1,2,0], items:[{x:1,y:1,art:'apple',lab:'사과'}],  btns:['F'], sol:['F'], txt:'장바구니에 사과를 담아요' },
+      { n:3, s:[0,1,1], items:[{x:1,y:1,art:'carrot',lab:'당근'}], btns:['F'], sol:['F'], txt:'장바구니에 당근을 담아요' },
+      { n:3, s:[1,0,2], items:[{x:1,y:1,art:'bread',lab:'빵'}],    btns:['F'], sol:['F'], txt:'장바구니에 빵을 담아요' },
+      { n:3, s:[2,1,3], items:[{x:1,y:1,art:'milk',lab:'우유'}],   btns:['F'], sol:['F'], txt:'장바구니에 우유를 담아요' }
+    ],
+    // 나 (4x4, 목록 물건 2개 모으기)
+    [
+      { n:4, s:[1,3,0], items:[{x:1,y:2,art:'apple',lab:'사과'},{x:1,y:1,art:'milk',lab:'우유'}],   btns:['F','L','R'], sol:['F','F'], txt:'사과와 우유를 장바구니에 담아요' },
+      { n:4, s:[0,2,1], items:[{x:1,y:2,art:'bread',lab:'빵'},{x:2,y:2,art:'banana',lab:'바나나'}], btns:['F','L','R'], sol:['F','F'], txt:'빵과 바나나를 차례로 담아요' },
+      { n:4, s:[1,2,0], items:[{x:1,y:1,art:'carrot',lab:'당근'},{x:2,y:1,art:'apple',lab:'사과'}], btns:['F','L','R'], sol:['F','R','F'], txt:'당근과 사과를 모아요' },
+      { n:4, s:[2,2,0], items:[{x:2,y:1,art:'milk',lab:'우유'},{x:1,y:1,art:'bread',lab:'빵'}],     btns:['F','L','R'], sol:['F','L','F'], txt:'우유와 빵을 장바구니에 모아요' }
+    ],
+    // 다 (5x5 + 바위 + 목록에 없는 물건 avoid 피하기)
+    [
+      { n:5, s:[1,4,0], rocks:[[2,4]], avoid:[{x:2,y:3,art:'banana',lab:'바나나'}], items:[{x:1,y:2,art:'apple',lab:'사과'},{x:3,y:2,art:'bread',lab:'빵'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'목록에 있는 사과와 빵만 모아요' },
+      { n:5, s:[3,4,0], rocks:[[2,4]], avoid:[{x:2,y:3,art:'candy',lab:'별사탕'}],  items:[{x:3,y:2,art:'carrot',lab:'당근'},{x:1,y:2,art:'milk',lab:'우유'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'별사탕을 피해 당근과 우유만 담아요' },
+      { n:5, s:[0,3,1], rocks:[[3,2]], avoid:[{x:1,y:2,art:'cake',lab:'케이크'}],   items:[{x:2,y:3,art:'apple',lab:'사과'},{x:2,y:1,art:'milk',lab:'우유'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'목록에 없는 케이크를 피해 모아요' },
+      { n:5, s:[1,4,0], rocks:[[2,4]], avoid:[{x:2,y:3,art:'carrot',lab:'당근'},{x:2,y:1,art:'milk',lab:'우유'}], items:[{x:1,y:2,art:'bread',lab:'빵'},{x:3,y:2,art:'banana',lab:'바나나'},{x:3,y:3,art:'apple',lab:'사과'}], btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F'], txt:'목록에 있는 세 가지만 골라 담아요' }
+    ]
+  ];
+
+  // === 새 활동 5: 친구 태워 집에 데려다주기 ===
+  P.u5_ride = [
+    // 가 (3x3, 탄 친구를 바로 앞 집에 내려주기)
+    [
+      { n:3, s:[1,2,0], f:[1,1], goalArt:'house', ridingStart:true, riderArt:'rabbit', btns:['F'], sol:['F'], txt:'별토끼가 탔어요! 집으로 한 칸 가요' },
+      { n:3, s:[0,1,1], f:[1,1], goalArt:'house', ridingStart:true, riderArt:'cat',    btns:['F'], sol:['F'], txt:'달고양이를 집에 데려다줘요' },
+      { n:3, s:[1,0,2], f:[1,1], goalArt:'house', ridingStart:true, riderArt:'puppy',  btns:['F'], sol:['F'], txt:'구름강아지를 집 앞에 내려줘요' },
+      { n:3, s:[2,1,3], f:[1,1], goalArt:'house', ridingStart:true, riderArt:'bird',   btns:['F'], sol:['F'], txt:'해님새를 집까지 데려다줘요' }
+    ],
+    // 나 (4x4, 친구 태우기 → 집에 내려주기)
+    [
+      { n:4, s:[1,3,0], via:[[1,2]], viaArt:'rabbit', f:[1,1], goalArt:'house', btns:['F','L','R'], sol:['F','F'], txt:'별토끼를 태우고 집으로 가요' },
+      { n:4, s:[0,2,1], via:[[1,2]], viaArt:'cat',    f:[2,2], goalArt:'house', btns:['F','L','R'], sol:['F','F'], txt:'달고양이를 태우고 집에 데려다줘요' },
+      { n:4, s:[1,2,0], via:[[1,1]], viaArt:'puppy',  f:[2,1], goalArt:'house', btns:['F','L','R'], sol:['F','R','F'], txt:'구름강아지를 태워 오른쪽 집으로 가요' },
+      { n:4, s:[2,2,0], via:[[2,1]], viaArt:'bird',   f:[1,1], goalArt:'house', btns:['F','L','R'], sol:['F','L','F'], txt:'해님새를 태워 왼쪽 집으로 가요' }
+    ],
+    // 다 (5x5 + 바위, 바위 피해 친구 태우고 집까지)
+    [
+      { n:5, s:[1,4,0], via:[[1,2]], viaArt:'rabbit', f:[3,2], goalArt:'house', rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 별토끼를 집에 데려다줘요' },
+      { n:5, s:[3,4,0], via:[[3,2]], viaArt:'cat',    f:[1,2], goalArt:'house', rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'달고양이를 태우고 왼쪽 집으로 가요' },
+      { n:5, s:[0,3,1], via:[[2,3]], viaArt:'puppy',  f:[2,1], goalArt:'house', rocks:[[1,2],[3,2]], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'구름강아지를 태우고 집까지 데려다줘요' },
+      { n:5, s:[1,4,0], via:[[1,2]], viaArt:'bird',   f:[3,3], goalArt:'house', rocks:[[2,3],[2,4]], btns:['F','B','L','R'], sol:['F','F','R','F','F','R','F'], txt:'해님새를 태워 ㄷ자 길로 집에 가요' }
+    ]
+  ];
+
+  // === 새 활동 6: 수수께끼 듣고 장소 찾기 ===
+  P.u5_riddle = [
+    // 가 (3x3, 짧은 수수께끼 듣고 바로 앞 장소로)
+    [
+      { n:3, s:[1,2,0], f:[1,1], matchOnly:true, targetPlace:0, riddle:'아플 때 치료를 받는 곳은 어디일까요?', places:[{x:1,y:1,art:'hospital',lab:'병원'},{x:2,y:2,art:'bakery',lab:'빵집'}], btns:['F'], sol:['F'], txt:'수수께끼를 듣고 알맞은 곳으로 가요' },
+      { n:3, s:[0,1,1], f:[1,1], matchOnly:true, targetPlace:0, riddle:'불이 나면 출동해 불을 끄는 곳은 어디일까요?', places:[{x:1,y:1,art:'firestation',lab:'소방서'},{x:0,y:2,art:'flowershop',lab:'꽃집'}], btns:['F'], sol:['F'], txt:'수수께끼를 듣고 소방서로 가요' },
+      { n:3, s:[1,0,2], f:[1,1], matchOnly:true, targetPlace:0, riddle:'고소한 빵 냄새가 나는 가게는 어디일까요?', places:[{x:1,y:1,art:'bakery',lab:'빵집'},{x:2,y:0,art:'library',lab:'도서관'}], btns:['F'], sol:['F'], txt:'수수께끼를 듣고 빵집으로 가요' },
+      { n:3, s:[2,1,3], f:[1,1], matchOnly:true, targetPlace:0, riddle:'예쁜 꽃을 파는 가게는 어디일까요?', places:[{x:1,y:1,art:'flowershop',lab:'꽃집'},{x:2,y:2,art:'hospital',lab:'병원'}], btns:['F'], sol:['F'], txt:'수수께끼를 듣고 꽃집으로 가요' }
+    ],
+    // 나 (4x4, 3곳 중 수수께끼 장소 찾기)
+    [
+      { n:4, s:[1,3,0], f:[1,1], matchOnly:true, targetPlace:0, riddle:'책이 가득해서 조용히 책을 읽는 곳은 어디일까요?', places:[{x:1,y:1,art:'library',lab:'도서관'},{x:0,y:2,art:'bakery',lab:'빵집'},{x:3,y:1,art:'hospital',lab:'병원'}], btns:['F','L','R'], sol:['F','F'], txt:'수수께끼를 듣고 알맞은 장소로 가요' },
+      { n:4, s:[1,2,0], f:[2,1], matchOnly:true, targetPlace:0, riddle:'아픈 곳을 낫게 해 주는 의사 선생님이 계신 곳은?', places:[{x:2,y:1,art:'hospital',lab:'병원'},{x:0,y:1,art:'flowershop',lab:'꽃집'},{x:1,y:0,art:'school',lab:'학교'}], btns:['F','L','R'], sol:['F','R','F'], txt:'수수께끼를 듣고 병원을 찾아가요' },
+      { n:4, s:[2,2,0], f:[1,1], matchOnly:true, targetPlace:0, riddle:'불이 나면 빨간 차를 타고 달려가는 곳은?', places:[{x:1,y:1,art:'firestation',lab:'소방서'},{x:3,y:1,art:'bakery',lab:'빵집'},{x:2,y:0,art:'library',lab:'도서관'}], btns:['F','L','R'], sol:['F','L','F'], txt:'수수께끼를 듣고 소방서를 찾아가요' },
+      { n:4, s:[0,2,1], f:[2,2], matchOnly:true, targetPlace:0, riddle:'친구들과 함께 공부하고 노는 곳은 어디일까요?', places:[{x:2,y:2,art:'school',lab:'학교'},{x:1,y:1,art:'police',lab:'지킴이집'},{x:2,y:0,art:'flowershop',lab:'꽃집'}], btns:['F','L','R'], sol:['F','F'], txt:'수수께끼를 듣고 학교로 가요' }
+    ],
+    // 다 (5x5 + 바위, 4곳 중 수수께끼 장소 찾기)
+    [
+      { n:5, s:[1,4,0], f:[3,2], rocks:[[2,3],[2,4]], matchOnly:true, targetPlace:0, riddle:'마을 안전을 지켜 주는 별 배지가 있는 곳은?', places:[{x:3,y:2,art:'police',lab:'지킴이집'},{x:0,y:2,art:'bakery',lab:'빵집'},{x:1,y:0,art:'hospital',lab:'병원'},{x:4,y:4,art:'flowershop',lab:'꽃집'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 수수께끼 장소로 가요' },
+      { n:5, s:[3,4,0], f:[1,2], rocks:[[2,3],[2,4]], matchOnly:true, targetPlace:0, riddle:'달콤한 빵과 케이크를 굽는 곳은 어디일까요?', places:[{x:1,y:2,art:'bakery',lab:'빵집'},{x:4,y:2,art:'firestation',lab:'소방서'},{x:2,y:0,art:'library',lab:'도서관'},{x:0,y:4,art:'school',lab:'학교'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'수수께끼를 듣고 알맞은 가게로 가요' },
+      { n:5, s:[0,3,1], f:[2,1], rocks:[[1,2],[3,2]], matchOnly:true, targetPlace:0, riddle:'불이 나면 물을 뿌려 도와주는 곳은 어디일까요?', places:[{x:2,y:1,art:'firestation',lab:'소방서'},{x:0,y:1,art:'hospital',lab:'병원'},{x:4,y:1,art:'bakery',lab:'빵집'},{x:4,y:3,art:'school',lab:'학교'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'수수께끼 단서를 듣고 출발해요' },
+      { n:5, s:[2,4,0], f:[4,2], rocks:[[3,3],[1,2]], matchOnly:true, targetPlace:0, riddle:'그림책과 동화책을 빌릴 수 있는 곳은 어디일까요?', places:[{x:4,y:2,art:'library',lab:'도서관'},{x:0,y:2,art:'police',lab:'지킴이집'},{x:2,y:0,art:'flowershop',lab:'꽃집'},{x:4,y:0,art:'hospital',lab:'병원'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 도서관을 찾아가요' }
+    ]
+  ];
+
   // === 5단원: 별빛 축제 ===
   P.u5_music = [
     // 가 (3x3, 가까운 소리 칸 1개)
     [
       { n:3, s:[1,2,0], notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 실로폰 도 소리를 내요' },
       { n:3, s:[0,1,1], notes:[{x:1,y:1,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 별종 미 소리를 내요' },
-      { n:3, s:[1,0,2], notes:[{x:1,y:1,note:'G5',inst:'drum',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 북을 둥둥 쳐요' },
-      { n:3, s:[2,1,3], notes:[{x:1,y:1,note:'C6',inst:'harp',lab:'도',c:'#F3E5F5',dk:'#8E24AA'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 하프를 튕겨요' }
+      { n:3, s:[1,0,2], notes:[{x:1,y:1,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 큰북을 쿵 쳐요' },
+      { n:3, s:[2,1,3], notes:[{x:1,y:1,note:'C6',inst:'harp',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F'], sol:['F'], txt:'앞으로 한 칸! 하프 높은 도를 튕겨요' }
     ],
     // 나 (4x4, 악기 1~2곳 + 춤추기)
     [
-      { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'}], needDance:1, btns:['F','D'], sol:['F','D'], txt:'실로폰을 치고 춤춰요' },
+      { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'C5',inst:'piano',lab:'도',c:'#E3F2FD',dk:'#1E88E5'}], needDance:1, btns:['F','D'], sol:['F','D'], txt:'피아노 도를 치고 춤춰요' },
       { n:4, s:[0,2,1], notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'도, 미 연주하고 춤춰요' },
-      { n:4, s:[2,3,0], notes:[{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:2,y:1,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'미, 솔 연주하고 춤춰요' },
-      { n:4, s:[1,2,0], notes:[{x:1,y:1,note:'G5',inst:'drum',lab:'솔',c:'#E3F2FD',dk:'#1E88E5'},{x:2,y:1,note:'C6',inst:'harp',lab:'도',c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','R','D'], sol:['F','R','F'], txt:'돌아서 두 악기를 연주해요' }
+      { n:4, s:[2,3,0], notes:[{x:2,y:2,note:'E5',inst:'piano',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:2,y:1,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','D'], sol:['F','F','D'], txt:'미, 솔 연주하고 춤춰요' },
+      { n:4, s:[1,2,0], notes:[{x:1,y:1,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:1,note:'C6',inst:'bell',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','R','D'], sol:['F','R','F'], txt:'돌아서 큰북과 별종을 연주해요' }
     ],
     // 다 (5x5, 2~3곳 연주 + 바위 + 춤)
     [
       { n:5, s:[0,2,1], rocks:[[2,1],[3,3]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:2,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','F','D'], txt:'도, 미, 솔 순서대로 연주하고 춤춰요' },
-      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:3,y:2,note:'G5',inst:'bell',lab:'솔',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'바위를 피해 두 악기를 연주하고 춤춰요' },
-      { n:5, s:[3,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:3,y:2,note:'D5',inst:'drum',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:1,y:2,note:'A5',inst:'harp',lab:'라',c:'#F3E5F5',dk:'#8E24AA'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'왼쪽으로 돌아 연주하고 춤춰요' },
-      { n:5, s:[1,3,0], rocks:[[2,2],[0,1]], noteOrder:true, notes:[{x:1,y:1,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:1,note:'G5',inst:'bell',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:3,y:2,note:'C6',inst:'harp',lab:'도',c:'#E3F2FD',dk:'#1E88E5'}], btns:['F','B','L','R','D'], sol:['F','F','R','F','F','R','F'], txt:'세 악기를 이어서 연주해요' }
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'piano',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:3,y:2,note:'G5',inst:'bell',lab:'솔',c:'#FFF8E1',dk:'#FFB300'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','R','F','F','D'], txt:'바위를 피해 두 악기를 연주하고 춤춰요' },
+      { n:5, s:[3,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:3,y:2,note:'D5',inst:'xylo',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:1,y:2,note:'A5',inst:'harp',lab:'라',c:'#F3E5F5',dk:'#8E24AA'}], needDance:1, btns:['F','B','L','R','D'], sol:['F','F','L','F','F','D'], txt:'왼쪽으로 돌아 연주하고 춤춰요' },
+      { n:5, s:[1,3,0], rocks:[[2,2],[0,1]], noteOrder:true, notes:[{x:1,y:1,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:3,y:1,note:'G5',inst:'piano',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:3,y:2,note:'C6',inst:'bell',lab:"도'",c:'#E3F2FD',dk:'#1E88E5'}], btns:['F','B','L','R','D'], sol:['F','F','R','F','F','R','F'], txt:'세 악기를 이어서 연주해요' }
+    ]
+  ];
+
+  P.u5_melody = [
+    // 가 (3x3, 가락을 듣고 1칸 밟기)
+    [
+      { n:3, s:[1,2,0], noteOrder:true, notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'}], btns:['F'], sol:['F'], txt:'가락을 듣고 실로폰 도 칸을 밟아요' },
+      { n:3, s:[0,1,1], noteOrder:true, notes:[{x:1,y:1,note:'D5',inst:'piano',lab:'레',c:'#FFF3E0',dk:'#FB8C00'}], btns:['F'], sol:['F'], txt:'가락을 듣고 피아노 레 칸을 밟아요' },
+      { n:3, s:[1,0,2], noteOrder:true, notes:[{x:1,y:1,note:'G5',inst:'bell',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], btns:['F'], sol:['F'], txt:'가락을 듣고 별종 솔 칸을 밟아요' },
+      { n:3, s:[2,1,3], noteOrder:true, notes:[{x:1,y:1,note:'C6',inst:'harp',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F'], sol:['F'], txt:'가락을 듣고 하프 높은 도 칸을 밟아요' }
+    ],
+    // 나 (4x4, 직접 만든 짧은 가락 2~3음)
+    [
+      { n:4, s:[0,2,1], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'D5',inst:'xylo',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:3,y:2,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], btns:['F','L','R'], sol:['F','F','F'], txt:'도, 레, 미 올라가는 가락을 연주해요' },
+      { n:4, s:[1,3,0], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'piano',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:1,y:1,note:'E5',inst:'piano',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:1,y:0,note:'G5',inst:'piano',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], btns:['F','L','R'], sol:['F','F','F'], txt:'도, 미, 솔 반짝 가락을 연주해요' },
+      { n:4, s:[1,2,0], noteOrder:true, notes:[{x:1,y:1,note:'G5',inst:'bell',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:2,y:1,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'}], btns:['F','L','R'], sol:['F','R','F'], txt:'솔, 미 내려오는 가락을 연주해요' },
+      { n:4, s:[2,2,0], noteOrder:true, notes:[{x:2,y:1,note:'F5',inst:'harp',lab:'파',c:'#E0F2F1',dk:'#00897B'},{x:1,y:1,note:'A5',inst:'harp',lab:'라',c:'#E3F2FD',dk:'#1E88E5'}], btns:['F','L','R'], sol:['F','L','F'], txt:'파, 라 고운 가락을 연주해요' }
+    ],
+    // 다 (5x5, 4~5음 가락 + 바위)
+    [
+      { n:5, s:[0,2,1], rocks:[[2,1],[2,3]], noteOrder:true, notes:[{x:1,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,note:'D5',inst:'xylo',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:3,y:2,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:4,y:2,note:'G5',inst:'xylo',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'도, 레, 미, 솔 축제 가락을 연주해요' },
+      { n:5, s:[0,3,1], rocks:[[1,2],[2,4]], noteOrder:true, notes:[{x:1,y:3,note:'C5',inst:'piano',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:3,note:'E5',inst:'piano',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:2,y:2,note:'G5',inst:'piano',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:2,y:1,note:'C6',inst:'piano',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'도, 미, 솔, 높은 도 가락을 연주해요' },
+      { n:5, s:[4,2,3], rocks:[[2,1],[3,3]], noteOrder:true, notes:[{x:3,y:2,note:'G5',inst:'bell',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:2,y:2,note:'F5',inst:'bell',lab:'파',c:'#E0F2F1',dk:'#00897B'},{x:1,y:2,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:0,y:2,note:'C5',inst:'bell',lab:'도',c:'#FFEBEE',dk:'#E53935'}], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'솔, 파, 미, 도 내려오는 가락을 연주해요' },
+      { n:5, s:[1,4,0], rocks:[[2,3],[0,2]], noteOrder:true, notes:[{x:1,y:3,note:'E5',inst:'harp',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:1,y:2,note:'G5',inst:'harp',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:2,y:2,note:'A5',inst:'harp',lab:'라',c:'#E3F2FD',dk:'#1E88E5'},{x:3,y:2,note:'B5',inst:'harp',lab:'시',c:'#EDE7F6',dk:'#5E35B1'},{x:3,y:1,note:'C6',inst:'harp',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','B','L','R'], sol:['F','F','R','F','F','L','F'], txt:'미, 솔, 라, 시, 높은 도 가락을 완성해요' }
+    ]
+  ];
+
+  P.u5_rhythm = [
+    // 가 (3x3, 타악기 1칸)
+    [
+      { n:3, s:[1,2,0], noteOrder:true, notes:[{x:1,y:1,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'}], btns:['F'], sol:['F'], txt:'큰북 쿵! 앞으로 한 칸 가서 쳐요' },
+      { n:3, s:[0,1,1], noteOrder:true, notes:[{x:1,y:1,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'}], btns:['F'], sol:['F'], txt:'작은북 딱! 앞으로 한 칸 가서 쳐요' },
+      { n:3, s:[1,0,2], noteOrder:true, notes:[{x:1,y:1,inst:'tamb',lab:'찰랑',c:'#FFF8E1',dk:'#F57C00'}], btns:['F'], sol:['F'], txt:'탬버린 찰랑! 신나게 흔들어요' },
+      { n:3, s:[2,1,3], noteOrder:true, notes:[{x:1,y:1,inst:'clap',lab:'짝',c:'#FCE4EC',dk:'#C2185B'}], btns:['F'], sol:['F'], txt:'손뼉 짝! 함께 박수 쳐요' }
+    ],
+    // 나 (4x4, 2~3박 북 장단)
+    [
+      { n:4, s:[0,2,1], noteOrder:true, notes:[{x:1,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:2,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'}], btns:['F','L','R'], sol:['F','F'], txt:'쿵, 딱 장단을 따라 가요' },
+      { n:4, s:[1,3,0], noteOrder:true, notes:[{x:1,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:1,y:1,inst:'clap',lab:'짝',c:'#FCE4EC',dk:'#C2185B'},{x:1,y:0,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'}], btns:['F','L','R'], sol:['F','F','F'], txt:'쿵, 짝, 쿵 장단을 쳐요' },
+      { n:4, s:[1,2,0], noteOrder:true, notes:[{x:1,y:1,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'},{x:2,y:1,inst:'tamb',lab:'찰랑',c:'#FFF8E1',dk:'#F57C00'}], btns:['F','L','R'], sol:['F','R','F'], txt:'딱, 찰랑 코너 장단을 쳐요' },
+      { n:4, s:[2,2,0], noteOrder:true, notes:[{x:2,y:1,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:1,y:1,inst:'tri',lab:'팅',c:'#ECEFF1',dk:'#546E7A'}], btns:['F','L','R'], sol:['F','L','F'], txt:'쿵, 팅 트라이앵글 장단을 쳐요' }
+    ],
+    // 다 (5x5, 4박 장단 + 바위)
+    [
+      { n:5, s:[0,2,1], rocks:[[2,1],[3,3]], noteOrder:true, notes:[{x:1,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:2,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'},{x:3,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:4,y:2,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'}], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'쿵, 딱, 쿵, 딱 북 장단을 쳐요' },
+      { n:5, s:[0,3,1], rocks:[[1,2],[3,3]], noteOrder:true, notes:[{x:1,y:3,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:3,inst:'tamb',lab:'찰랑',c:'#FFF8E1',dk:'#F57C00'},{x:2,y:2,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'},{x:2,y:1,inst:'tri',lab:'팅',c:'#ECEFF1',dk:'#546E7A'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'쿵, 찰랑, 딱, 팅 축제 장단을 쳐요' },
+      { n:5, s:[1,4,0], rocks:[[2,3],[2,4]], noteOrder:true, notes:[{x:1,y:3,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:1,y:2,inst:'clap',lab:'짝',c:'#FCE4EC',dk:'#C2185B'},{x:2,y:2,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'},{x:3,y:2,inst:'clap',lab:'짝',c:'#FCE4EC',dk:'#C2185B'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'쿵, 짝, 딱, 짝 신나는 장단을 쳐요' },
+      { n:5, s:[4,3,3], rocks:[[2,2],[1,3]], noteOrder:true, notes:[{x:3,y:3,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:3,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'},{x:2,y:4,inst:'tamb',lab:'찰랑',c:'#FFF8E1',dk:'#F57C00'},{x:1,y:4,inst:'tri',lab:'팅',c:'#ECEFF1',dk:'#546E7A'}], btns:['F','B','L','R'], sol:['F','F','L','F','R','F'], txt:'바위를 피해 네 가지 장단을 쳐요' }
+    ]
+  ];
+
+  P.u5_match = [
+    // 가 (3x3, 들려준 소리와 같은 칸 찾기)
+    [
+      { n:3, s:[1,2,0], f:[1,1], matchOnly:true, targetNote:0, notes:[{x:1,y:1,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'}], btns:['F'], sol:['F'], txt:'소리를 듣고 같은 실로폰 칸으로 가요' },
+      { n:3, s:[0,1,1], f:[1,1], matchOnly:true, targetNote:0, notes:[{x:1,y:1,note:'G5',inst:'bell',lab:'솔',c:'#FFF8E1',dk:'#FFB300'},{x:0,y:2,inst:'clap',lab:'짝',c:'#FCE4EC',dk:'#C2185B'}], btns:['F'], sol:['F'], txt:'소리를 듣고 같은 별종 칸으로 가요' },
+      { n:3, s:[1,0,2], f:[1,1], matchOnly:true, targetNote:0, notes:[{x:1,y:1,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:0,inst:'tri',lab:'팅',c:'#ECEFF1',dk:'#546E7A'}], btns:['F'], sol:['F'], txt:'소리를 듣고 같은 큰북 칸으로 가요' },
+      { n:3, s:[2,1,3], f:[1,1], matchOnly:true, targetNote:0, notes:[{x:1,y:1,note:'E5',inst:'harp',lab:'미',c:'#F3E5F5',dk:'#8E24AA'},{x:2,y:2,inst:'tamb',lab:'찰랑',c:'#FFF8E1',dk:'#F57C00'}], btns:['F'], sol:['F'], txt:'소리를 듣고 같은 하프 칸으로 가요' }
+    ],
+    // 나 (4x4, 3개 소리 칸 중 같은 소리 찾아가기)
+    [
+      { n:4, s:[1,3,0], f:[1,1], matchOnly:true, targetNote:0, notes:[{x:1,y:1,note:'E5',inst:'bell',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:0,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:3,y:1,inst:'tamb',lab:'찰랑',c:'#FFF3E0',dk:'#F57C00'}], btns:['F','L','R'], sol:['F','F'], txt:'문제 소리를 듣고 같은 칸으로 가요' },
+      { n:4, s:[1,2,0], f:[2,1], matchOnly:true, targetNote:0, notes:[{x:2,y:1,note:'G5',inst:'piano',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:0,y:1,note:'C5',inst:'piano',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:1,y:0,note:'C6',inst:'piano',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','L','R'], sol:['F','R','F'], txt:'피아노 소리를 비교해 같은 칸으로 가요' },
+      { n:4, s:[2,2,0], f:[1,1], matchOnly:true, targetNote:0, notes:[{x:1,y:1,inst:'tri',lab:'팅',c:'#ECEFF1',dk:'#546E7A'},{x:3,y:1,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:0,inst:'clap',lab:'짝',c:'#FCE4EC',dk:'#C2185B'}], btns:['F','L','R'], sol:['F','L','F'], txt:'칸을 눌러 비교하고 같은 소리로 가요' },
+      { n:4, s:[0,2,1], f:[2,2], matchOnly:true, targetNote:0, notes:[{x:2,y:2,note:'A5',inst:'harp',lab:'라',c:'#E3F2FD',dk:'#1E88E5'},{x:1,y:1,note:'D5',inst:'harp',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:2,y:0,note:'F5',inst:'harp',lab:'파',c:'#E0F2F1',dk:'#00897B'}], btns:['F','L','R'], sol:['F','F'], txt:'하프 소리를 듣고 같은 음으로 가요' }
+    ],
+    // 다 (5x5, 4개 소리 칸 + 바위)
+    [
+      { n:5, s:[1,4,0], f:[3,2], rocks:[[2,3],[2,4]], matchOnly:true, targetNote:0, notes:[{x:3,y:2,note:'G5',inst:'xylo',lab:'솔',c:'#E8F5E9',dk:'#43A047'},{x:0,y:2,note:'C5',inst:'xylo',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:1,y:0,note:'E5',inst:'xylo',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:4,y:4,note:'C6',inst:'xylo',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'실로폰 음을 비교해 같은 칸으로 가요' },
+      { n:5, s:[3,4,0], f:[1,2], rocks:[[2,3],[2,4]], matchOnly:true, targetNote:0, notes:[{x:1,y:2,inst:'drum_small',lab:'딱',c:'#E3F2FD',dk:'#1565C0'},{x:4,y:2,inst:'drum_big',lab:'쿵',c:'#FBE9E7',dk:'#D84315'},{x:2,y:0,inst:'tamb',lab:'찰랑',c:'#FFF8E1',dk:'#F57C00'},{x:0,y:4,inst:'tri',lab:'팅',c:'#ECEFF1',dk:'#546E7A'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'바위를 피해 같은 타악기 칸으로 가요' },
+      { n:5, s:[0,3,1], f:[2,1], rocks:[[1,2],[3,2]], matchOnly:true, targetNote:0, notes:[{x:2,y:1,note:'B5',inst:'bell',lab:'시',c:'#EDE7F6',dk:'#5E35B1'},{x:0,y:1,note:'D5',inst:'bell',lab:'레',c:'#FFF3E0',dk:'#FB8C00'},{x:4,y:1,note:'F5',inst:'bell',lab:'파',c:'#E0F2F1',dk:'#00897B'},{x:4,y:3,note:'A5',inst:'bell',lab:'라',c:'#E3F2FD',dk:'#1E88E5'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'별종 소리를 듣고 같은 칸으로 가요' },
+      { n:5, s:[2,4,0], f:[4,2], rocks:[[3,3],[1,2]], matchOnly:true, targetNote:0, notes:[{x:4,y:2,note:'C6',inst:'piano',lab:"도'",c:'#F3E5F5',dk:'#8E24AA'},{x:0,y:2,note:'C5',inst:'piano',lab:'도',c:'#FFEBEE',dk:'#E53935'},{x:2,y:0,note:'E5',inst:'piano',lab:'미',c:'#FFF8E1',dk:'#FFB300'},{x:4,y:0,note:'G5',inst:'piano',lab:'솔',c:'#E8F5E9',dk:'#43A047'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'피아노 음을 듣고 같은 칸으로 가요' }
     ]
   ];
 
@@ -1590,6 +2167,31 @@ function buildProblems(){
       { n:5, s:[1,4,0], f:[3,2], goalArt:'baton',  leg:2, rocks:[[2,3],[2,4]], btns:['F','B','L','R','REP'], sol:['F','F','R','F','F'], txt:'2구간! 오른쪽 코너를 돌아 바톤을 넘겨요' },
       { n:5, s:[3,4,0], f:[1,2], goalArt:'baton',  leg:3, rocks:[[2,3],[2,4]], btns:['F','B','L','R','REP'], sol:['F','F','L','F','F'], txt:'3구간! 왼쪽 코너를 돌아 달려요' },
       { n:5, s:[1,4,0], f:[3,1], goalArt:'finish', leg:4, rocks:[[2,3],[2,2]], btns:['F','B','L','R','REP'], sol:['F','F','F','R','F','F'], txt:'결승선까지 힘차게 달려 골인해요!' }
+    ]
+  ];
+
+  // === 새 활동 7: 동물 소리 듣고 동물 찾기 ===
+  P.u6_animal = [
+    // 가 (3x3, 동물 소리 듣고 바로 앞 동물로)
+    [
+      { n:3, s:[1,2,0], f:[1,1], matchOnly:true, targetAnimal:0, animals:[{x:1,y:1,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'},{x:2,y:2,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'}], btns:['F'], sol:['F'], txt:'멍멍! 소리를 듣고 강아지에게 가요' },
+      { n:3, s:[0,1,1], f:[1,1], matchOnly:true, targetAnimal:0, animals:[{x:1,y:1,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'},{x:0,y:2,animal:'duck',art:'duck',lab:'오리',soundTxt:'꽥꽥',c:'#FFFDE7',dk:'#F57F17'}], btns:['F'], sol:['F'], txt:'야옹! 소리를 듣고 고양이에게 가요' },
+      { n:3, s:[1,0,2], f:[1,1], matchOnly:true, targetAnimal:0, animals:[{x:1,y:1,animal:'bird',art:'bird',lab:'새',soundTxt:'짹짹',c:'#E1F5FE',dk:'#0288D1'},{x:2,y:0,animal:'cow',art:'cow',lab:'소',soundTxt:'음메',c:'#ECEFF1',dk:'#546E7A'}], btns:['F'], sol:['F'], txt:'짹짹! 소리를 듣고 새에게 가요' },
+      { n:3, s:[2,1,3], f:[1,1], matchOnly:true, targetAnimal:0, animals:[{x:1,y:1,animal:'frog',art:'frog',lab:'개구리',soundTxt:'개굴개굴',c:'#E8F5E9',dk:'#2E7D32'},{x:2,y:2,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'}], btns:['F'], sol:['F'], txt:'개굴개굴! 소리를 듣고 개구리에게 가요' }
+    ],
+    // 나 (4x4, 3마리 중 소리 주인 찾기)
+    [
+      { n:4, s:[1,3,0], f:[1,1], matchOnly:true, targetAnimal:0, animals:[{x:1,y:1,animal:'duck',art:'duck',lab:'오리',soundTxt:'꽥꽥',c:'#FFFDE7',dk:'#F57F17'},{x:0,y:2,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'},{x:3,y:1,animal:'cow',art:'cow',lab:'소',soundTxt:'음메',c:'#ECEFF1',dk:'#546E7A'}], btns:['F','L','R'], sol:['F','F'], txt:'동물 소리를 듣고 같은 동물을 찾아요' },
+      { n:4, s:[1,2,0], f:[2,1], matchOnly:true, targetAnimal:0, animals:[{x:2,y:1,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'},{x:0,y:1,animal:'bird',art:'bird',lab:'새',soundTxt:'짹짹',c:'#E1F5FE',dk:'#0288D1'},{x:1,y:0,animal:'frog',art:'frog',lab:'개구리',soundTxt:'개굴개굴',c:'#E8F5E9',dk:'#2E7D32'}], btns:['F','L','R'], sol:['F','R','F'], txt:'멍멍! 소리를 내는 동물로 돌아 가요' },
+      { n:4, s:[2,2,0], f:[1,1], matchOnly:true, targetAnimal:0, animals:[{x:1,y:1,animal:'cow',art:'cow',lab:'소',soundTxt:'음메',c:'#ECEFF1',dk:'#546E7A'},{x:3,y:1,animal:'duck',art:'duck',lab:'오리',soundTxt:'꽥꽥',c:'#FFFDE7',dk:'#F57F17'},{x:2,y:0,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'}], btns:['F','L','R'], sol:['F','L','F'], txt:'음메! 소리를 듣고 소에게 가요' },
+      { n:4, s:[0,2,1], f:[2,2], matchOnly:true, targetAnimal:0, animals:[{x:2,y:2,animal:'frog',art:'frog',lab:'개구리',soundTxt:'개굴개굴',c:'#E8F5E9',dk:'#2E7D32'},{x:1,y:1,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'},{x:2,y:0,animal:'bird',art:'bird',lab:'새',soundTxt:'짹짹',c:'#E1F5FE',dk:'#0288D1'}], btns:['F','L','R'], sol:['F','F'], txt:'개굴개굴! 개구리 친구를 찾아가요' }
+    ],
+    // 다 (5x5 + 바위, 4마리 중 동물 찾기)
+    [
+      { n:5, s:[1,4,0], f:[3,2], rocks:[[2,3],[2,4]], matchOnly:true, targetAnimal:0, animals:[{x:3,y:2,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'},{x:0,y:2,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'},{x:1,y:0,animal:'bird',art:'bird',lab:'새',soundTxt:'짹짹',c:'#E1F5FE',dk:'#0288D1'},{x:4,y:4,animal:'cow',art:'cow',lab:'소',soundTxt:'음메',c:'#ECEFF1',dk:'#546E7A'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'바위를 피해 소리 나는 동물에게 가요' },
+      { n:5, s:[3,4,0], f:[1,2], rocks:[[2,3],[2,4]], matchOnly:true, targetAnimal:0, animals:[{x:1,y:2,animal:'duck',art:'duck',lab:'오리',soundTxt:'꽥꽥',c:'#FFFDE7',dk:'#F57F17'},{x:4,y:2,animal:'frog',art:'frog',lab:'개구리',soundTxt:'개굴개굴',c:'#E8F5E9',dk:'#2E7D32'},{x:2,y:0,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'},{x:0,y:4,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'꽥꽥! 소리를 듣고 오리를 찾아가요' },
+      { n:5, s:[0,3,1], f:[2,1], rocks:[[1,2],[3,2]], matchOnly:true, targetAnimal:0, animals:[{x:2,y:1,animal:'bird',art:'bird',lab:'새',soundTxt:'짹짹',c:'#E1F5FE',dk:'#0288D1'},{x:0,y:1,animal:'cow',art:'cow',lab:'소',soundTxt:'음메',c:'#ECEFF1',dk:'#546E7A'},{x:4,y:1,animal:'duck',art:'duck',lab:'오리',soundTxt:'꽥꽥',c:'#FFFDE7',dk:'#F57F17'},{x:4,y:3,animal:'frog',art:'frog',lab:'개구리',soundTxt:'개굴개굴',c:'#E8F5E9',dk:'#2E7D32'}], btns:['F','B','L','R'], sol:['F','F','L','F','F'], txt:'짹짹! 소리를 내는 새에게 가요' },
+      { n:5, s:[2,4,0], f:[4,2], rocks:[[3,3],[1,2]], matchOnly:true, targetAnimal:0, animals:[{x:4,y:2,animal:'cow',art:'cow',lab:'소',soundTxt:'음메',c:'#ECEFF1',dk:'#546E7A'},{x:0,y:2,animal:'cat',art:'cat',lab:'고양이',soundTxt:'야옹',c:'#FFF8E1',dk:'#F57C00'},{x:2,y:0,animal:'puppy',art:'puppy',lab:'강아지',soundTxt:'멍멍',c:'#EFEBE9',dk:'#8D6E63'},{x:4,y:0,animal:'bird',art:'bird',lab:'새',soundTxt:'짹짹',c:'#E1F5FE',dk:'#0288D1'}], btns:['F','B','L','R'], sol:['F','F','R','F','F'], txt:'음메! 바위를 돌아 소 친구에게 가요' }
     ]
   ];
 
@@ -1751,10 +2353,10 @@ const Prompt = {
     $$('#pad .pb').forEach(b => {
       if (b !== target && !b.classList.contains('hide')) b.classList.add('together-dim', 'dim');
     });
-    $$('#strip .cd, #strip .gap, #extras .prop-btn').forEach(el => {
+    $$('#strip .cd, #strip .gap, #extras .prop-btn, #board .cell.pick-cell').forEach(el => {
       if (el !== target) el.classList.add('together-dim');
     });
-    $$('#strip .together-dim, #extras .together-dim').forEach(el => {
+    $$('#strip .together-dim, #extras .together-dim, #board .together-dim').forEach(el => {
       el.style.opacity = '0.28';
       el.style.pointerEvents = 'none';
     });
@@ -1780,7 +2382,11 @@ const G = {
   placedProps: {}, // 'x,y' -> artKey
   selectedProp: null,
   endlessRunning: false,
-  endlessStopReq: false
+  endlessStopReq: false,
+  playedNotes: [],
+  previewTok: 0,
+  riderArt: null,
+  guessCell: null
 };
 const BS = { P: null, ang: 0, st: null };
 
@@ -1815,8 +2421,13 @@ function drawBoard(P){
   (P.numbered || []).forEach(([x, y, num]) => numMap.set(x + ',' + y, num));
   const noteMap = new Map();
   (P.notes || []).forEach((nt, idx) => noteMap.set(nt.x + ',' + nt.y, { ...nt, idx }));
+  const animalMap = new Map();
+  (P.animals || []).forEach((an, idx) => animalMap.set(an.x + ',' + an.y, { ...an, idx }));
+  const placeMap = new Map();
+  (P.places || []).forEach((pl, idx) => placeMap.set(pl.x + ',' + pl.y, { ...pl, idx }));
   const spotSet = new Set((P.spots || []).map(c => c[0] + ',' + c[1]));
   const viaSet = new Set((P.via || []).map(c => c[0] + ',' + c[1]));
+  const isPredict = !!(S.act && ACTIVITIES[S.act] && ACTIVITIES[S.act].mode === 'predict');
 
   let h = '';
   for (let y = 0; y < n; y++){
@@ -1824,24 +2435,31 @@ function drawBoard(P){
       const key = x + ',' + y;
       const ri = P.road ? P.road.findIndex(c => c[0] === x && c[1] === y) : -1;
       const nt = noteMap.get(key);
+      const an = animalMap.get(key);
+      const pl = placeMap.get(key);
       const isSpot = spotSet.has(key);
       const hasNum = numMap.has(key);
+      const pickCls = isPredict ? ' pick-cell' : '';
       if (P.road){
-        h += `<div class="cell ${ri < 0 ? 'off' : 'road'}" data-x="${x}" data-y="${y}">${ri < 0 ? '' : roadTile(P.road, ri)}</div>`;
+        h += `<div class="cell ${ri < 0 ? 'off' : 'road'}${pickCls}" data-x="${x}" data-y="${y}">${ri < 0 ? '' : roadTile(P.road, ri)}</div>`;
       } else if (nt){
-        h += `<div class="cell note-cell" data-x="${x}" data-y="${y}" data-note="${nt.idx}" style="--nc:${nt.c};--ndk:${nt.dk}"></div>`;
+        h += `<div class="cell note-cell${pickCls}" data-x="${x}" data-y="${y}" data-note="${nt.idx}" style="--nc:${nt.c};--ndk:${nt.dk}"></div>`;
+      } else if (an){
+        h += `<div class="cell animal-cell${pickCls}" data-x="${x}" data-y="${y}" data-animal="${an.idx}" style="--nc:${an.c};--ndk:${an.dk}"></div>`;
+      } else if (pl){
+        h += `<div class="cell place-cell${pickCls}" data-x="${x}" data-y="${y}" data-place="${pl.idx}"></div>`;
       } else if (isSpot){
         h += `<div class="cell spot-cell" data-x="${x}" data-y="${y}" data-spot="${key}"></div>`;
       } else if (hasNum){
-        h += `<div class="cell track track-num" data-x="${x}" data-y="${y}" data-num="${numMap.get(key)}"></div>`;
+        h += `<div class="cell track track-num${pickCls}" data-x="${x}" data-y="${y}" data-num="${numMap.get(key)}"></div>`;
       } else {
         const cls = viaSet.has(key) ? 'cell via-cell' : `cell${(x + y) % 2 ? ' alt' : ''}`;
-        h += `<div class="${cls}" data-x="${x}" data-y="${y}"></div>`;
+        h += `<div class="${cls}${pickCls}" data-x="${x}" data-y="${y}"></div>`;
       }
     }
   }
 
-  // 장식 / 바위 / 경유지 / 악기 / 목표 / 놓은 소품
+  // 장식 / 바위 / 경유지 / 차례·자람 / 장바구니 / 피할 물건 / 장소 / 동물 / 악기 / 목표 / 놓은 소품
   (P.rocks || []).forEach(r => {
     h += `<div class="it rock" style="${posStyle(r[0], r[1], n)}">${SVG_ART.rock}</div>`;
   });
@@ -1852,6 +2470,26 @@ function drawBoard(P){
     const art = P.viaArt || 'lantern';
     h += `<div class="it via" data-via="${i}" style="${posStyle(x, y, n)}">${SVG_ART[art] || SVG_ART.lantern}</div>`;
   });
+  (P.stops || []).forEach((sp, i) => {
+    const art = SVG_ART[sp.art] || SVG_ART.lantern;
+    h += `<div class="it stop-ico" data-stop="${i}" style="${posStyle(sp.x, sp.y, n)}">${art}<span class="snum">${sp.num}</span>${sp.lab ? `<span class="nlab">${escHtml(sp.lab)}</span>` : ''}</div>`;
+  });
+  (P.items || []).forEach((it, i) => {
+    const art = SVG_ART[it.art] || SVG_ART.apple;
+    h += `<div class="it item-ico" data-item="${i}" style="${posStyle(it.x, it.y, n)}">${art}<span class="nlab">${escHtml(it.lab)}</span></div>`;
+  });
+  (P.avoid || []).forEach((av, i) => {
+    const art = SVG_ART[av.art] || SVG_ART.candy;
+    h += `<div class="it avoid-ico" data-avoid="${i}" style="${posStyle(av.x, av.y, n)}">${art}<span class="nlab">${escHtml(av.lab)}</span></div>`;
+  });
+  (P.places || []).forEach((pl, i) => {
+    const art = SVG_ART[pl.art] || SVG_ART.bakery;
+    h += `<div class="it place-ico" data-pico="${i}" style="${posStyle(pl.x, pl.y, n)}">${art}<span class="nlab">${escHtml(pl.lab)}</span></div>`;
+  });
+  (P.animals || []).forEach((an, i) => {
+    const art = SVG_ART[an.art] || SVG_ART.puppy;
+    h += `<div class="it animal-ico" data-aico="${i}" style="${posStyle(an.x, an.y, n)}">${art}<span class="nlab">${escHtml(an.lab)}</span></div>`;
+  });
   (P.notes || []).forEach((nt, i) => {
     const art = SVG_ART['inst_' + nt.inst] || SVG_ART.inst_xylo;
     h += `<div class="it note-ico" data-nico="${i}" style="${posStyle(nt.x, nt.y, n)}">${art}<span class="nlab">${nt.lab}</span></div>`;
@@ -1860,7 +2498,10 @@ function drawBoard(P){
     const [x, y] = k.split(',').map(Number);
     h += `<div class="it prop-placed popin" style="${posStyle(x, y, n)}">${SVG_ART[art] || SVG_ART.lantern}</div>`;
   });
-  if (P.f && !P.spots && (!P.endDir || P.f[0] !== P.s[0] || P.f[1] !== P.s[1])){
+  if (G.guessCell){
+    h += `<div class="it guess-mark" style="${posStyle(G.guessCell[0], G.guessCell[1], n)}">${ICON.star}</div>`;
+  }
+  if (P.f && !P.spots && !P.matchOnly && (!P.endDir || P.f[0] !== P.s[0] || P.f[1] !== P.s[1])){
     const art = SVG_ART[P.goalArt || 'flag'] || SVG_ART.flag;
     h += `<div class="it goal flag" style="${posStyle(P.f[0], P.f[1], n)}">${art}</div>`;
   }
@@ -1868,7 +2509,8 @@ function drawBoard(P){
   // 선 그리기 & 점선 안내 SVG 레이어
   h += `<svg id="trailSvg" viewBox="0 0 ${n * 100} ${n * 100}"></svg>`;
   h += `<svg id="guideSvg" viewBox="0 0 ${n * 100} ${n * 100}"></svg>`;
-  h += `<div class="rb" id="rb"><div class="rot">${BOT_SVG}</div></div>`;
+  const riderHtml = G.riderArt ? `<div class="rb-rider">${SVG_ART[G.riderArt] || ''}</div>` : '';
+  h += `<div class="rb" id="rb"><div class="rot">${BOT_SVG}</div>${riderHtml}</div>`;
 
   board.innerHTML = h;
   renderTrailSvg();
@@ -1965,6 +2607,123 @@ function showBotBubble(text, el){
   setTimeout(() => b.remove(), 2200 * Math.max(SPEED, 0.35));
 }
 
+function triggerNoteTile(idx, nt, opt){
+  opt = opt || {};
+  unlockAudio();
+  if (!opt.keepSpeech) stopSpeech();
+  const dur = playInstNote(nt.note, nt.inst);
+  const cell = $(`#board .cell[data-note="${idx}"]`);
+  const ico = $(`#board .it.note-ico[data-nico="${idx}"]`);
+  if (cell){
+    cell.classList.add('ringing');
+    if (opt.markPlayed !== false) cell.classList.add('played');
+    setTimeout(() => cell.classList.remove('ringing'), Math.max(360, Math.min(dur, 760) * SPEED));
+  }
+  if (ico) flash(ico, 'popin', 420);
+  if (BS.P){
+    const board = $('#board');
+    const pop = document.createElement('div');
+    pop.className = 'note-pop';
+    const instName = INST_KO[nt.inst] || '악기';
+    pop.innerHTML = `${escHtml(nt.lab)}<small>${escHtml(instName)}</small>`;
+    pop.style.left = ((nt.x + 0.5) * 100 / BS.P.n) + '%';
+    pop.style.top = (nt.y * 100 / BS.P.n) + '%';
+    board.appendChild(pop);
+    setTimeout(() => pop.remove(), Math.max(260, 950 * SPEED));
+  }
+  return dur;
+}
+
+async function playTargetMusic(P, tok, lightBoard){
+  if (!P || !P.notes || !P.notes.length) return;
+  const ptok = ++G.previewTok;
+  unlockAudio();
+  stopSpeech();
+  const act = ACTIVITIES[S.act];
+  if (P.matchOnly){
+    const ti = P.targetNote || 0;
+    const nt = P.notes[ti];
+    if (!nt) return;
+    const btn = $('#mPlayBtn');
+    if (btn) flash(btn, 'popin', 450);
+    const dur = playInstNote(nt.note, nt.inst);
+    await sleep(Math.max(420, dur));
+    return;
+  }
+  for (let i = 0; i < P.notes.length; i++){
+    if (tok !== G.tok || ptok !== G.previewTok) return;
+    const nt = P.notes[i];
+    const chip = $(`#extras .mchip[data-mi="${i}"]`);
+    if (chip) chip.classList.add('lit');
+    const dur = lightBoard ? triggerNoteTile(i, nt, { markPlayed: false, keepSpeech: true }) : playInstNote(nt.note, nt.inst);
+    await sleep(Math.max(430, Math.min(dur, 620)));
+    if (chip) chip.classList.remove('lit');
+  }
+}
+
+function triggerAnimalTile(idx, an, opt){
+  opt = opt || {};
+  unlockAudio();
+  if (!opt.keepSpeech) stopSpeech();
+  const dur = playAnimalSound(an.animal);
+  const cell = $(`#board .cell[data-animal="${idx}"]`);
+  const ico = $(`#board .it.animal-ico[data-aico="${idx}"]`);
+  if (cell){
+    cell.classList.add('ringing');
+    setTimeout(() => cell.classList.remove('ringing'), Math.max(380, dur * SPEED));
+  }
+  if (ico) flash(ico, 'popin', 420);
+  if (BS.P){
+    const board = $('#board');
+    const pop = document.createElement('div');
+    pop.className = 'note-pop';
+    pop.innerHTML = `${escHtml(an.soundTxt)}<small>${escHtml(an.lab)}</small>`;
+    pop.style.left = ((an.x + 0.5) * 100 / BS.P.n) + '%';
+    pop.style.top = (an.y * 100 / BS.P.n) + '%';
+    board.appendChild(pop);
+    setTimeout(() => pop.remove(), Math.max(300, 1050 * SPEED));
+  }
+  return dur;
+}
+
+function updateRiderBadge(){
+  const rb = $('#rb');
+  if (!rb) return;
+  const old = rb.querySelector('.rb-rider');
+  if (old) old.remove();
+  if (G.riderArt){
+    const d = document.createElement('div');
+    d.className = 'rb-rider popin';
+    d.innerHTML = SVG_ART[G.riderArt] || '';
+    rb.appendChild(d);
+  }
+}
+
+async function playTargetAnimal(P, tok){
+  if (!P || !P.animals || !P.animals.length) return;
+  const an = P.animals[P.targetAnimal || 0];
+  if (!an) return;
+  unlockAudio();
+  stopSpeech();
+  const btn = $('#animalPlayBtn');
+  if (btn) flash(btn, 'popin', 480);
+  const dur = playAnimalSound(an.animal);
+  await sleep(Math.max(460, dur));
+}
+
+async function replayVisitedMelody(entries, tok){
+  if (!entries || !entries.length) return;
+  stopSpeech();
+  await sleep(260);
+  for (let i = 0; i < entries.length; i++){
+    if (tok !== G.tok) return;
+    const { idx, nt } = entries[i];
+    const dur = triggerNoteTile(idx, nt, { markPlayed: true, keepSpeech: true });
+    await sleep(Math.max(420, Math.min(dur, 620)));
+  }
+  await sleep(220);
+}
+
 async function animStep(c, tok, ghostEl){
   const P = BS.P;
   const rb = ghostEl || $('#rb');
@@ -2006,12 +2765,22 @@ async function animStep(c, tok, ghostEl){
   }
 
   const turn = (c === 'L' || c === 'R');
+  const actMode = S.act && ACTIVITIES[S.act] ? ACTIVITIES[S.act].mode : '';
+  const inMusic = isMusicMode(actMode) || actMode === 'animal';
+  const destNoteIdx = (!turn && P.notes) ? P.notes.findIndex(nt => nt.x === n.x && nt.y === n.y) : -1;
+  const destAnimalIdx = (!turn && P.animals) ? P.animals.findIndex(an => an.x === n.x && an.y === n.y) : -1;
+
   if (turn){
     if (!ghostEl) sTurn();
     rb.classList.add('turning');
   } else {
-    if (!ghostEl) sStep();
-    if (!ghostEl && ACTIVITIES[S.act].mode === 'draw' && n.moved){
+    if (!ghostEl){
+      // 소리 칸/동물 칸에 도착할 때는 걸음소리를 꺼서 소리가 묻히지 않게 한다
+      if (destNoteIdx >= 0 || destAnimalIdx >= 0){ /* 걸음소리 생략 */ }
+      else if (inMusic) sStepSoft();
+      else sStep();
+    }
+    if (!ghostEl && actMode === 'draw' && n.moved){
       G.drawnEdges.push([n.moved[0], n.moved[1], n.moved[2], n.moved[3], G.penColor]);
       renderTrailSvg();
     }
@@ -2022,21 +2791,60 @@ async function animStep(c, tok, ghostEl){
   rb.classList.remove('turning');
 
   if (!ghostEl && tok === G.tok){
-    // 경유지 체크
+    // 경유지 체크 (친구 태우기 포함)
     (P.via || []).forEach(([vx, vy], i) => {
       if (n.x === vx && n.y === vy){
         const el = $(`#board .it.via[data-via="${i}"]`);
-        if (el && !el.classList.contains('done')){ el.classList.add('done'); sGood(); }
+        if (el && !el.classList.contains('done')){
+          el.classList.add('done');
+          sGood();
+          if (actMode === 'ride'){
+            G.riderArt = P.viaArt || 'rabbit';
+            updateRiderBadge();
+            showBotBubble('탔어요! 집으로 가요!');
+            const ch = $('#extras .mchip[data-ri="0"]');
+            if (ch) ch.classList.add('done');
+          }
+        }
       }
     });
-    // 음악 칸 소리 재생
-    (P.notes || []).forEach((nt, i) => {
-      if (n.x === nt.x && n.y === nt.y){
-        const cell = $(`#board .cell[data-note="${i}"]`);
-        if (cell){ cell.classList.add('played'); flash(cell, 'popin', 400); }
-        playInstNote(nt.note, nt.inst);
+    // 차례대로 들르기 / 자라는 순서 칸 체크
+    (P.stops || []).forEach((sp, i) => {
+      if (n.x === sp.x && n.y === sp.y){
+        const el = $(`#board .it.stop-ico[data-stop="${i}"]`);
+        if (el && !el.classList.contains('done')){
+          el.classList.add('done');
+          sGood();
+          const ch = $(`#extras .mchip[data-si="${i}"]`);
+          if (ch) ch.classList.add('done');
+        }
       }
     });
+    // 장바구니 물건 체크
+    (P.items || []).forEach((it, i) => {
+      if (n.x === it.x && n.y === it.y){
+        const el = $(`#board .it.item-ico[data-item="${i}"]`);
+        if (el && !el.classList.contains('done')){
+          el.classList.add('done');
+          sGood();
+          const ch = $(`#extras .mchip[data-ii="${i}"]`);
+          if (ch) ch.classList.add('done');
+        }
+      }
+    });
+    // 음악 칸 도착 순간 소리 + 빛남 + 계이름/악기명 크게 표시 + 음이 울릴 만큼 머무르기
+    if (destNoteIdx >= 0){
+      const nt = P.notes[destNoteIdx];
+      const dur = triggerNoteTile(destNoteIdx, nt, { markPlayed: true });
+      G.playedNotes.push({ idx: destNoteIdx, nt });
+      await sleep(Math.max(460, Math.min(dur, 820)));
+    }
+    // 동물 칸 도착 순간 동물 소리 + 글자 팝업
+    if (destAnimalIdx >= 0){
+      const an = P.animals[destAnimalIdx];
+      const dur = triggerAnimalTile(destAnimalIdx, an);
+      await sleep(Math.max(460, Math.min(dur, 820)));
+    }
   }
   return n;
 }
@@ -2080,6 +2888,11 @@ function unplacedSpot(){
 function getNextNeed(){
   const P = G.cur, act = ACTIVITIES[S.act];
   if (!P || !act) return null;
+
+  // 어디에 도착할까: 도착할 격자 칸을 손으로 누르기
+  if (act.mode === 'predict' && P.f){
+    return { kind: 'cell', x: P.f[0], y: P.f[1] };
+  }
 
   // 이야기 만들기: 먼저 소품을 놓아야 함
   if (act.mode === 'story'){
@@ -2159,7 +2972,7 @@ function getNextNeed(){
   }
   if (G.prog.length >= 8) return { kind: 'btn', c: 'X' };
   // 현재 상태에서 목표까지 BFS 시도 (단순 path)
-  if (P.f && !P.via && !P.notes && !P.goalEdges && !P.needDance && !P.needVoice){
+  if (P.f && !P.via && !P.notes && !P.stops && !P.items && !P.avoid && !P.goalEdges && !P.needDance && !P.needVoice){
     const bp = bestPath(P, sim.st, P.btns);
     if (bp && G.prog.length + bp.length <= 8) return { kind: 'btn', c: bp[0] };
   }
@@ -2169,6 +2982,7 @@ function getNextNeed(){
 function getNextTargetEl(){
   const need = getNextNeed();
   if (!need) return null;
+  if (need.kind === 'cell') return $(`#board .cell[data-x="${need.x}"][data-y="${need.y}"]`);
   if (need.kind === 'btn') return $(`#pad [data-c="${need.c}"]`);
   if (need.kind === 'card') return $(`#strip .cd[data-i="${need.i}"]`);
   if (need.kind === 'gap') return $(`#strip .gap[data-gap="${need.i}"]`);
@@ -2180,6 +2994,7 @@ function getNextTargetEl(){
 function getVerbalHint(){
   const need = getNextNeed();
   if (!need) return '천천히 생각해 봐요';
+  if (need.kind === 'cell') return '명령 카드를 차례로 따라가 도착할 칸을 눌러 볼까요?';
   if (need.kind === 'prop') return '아래 그림을 먼저 골라 봐요';
   if (need.kind === 'spot') return '반짝이는 칸을 눌러 그림을 놓아요';
   if (need.kind === 'card') return `${need.i + 1}번 카드를 눌러 고쳐 볼까요?`;
@@ -2249,6 +3064,21 @@ async function runGhostDemo(){
 function renderPad(){
   const P = G.cur, act = ACTIVITIES[S.act];
   const pad = $('#pad');
+  const oldTip = $('#predictTip');
+  if (oldTip) oldTip.remove();
+  if (act.mode === 'predict'){
+    pad.style.display = 'none';
+    $('#orderTip').style.display = 'none';
+    const tip = document.createElement('div');
+    tip.id = 'predictTip';
+    tip.className = 'predict-tip';
+    tip.textContent = '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
+    $('#side').appendChild(tip);
+    updateLeds();
+    return;
+  }
+  pad.style.display = '';
+  $('#orderTip').style.display = '';
   const isSingle = (S.lv === 0);
   pad.classList.toggle('single-mode', isSingle);
 
@@ -2326,7 +3156,7 @@ function renderStrip(){
   const P = G.cur, act = ACTIVITIES[S.act];
   if (!strip || !P) return;
 
-  const showStrip = !(S.lv === 0 && !P.pre && act.mode !== 'fix');
+  const showStrip = !(S.lv === 0 && !P.pre && act.mode !== 'fix' && act.mode !== 'predict');
   $('#stripWrap').style.display = showStrip ? 'flex' : 'none';
   if (!showStrip) return;
 
@@ -2433,6 +3263,90 @@ function renderExtras(){
     ).join('');
     return;
   }
+
+  // 5) 음악 활동 바 (가락 듣기 / 장단 듣기 / 문제 소리 듣기 / 칸 눌러 미리 듣기 안내)
+  if (isMusicMode(act.mode) && P.notes && P.notes.length){
+    box.className = 'on';
+    if (act.mode === 'match'){
+      box.innerHTML = `<div class="music-bar">
+        <button class="mbtn" id="mPlayBtn">${ICON.listen.replace(/#1E88E5/g, '#fff')}<span>문제 소리 듣기</span></button>
+        <span class="mhint">악기 칸을 손으로 눌러 소리를 비교해 봐요</span>
+      </div>`;
+    } else {
+      const btnLab = act.mode === 'melody' ? '가락 듣기' : act.mode === 'rhythm' ? '장단 듣기' : '차례로 듣기';
+      const chips = P.notes.map((nt, i) =>
+        `<span class="mchip" data-mi="${i}" style="--nc:${nt.c};--ndk:${nt.dk}">${escHtml(nt.lab)}</span>`
+      ).join('');
+      box.innerHTML = `<div class="music-bar">
+        <button class="mbtn" id="mPlayBtn">${ICON.listen.replace(/#1E88E5/g, '#fff')}<span>${btnLab}</span></button>
+        <div class="mchips">${chips}</div>
+        <span class="mhint">칸을 누르면 소리가 나요</span>
+      </div>`;
+    }
+    return;
+  }
+
+  // 6) 숫자만큼 가기 (주사위)
+  if (act.mode === 'dice' && P.dice){
+    box.className = 'on';
+    box.innerHTML = `<div class="music-bar">${diceSVG(P.dice)}<strong class="dice-num">숫자 ${P.dice}</strong><span class="mhint">${P.dice}칸만큼 움직여요</span></div>`;
+    return;
+  }
+
+  // 7) 차례대로 들르기 / 자라는 순서
+  if ((act.mode === 'order' || act.mode === 'grow') && P.stops){
+    box.className = 'on';
+    const chips = P.stops.map((sp, i) =>
+      `<span class="mchip" data-si="${i}">${SVG_ART[sp.art] || ''}<span>${sp.num}. ${escHtml(sp.lab || (sp.num + '번'))}</span></span>`
+    ).join('<span>→</span>');
+    box.innerHTML = `<div class="music-bar"><div class="mchips">${chips}</div></div>`;
+    return;
+  }
+
+  // 8) 장바구니 모으기 목록
+  if (act.mode === 'basket' && P.items){
+    box.className = 'on';
+    const chips = P.items.map((it, i) =>
+      `<span class="mchip" data-ii="${i}">${SVG_ART[it.art] || ''}<span>${escHtml(it.lab)}</span></span>`
+    ).join('');
+    const note = P.avoid && P.avoid.length ? '목록에 없는 물건은 피해요' : '목록 물건을 모두 담아요';
+    box.innerHTML = `<div class="music-bar"><strong>장바구니:</strong><div class="mchips">${chips}</div><span class="mhint">${note}</span></div>`;
+    return;
+  }
+
+  // 9) 친구 태워 집에 데려다주기
+  if (act.mode === 'ride'){
+    box.className = 'on';
+    const fArt = P.viaArt || P.riderArt || 'rabbit';
+    box.innerHTML = `<div class="music-bar"><div class="mchips">
+      <span class="mchip${P.ridingStart ? ' done' : ''}" data-ri="0">${SVG_ART[fArt] || ''}<span>태우기</span></span>
+      <span>→</span>
+      <span class="mchip" data-ri="1">${SVG_ART.house}<span>집에 내려주기</span></span>
+    </div></div>`;
+    return;
+  }
+
+  // 10) 수수께끼 듣고 장소 찾기
+  if (act.mode === 'riddle' && P.riddle){
+    box.className = 'on';
+    box.innerHTML = `<div class="music-bar">
+      <button class="mbtn" id="riddlePlayBtn">${ICON.listen.replace(/#1E88E5/g, '#fff')}<span>수수께끼 듣기</span></button>
+      <span class="mhint">${escHtml(P.riddle)}</span>
+    </div>`;
+    return;
+  }
+
+  // 11) 동물 소리 듣고 동물 찾기
+  if (act.mode === 'animal' && P.animals){
+    const an = P.animals[P.targetAnimal || 0];
+    box.className = 'on';
+    box.innerHTML = `<div class="music-bar">
+      <button class="mbtn" id="animalPlayBtn">${ICON.listen.replace(/#1E88E5/g, '#fff')}<span>동물 소리 듣기</span></button>
+      <span class="mchip" style="--nc:${an.c};--ndk:${an.dk}"><strong>${escHtml(an.soundTxt)}</strong></span>
+      <span class="mhint">동물을 누르면 소리가 나요</span>
+    </div>`;
+    return;
+  }
 }
 
 /* =========================================================================
@@ -2473,13 +3387,17 @@ function loadQuestion(){
   G.lock = false;
   G.curIdx = G.q;
   G.cur = G.list[G.q];
-  G.prog = G.cur.bug ? G.cur.bug.split('') : (G.cur.pre ? G.cur.pre.slice() : []);
+  G.prog = G.cur.progSeq ? G.cur.progSeq.slice() : (G.cur.bug ? G.cur.bug.split('') : (G.cur.pre ? G.cur.pre.slice() : []));
   G.rep = 0;
   G.drawnEdges = [];
   G.placedProps = {};
   G.selectedProp = G.cur.propOpts ? G.cur.propOpts[0] : null;
   G.endlessRunning = false;
   G.endlessStopReq = false;
+  G.playedNotes = [];
+  G.previewTok++;
+  G.riderArt = G.cur.ridingStart ? (G.cur.riderArt || 'rabbit') : null;
+  G.guessCell = null;
   G.phase = ACTIVITIES[S.act].mode === 'fix' ? (S.lv === 0 ? 'fix' : 'watch') : 'play';
 
   setTopProgress();
@@ -2491,18 +3409,84 @@ function loadQuestion(){
 
   const act = ACTIVITIES[S.act];
   const cardIcon = SVG_ART[act.ic] || BOT_SVG;
-  const sub = S.lv === 0 ? '버튼을 눌러 봐요'
+  const cardTitle = act.mode === 'riddle' && G.cur.riddle ? G.cur.riddle : G.cur.txt;
+  const sub = act.mode === 'predict' ? '도착할 칸을 눌러요'
+    : S.lv === 0 ? '버튼을 눌러 봐요'
     : act.mode === 'fix' ? '시작을 눌러 틀린 곳을 찾아요'
     : act.mode === 'relay' && SETTINGS.turnOn ? `${Turn.current().name} 차례예요`
     : '';
-  setCard(cardIcon, G.cur.txt, sub);
+  setCard(cardIcon, cardTitle, sub);
 
   Prompt.resetForQuestion();
   requestAnimationFrame(fitBoard);
+
+  // 가락/장단/같은 소리 찾기/동물 소리 찾기: 안내 음성 뒤에 목표 소리를 한 번 들려준다
+  if ((act.mode === 'melody' || act.mode === 'rhythm' || act.mode === 'match' || act.mode === 'animal') && SPEED >= 0.3){
+    const tokNow = G.tok;
+    setTimeout(() => {
+      if (tokNow !== G.tok || G.lock || !$('#play').classList.contains('on')) return;
+      if (act.mode === 'animal') playTargetAnimal(G.cur, tokNow);
+      else playTargetMusic(G.cur, tokNow, false);
+    }, 2400);
+  }
+}
+
+/* 어디에 도착할까: 학생이 칸을 손으로 골랐을 때 로봇이 명령대로 움직여 확인 */
+async function handlePredictTap(gx, gy){
+  const P = G.cur;
+  if (!P || G.lock || ACTIVITIES[S.act].mode !== 'predict') return;
+  Prompt.touchActivity();
+  const isRight = (gx === P.f[0] && gy === P.f[1]);
+  // 가 수준 오류 최소화: 틀린 칸을 눌러도 부드럽게 다시 안내
+  if (S.lv === 0 && !isRight){
+    sGentle();
+    say('카드를 다시 보고 도착할 칸을 눌러 봐요');
+    Prompt.escalate('error');
+    return;
+  }
+
+  const tok = G.tok;
+  G.lock = true;
+  G.guessCell = [gx, gy];
+  Prompt.stopTimer();
+  Prompt.hideHand();
+  Prompt.clearTogether();
+  clearAllGlow();
+  sPress();
+  drawBoard(P);
+  await sleep(320);
+  if (tok !== G.tok) return;
+
+  for (let i = 0; i < G.prog.length; i++){
+    if (tok !== G.tok) return;
+    highlightStep(i);
+    const res = await animStep(G.prog[i], tok);
+    if (tok !== G.tok || res.crash) break;
+    await sleep(STEP_GAP);
+  }
+  clearStepHighlight();
+  if (tok !== G.tok) return;
+
+  if (BS.st.x === gx && BS.st.y === gy && isRight){
+    $('#rb').classList.add('hop');
+    finishQuestion();
+    return;
+  }
+  sGentle();
+  say('로봇이 여기에 도착했어요! 카드를 다시 보고 골라 볼까요?');
+  await sleep(1300);
+  if (tok !== G.tok) return;
+  G.guessCell = null;
+  drawBoard(P);
+  await sleep(450);
+  if (tok !== G.tok) return;
+  G.lock = false;
+  Prompt.escalate('wrong');
 }
 
 /* 뒤로 가기·다시 하기: 진행 중인 움직임을 멈추고 idx 번째 문제를 처음부터 */
 function goQuestion(idx){
+  G.previewTok++;
   Voice.stopRec(true);
   Prompt.stopTimer(); Prompt.hideHand(); Prompt.clearTogether();
   clearAllGlow();
@@ -2722,10 +3706,15 @@ async function runProgram(){
   Prompt.clearTogether();
   clearAllGlow();
 
-  // 보드 상태 초기화 (선·경유지·음표 리셋, 단 명령 G.prog는 그대로 남김!)
+  // 보드 상태 초기화 (선·경유지·음표·차례·장바구니 리셋, 단 명령 G.prog는 그대로 남김!)
   G.drawnEdges = [];
+  G.playedNotes = [];
+  G.previewTok++;
+  G.riderArt = P.ridingStart ? (P.riderArt || 'rabbit') : null;
+  updateRiderBadge();
   renderTrailSvg();
-  $$('#board .it.via.done').forEach(el => el.classList.remove('done'));
+  $$('#board .it.via.done, #board .it.stop-ico.done, #board .it.item-ico.done').forEach(el => el.classList.remove('done'));
+  $$('#extras .mchip.done').forEach(el => { if (!(act.mode === 'ride' && P.ridingStart && el.dataset.ri === '0')) el.classList.remove('done'); });
   $$('#board .cell.played').forEach(el => el.classList.remove('played'));
   placeBot(startSt(P), true);
   await sleep(240);
@@ -2798,6 +3787,11 @@ async function runProgram(){
     $('#rb').classList.add('hop');
     const goalEl = $('#board .it.goal');
     if (goalEl) goalEl.classList.add('win');
+    // 음악 활동 완료 시 밟은 순서대로 가락을 한 번 다시 연주
+    if (isMusicMode(act.mode) && G.playedNotes.length > 0){
+      await replayVisitedMelody(G.playedNotes, tok);
+      if (tok !== G.tok) return;
+    }
     finishQuestion();
     return;
   }
@@ -2823,11 +3817,15 @@ async function runProgram(){
 
   // 틀렸을 때: 실패 화면 없이 부드럽게 안내 + 명령은 그대로 남기고 촉구 단계 +1
   const msg = crashed === 'rock' ? '바위를 피해 다시 해 봐요. 지우고 고쳐 볼까요?'
+    : crashed === 'avoid' ? '장바구니 목록에 없는 물건이에요! 목록을 보고 피해 가요.'
     : crashed === 'off' ? '길 안으로 다시 해 봐요.'
     : crashed === 'wall' ? '벽 앞이에요. 칸 수를 다시 세어 봐요.'
     : P.needRepeat && G.rep === 0 ? '반복 버튼을 눌러서 짧게 만들어 봐요.'
     : P.needVoice && sim.voices < 1 ? '녹음 버튼을 짧게 눌러 목소리도 넣어 봐요.'
     : P.needDance && sim.dances < P.needDance ? '춤추기 버튼도 같이 눌러 봐요.'
+    : act.mode === 'riddle' ? '다른 장소예요! 수수께끼를 다시 듣고 찾아 볼까요?'
+    : act.mode === 'animal' ? '다른 동물이에요! 동물 소리를 다시 듣고 찾아 볼까요?'
+    : P.matchOnly ? '소리가 조금 달라요! 문제 소리를 다시 듣고 찾아 볼까요?'
     : '조금만 더! 지우기 버튼으로 고치고 다시 시작해 봐요.';
 
   await gentleRetry(tok, msg);
@@ -3168,7 +4166,7 @@ function bindEvents(){
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
     if (a === 'home'){
-      G.tok++; G.lock = false; G.endlessRunning = false;
+      G.tok++; G.previewTok++; G.lock = false; G.endlessRunning = false;
       Voice.stopRec(true);
       Prompt.stopTimer(); Prompt.hideHand();
       stopSpeech();
@@ -3181,12 +4179,19 @@ function bindEvents(){
       sPress();
       goQuestion(G.curIdx);
     } else if (a === 'listen'){
-      say(lastInstr);
+      const m = S.act && ACTIVITIES[S.act] ? ACTIVITIES[S.act].mode : '';
+      if ((m === 'melody' || m === 'rhythm' || m === 'match') && G.cur && !G.lock){
+        playTargetMusic(G.cur, G.tok, false);
+      } else if (m === 'animal' && G.cur && !G.lock){
+        playTargetAnimal(G.cur, G.tok);
+      } else {
+        say(lastInstr);
+      }
     } else if (a === 'help'){
       if (!G.lock) Prompt.escalate('help_btn');
     } else if (a === 'sound'){
       soundOn = !soundOn;
-      if (!soundOn) stopSpeech();
+      if (!soundOn){ G.previewTok++; stopSpeech(); }
       refreshSoundBtn();
     } else if (a === 'settings'){
       openSettings();
@@ -3278,13 +4283,46 @@ function bindEvents(){
       Voice.play(txt => showBotBubble(txt));
     } else if (b.id === 'vPhraseBtn'){
       openPhraseModal();
+    } else if (b.id === 'mPlayBtn'){
+      if (G.cur && !G.lock){
+        Prompt.touchActivity();
+        playTargetMusic(G.cur, G.tok, ACTIVITIES[S.act].mode === 'music');
+      }
+    } else if (b.id === 'riddlePlayBtn'){
+      if (G.cur && G.cur.riddle){ Prompt.touchActivity(); say(G.cur.riddle); }
+    } else if (b.id === 'animalPlayBtn'){
+      if (G.cur && !G.lock){ Prompt.touchActivity(); playTargetAnimal(G.cur, G.tok); }
     }
   });
 
-  // 보드 칸 클릭 (이야기 만들기 소품 놓기)
+  // 보드 칸 클릭 (어디에 도착할까 / 동물 소리 / 음악회 소리 칸 / 이야기 소품 놓기)
   $('#board').addEventListener('click', e => {
+    const mode = S.act && ACTIVITIES[S.act] ? ACTIVITIES[S.act].mode : '';
+    if (mode === 'predict'){
+      const pc = e.target.closest('.pick-cell');
+      if (pc && !G.lock) handlePredictTap(+pc.dataset.x, +pc.dataset.y);
+      return;
+    }
+    const animalCell = e.target.closest('.animal-cell');
+    if (animalCell && !G.lock && mode === 'animal' && G.cur && G.cur.animals){
+      const idx = +animalCell.dataset.animal;
+      const an = G.cur.animals[idx];
+      if (an){ G.previewTok++; triggerAnimalTile(idx, an); Prompt.touchActivity(); }
+      return;
+    }
+    const noteCell = e.target.closest('.note-cell');
+    if (noteCell && !G.lock && isMusicMode(mode) && G.cur && G.cur.notes){
+      const idx = +noteCell.dataset.note;
+      const nt = G.cur.notes[idx];
+      if (nt){
+        G.previewTok++;
+        triggerNoteTile(idx, nt, { markPlayed: false });
+        Prompt.touchActivity();
+      }
+      return;
+    }
     const cell = e.target.closest('.spot-cell');
-    if (!cell || G.lock || ACTIVITIES[S.act].mode !== 'story') return;
+    if (!cell || G.lock || mode !== 'story') return;
     const key = cell.dataset.spot;
     const prop = G.selectedProp || (G.cur.propOpts && G.cur.propOpts[0]) || 'lantern';
     G.placedProps[key] = prop;
@@ -3374,7 +4412,7 @@ function validate(){
   const savedExtra = REPEAT_RULE.extraRuns;
 
   try {
-    if (UNITS.length !== 5) issues.push({ where:'UNITS', msg:`단원 수 오류: ${UNITS.length}` });
+    if (UNITS.length !== 6) issues.push({ where:'UNITS', msg:`단원 수 오류: ${UNITS.length}` });
 
     for (const u of UNITS){
       for (const aid of u.acts){
@@ -3406,6 +4444,48 @@ function validate(){
               issues.push({ where:tag, msg:'다 수준에 바위 없음' });
             }
 
+            // 소리 칸 계이름·악기 일치 및 좌표 검사
+            (P.notes || []).forEach((nt, ni) => {
+              if (!inB(nt.x, nt.y)) issues.push({ where:tag, msg:`소리 칸 ${ni} 좌표 범위 밖` });
+              if (rockSet.has(nt.x + ',' + nt.y)) issues.push({ where:tag, msg:`소리 칸 ${ni}에 바위 겹침` });
+              if (PITCHED_INSTS.has(nt.inst)){
+                if (!NOTE_FREQ[nt.note]) issues.push({ where:tag, msg:`소리 칸 ${ni} 음정 누락(${nt.note})` });
+                else if (NOTE_LABEL[nt.note] !== nt.lab) issues.push({ where:tag, msg:`소리 칸 ${ni} 계이름 불일치(${nt.note}:${NOTE_LABEL[nt.note]} != ${nt.lab})` });
+              }
+            });
+            if (P.matchOnly){
+              if (P.notes){
+                const tn = P.notes[P.targetNote || 0];
+                if (!tn || !P.f || tn.x !== P.f[0] || tn.y !== P.f[1]) issues.push({ where:tag, msg:'같은 소리 찾기 목표 좌표 불일치' });
+              }
+              if (P.places){
+                const tp = P.places[P.targetPlace || 0];
+                if (!tp || !P.f || tp.x !== P.f[0] || tp.y !== P.f[1]) issues.push({ where:tag, msg:'수수께끼 장소 목표 좌표 불일치' });
+              }
+              if (P.animals){
+                const ta = P.animals[P.targetAnimal || 0];
+                if (!ta || !P.f || ta.x !== P.f[0] || ta.y !== P.f[1]) issues.push({ where:tag, msg:'동물 찾기 목표 좌표 불일치' });
+              }
+            }
+            if (act.mode === 'predict'){
+              if (!P.progSeq || !P.progSeq.length) issues.push({ where:tag, msg:'도착 맞히기 progSeq 누락' });
+              else {
+                const pSim = simulate(P, P.progSeq, 0);
+                if (pSim.crash || !pSim.ok) issues.push({ where:tag, msg:'도착 맞히기 progSeq가 목표 칸에 도착하지 않음' });
+              }
+            }
+            (P.stops || []).forEach((sp, si) => {
+              if (!inB(sp.x, sp.y)) issues.push({ where:tag, msg:`순서 칸 ${si} 범위 밖` });
+              if (rockSet.has(sp.x + ',' + sp.y)) issues.push({ where:tag, msg:`순서 칸 ${si} 바위 겹침` });
+            });
+            (P.items || []).forEach((it, ii) => {
+              if (!inB(it.x, it.y)) issues.push({ where:tag, msg:`장바구니 ${ii} 범위 밖` });
+              if (rockSet.has(it.x + ',' + it.y)) issues.push({ where:tag, msg:`장바구니 ${ii} 바위 겹침` });
+            });
+            (P.avoid || []).forEach((av, ai) => {
+              if (!inB(av.x, av.y)) issues.push({ where:tag, msg:`피할 물건 ${ai} 범위 밖` });
+            });
+
             // 두 가지 REPEAT_RULE 모두에서 풀이 검증
             for (const modeExtra of [true, false]){
               REPEAT_RULE.extraRuns = modeExtra;
@@ -3419,6 +4499,15 @@ function validate(){
               const sim = simulate(P, base, rep);
               if (sim.crash || !sim.ok){
                 issues.push({ where:tag, msg:`해답 실행 실패(extraRuns=${modeExtra}, crash=${sim.crash}, st=${JSON.stringify(sim.st)})` });
+              }
+              // getNextNeed 자동 풀이 경로의 버튼이 모두 활성화되어 있는지 확인
+              if (!P.pre && act.mode !== 'fix'){
+                const btnSet = new Set(P.btns || []);
+                base.forEach(cmd => {
+                  const needBtn = cmd === 'V' ? 'REC' : cmd;
+                  if (!btnSet.has(needBtn)) issues.push({ where:tag, msg:`해답 버튼 ${needBtn} 이 btns 에 없음` });
+                });
+                if (rep > 0 && !btnSet.has('REP')) issues.push({ where:tag, msg:'반복 해답인데 REP 이 btns 에 없음' });
               }
             }
 
@@ -3446,10 +4535,11 @@ bindEvents();
 window.__T = {
   S, G, BS, SETTINGS, REPEAT_RULE, Prompt, Turn, Voice, TTS,
   UNITS, ACTIVITIES, PROBLEMS, CMD,
+  NOTE_FREQ, NOTE_LABEL, INST_KO, playInstNote, playAnimalSound, unlockAudio,
   step, simulate, expandProg, bfs, bestPath, diffAt,
   repeatTotalRuns, pressesForRuns, solveProblem,
-  setSpeed, startActivity, loadQuestion, handlePadPress, handleClearAll,
-  runProgram, getNextNeed, validate
+  setSpeed, startActivity, loadQuestion, handlePadPress, handleClearAll, handlePredictTap,
+  runProgram, getNextNeed, getNextTargetEl, validate
 };
 })();
 </script>
