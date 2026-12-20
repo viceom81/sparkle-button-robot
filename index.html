@@ -197,6 +197,18 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .cmp-mini svg{width:70%;height:70%}
 .color-btn{min-width:88px;min-height:88px;border-radius:22px;border:5px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:18px}
 .color-btn.sel{border-color:#2B2B2B;transform:scale(1.06)}
+.place-btn{min-width:96px;min-height:96px;padding:6px 14px;border-radius:20px;background:var(--c);color:var(--inkc);border:4px solid var(--dk);box-shadow:0 4px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(18px,2.6vh,28px)}
+.place-btn svg{width:46px;height:46px}
+.place-btn.sel{outline:6px solid #2E7D32;outline-offset:2px;transform:translateY(-3px)}
+.place-btn.done{opacity:.3;pointer-events:none}
+.place-btn.go{animation:twinkle 1s ease-in-out infinite}
+#board .it.place-mark .pm,#board .it.place-ghost .pm{width:78%;height:78%;border-radius:20%;background:var(--c);color:var(--inkc);border:4px solid var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(14px,2.3vh,28px);line-height:1.1}
+#board .it.place-mark .pm svg,#board .it.place-ghost .pm svg{width:56%;height:56%}
+#board .it.place-mark.center{align-items:flex-end;justify-content:flex-end;z-index:6}
+#board .it.place-mark.center .pm{width:46%;height:46%;border-width:3px}
+#board .it.place-mark.center .pm span{display:none}
+#board .it.place-ghost{opacity:.4;z-index:3}
+#board .it.place-ghost.demo{opacity:.95;animation:pop .6s infinite alternate}
 .prop-btn{min-width:88px;min-height:88px;padding:6px 12px;border-radius:20px;background:#FFFDF6;border:4px solid var(--line);box-shadow:0 4px 0 #d8ccb0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px}
 .prop-btn svg{width:46px;height:46px}
 .prop-btn.sel{border-color:#2E7D32;background:#E8F5E9}
@@ -1482,7 +1494,7 @@ function mkEdges(sx, sy, moves){
 }
 
 const UNITS = [
-  { id:'u1', no:1, title:'안녕, 로봇',       sub:'춤추기 · 앞으로 · 뒤로',           ic:'u1', acts:['u1_dance','u1_fwd','u1_back','u1_chase'] },
+  { id:'u1', no:1, title:'안녕, 로봇',       sub:'춤추기 · 앞으로 · 뒤로 · 로봇 앞 찾기', ic:'u1', acts:['u1_dance','u1_fwd','u1_back','u1_chase','u1_place'] },
   { id:'u2', no:2, title:'빙글빙글 길 찾기', sub:'돌기 · 고치기 · 배달 · 도착 맞히기', ic:'u2', acts:['u2_right','u2_left','u2_fix','u2_deliver','u2_predict'] },
   { id:'u3', no:3, title:'숫자와 반복',      sub:'숫자 · 차례 · 반복 · 춤 파티',      ic:'u3', acts:['u3_dice','u3_order','u3_rep','u3_count','u3_party'] },
   { id:'u4', no:4, title:'목소리와 생활',    sub:'녹음 · 그림 · 자람 · 장바구니',     ic:'u4', acts:['u4_voice','u4_draw','u4_grow','u4_basket'] },
@@ -1497,6 +1509,7 @@ const ACTIVITIES = {
   u1_fwd:     { u:'u1', title:'앞으로 한 걸음',   mode:'path',    ic:'flower',        say:'앞으로 버튼으로 반짝길을 걸어요' },
   u1_back:    { u:'u1', title:'뒤로 쏙쏙',        mode:'path',    ic:'candy',         say:'앞으로와 뒤로 버튼으로 별사탕을 주워요' },
   u1_chase:   { u:'u1', title:'깃발을 찾아라',    mode:'path',    ic:'thief',         say:'바람도둑이 가져간 축제 깃발을 찾아요' },
+  u1_place:   { u:'u1', title:'로봇의 앞을 찾아요', mode:'place',  ic:'lantern',       say:'로봇이 보는 쪽을 찾아 앞 뒤 왼쪽 오른쪽 시작 버튼을 놓아요' },
   u2_right:   { u:'u2', title:'오른쪽으로 빙글',  mode:'path',    ic:'rabbit',        say:'오른쪽으로 돌아 친구에게 가요' },
   u2_left:    { u:'u2', title:'왼쪽으로 빙글',    mode:'path',    ic:'bakery',        say:'왼쪽과 오른쪽을 구별해 마을을 찾아요' },
   u2_fix:     { u:'u2', title:'하나만 고쳐요',    mode:'fix',     ic:'flag',          say:'틀린 명령을 찾아 고쳐요' },
@@ -1620,6 +1633,31 @@ function buildProblems(){
       { n:5, s:[0,2,1], f:[4,2], goalArt:'thief', rocks:[[1,1],[3,3]], btns:['F','B','L','R'], sol:['F','F','F','F'], txt:'끝까지 달려 깃발을 되찾아요' },
       { n:5, s:[2,1,0], f:[2,4], via:[[2,0]], viaArt:'lantern', goalArt:'thief', rocks:[[1,3],[3,3]], btns:['F','B','L','R'], sol:['F','B','B','B','B'], txt:'앞에 등불을 켜고 뒤로 도둑을 잡아요' },
       { n:5, s:[1,2,1], f:[4,2], via:[[0,2]], viaArt:'candy',   goalArt:'thief', rocks:[[2,1],[2,3]], btns:['F','B','L','R'], sol:['B','F','F','F','F'], txt:'뒤에 별사탕을 챙겨 앞으로 잡아요' }
+    ]
+  ];
+
+  // 로봇을 가운데 두고 로봇이 보는 방향(0 위, 1 오른쪽, 2 아래, 3 왼쪽)에 맞춰 버튼을 놓는 활동
+  P.u1_place = [
+    // 가 (3x3, 앞 버튼 1개: 로봇이 보는 쪽 칸 찾기)
+    [
+      { n:3, s:[1,1,0], place:['F'], txt:'로봇의 눈이 보는 쪽이 앞이에요. 앞 버튼을 놓아요' },
+      { n:3, s:[1,1,1], place:['F'], txt:'로봇이 오른쪽을 보고 있어요. 앞 버튼을 놓아요' },
+      { n:3, s:[1,1,3], place:['F'], txt:'로봇이 왼쪽을 보고 있어요. 앞 버튼을 놓아요' },
+      { n:3, s:[1,1,2], place:['F'], txt:'로봇이 아래를 보고 있어요. 앞 버튼을 놓아요' }
+    ],
+    // 나 (3x3, 앞·뒤 / 앞·왼쪽·오른쪽)
+    [
+      { n:3, s:[1,1,0], place:['F','B'],     txt:'로봇의 앞과 뒤를 찾아 버튼을 놓아요' },
+      { n:3, s:[1,1,2], place:['F','B'],     txt:'로봇이 돌아섰어요. 앞과 뒤를 다시 찾아요' },
+      { n:3, s:[1,1,1], place:['F','L','R'], txt:'로봇의 앞, 왼쪽, 오른쪽을 찾아요' },
+      { n:3, s:[1,1,3], place:['F','L','R'], txt:'로봇이 왼쪽을 봐요. 앞, 왼쪽, 오른쪽을 찾아요' }
+    ],
+    // 다 (3x3, 앞·뒤·왼쪽·오른쪽·시작 모두)
+    [
+      { n:3, s:[1,1,1], place:['F','B','L','R','GO'], txt:'로봇을 중심으로 버튼 다섯 개를 모두 놓아요' },
+      { n:3, s:[1,1,3], place:['F','B','L','R','GO'], txt:'로봇이 왼쪽을 봐요. 버튼 다섯 개를 놓아요' },
+      { n:3, s:[1,1,0], place:['F','B','L','R','GO'], txt:'로봇의 앞, 뒤, 왼쪽, 오른쪽, 시작을 놓아요' },
+      { n:3, s:[1,1,2], place:['F','B','L','R','GO'], txt:'로봇이 아래를 봐요. 버튼 다섯 개를 놓아요' }
     ]
   ];
 
@@ -2338,9 +2376,11 @@ const Prompt = {
     clearAllGlow();
 
     // 2단계 이상: 길 점선 + 방향 카드 표시
-    if (this.level >= 2){
+    const isPlace = !!(S.act && ACTIVITIES[S.act] && ACTIVITIES[S.act].mode === 'place');
+    if (this.level >= 2 && !isPlace){
       drawGuidePath();
     }
+    if (isPlace) updatePlaceGhost(false);
     renderStrip();
 
     // 1단계 이상: 말 촉구 음성
@@ -2360,7 +2400,7 @@ const Prompt = {
 
     // 4단계: 흐린 로봇 시범 (중복 방지)
     if (this.level === 4 && speakNow && !this.demoing){
-      runGhostDemo();
+      if (isPlace) runPlaceDemo(); else runGhostDemo();
     }
 
     // 5단계: 함께하기 — 정답 버튼만 켜고 나머지 잠금
@@ -2390,7 +2430,7 @@ const Prompt = {
     $$('#pad .pb').forEach(b => {
       if (b !== target && !b.classList.contains('hide')) b.classList.add('together-dim', 'dim');
     });
-    $$('#strip .cd, #strip .gap, #extras .prop-btn, #board .cell.pick-cell').forEach(el => {
+    $$('#strip .cd, #strip .gap, #extras .prop-btn, #extras .place-btn, #board .cell.pick-cell').forEach(el => {
       if (el !== target) el.classList.add('together-dim');
     });
     $$('#strip .together-dim, #extras .together-dim, #board .together-dim').forEach(el => {
@@ -2423,7 +2463,9 @@ const G = {
   playedNotes: [],
   previewTok: 0,
   riderArt: null,
-  guessCell: null
+  guessCell: null,
+  placed: {},   // 로봇 앞 찾기: 버튼 -> [x,y]
+  selPlace: null
 };
 const BS = { P: null, ang: 0, st: null };
 
@@ -2447,6 +2489,99 @@ function posStyle(x, y, n){
   return `left:${x * 100 / n}%;top:${y * 100 / n}%;width:${100 / n}%;height:${100 / n}%`;
 }
 
+/* ===== 로봇의 앞을 찾아요: 로봇이 보는 방향 기준으로 버튼 놓기 ===== */
+const PLACE_LAB = { F:'앞', B:'뒤', L:'왼쪽', R:'오른쪽', GO:'시작' };
+const PLACE_HINT = {
+  F:  '로봇의 눈이 보는 쪽이 앞이에요',
+  B:  '앞의 반대쪽, 로봇의 등 뒤쪽이 뒤예요',
+  L:  '로봇이 보는 쪽에서 왼쪽 칸이에요',
+  R:  '로봇이 보는 쪽에서 오른쪽 칸이에요',
+  GO: '시작 버튼은 로봇이 서 있는 칸에 놓아요'
+};
+function placeTarget(P, c){
+  const x = P.s[0], y = P.s[1], d = P.s[2] || 0;
+  if (c === 'GO') return [x, y];
+  const dd = c === 'F' ? d : c === 'B' ? (d + 2) % 4 : c === 'L' ? (d + 3) % 4 : (d + 1) % 4;
+  return [x + DX[dd], y + DY[dd]];
+}
+function placeMarkHtml(c){
+  return `<div class="pm" style="${cvars(c)}">${arrowSVG(c)}<span>${PLACE_LAB[c]}</span></div>`;
+}
+function placeRemaining(){
+  const P = G.cur;
+  return (P && P.place) ? P.place.filter(c => !G.placed[c]) : [];
+}
+function updatePlaceGhost(demo){
+  const old = $('#board .place-ghost');
+  if (old) old.remove();
+  const P = G.cur;
+  if (!P || !P.place || Prompt.level < 2) return;
+  const need = getNextNeed();
+  if (!need || need.kind !== 'pcell') return;
+  const c = need.c, n = P.n;
+  const el = document.createElement('div');
+  el.className = 'it place-ghost' + (demo ? ' demo' : '');
+  el.style.cssText = posStyle(need.x, need.y, n);
+  el.innerHTML = placeMarkHtml(c);
+  $('#board').appendChild(el);
+}
+async function runPlaceDemo(){
+  const P = G.cur;
+  if (!P || G.lock || Prompt.demoing) return;
+  const tok = G.tok;
+  Prompt.demoing = true;
+  G.lock = true;
+  Prompt.hideHand();
+  const need = getNextNeed();
+  say('이 칸에 놓는 거예요. 잘 봐요!');
+  if (need && need.kind === 'pcell'){ updatePlaceGhost(true); }
+  await sleep(1800 * Math.max(SPEED, 0.4));
+  Prompt.demoing = false;
+  if (tok === G.tok){
+    G.lock = false;
+    updatePlaceGhost(false);
+    say('이제 해 봐요!');
+    const t = getNextTargetEl();
+    if (t){ t.classList.add('go'); Prompt.pointAt(t); }
+    Prompt.armTimer();
+  }
+}
+async function handlePlaceTap(gx, gy){
+  const P = G.cur;
+  if (!P || G.lock || !P.place) return;
+  Prompt.touchActivity();
+  const c = G.selPlace;
+  if (!c || G.placed[c]){
+    sGentle();
+    say('먼저 아래에서 놓을 버튼을 골라요');
+    Prompt.escalate('error');
+    return;
+  }
+  const [tx, ty] = placeTarget(P, c);
+  if (gx !== tx || gy !== ty){
+    sGentle();
+    say(PLACE_HINT[c] + '. 다시 눌러 볼까요?');
+    Prompt.escalate('wrong');
+    return;
+  }
+  G.placed[c] = [gx, gy];
+  sGood();
+  const left = placeRemaining();
+  drawBoard(P);
+  if (!left.length){
+    G.selPlace = null;
+    renderExtras();
+    $('#rb').classList.add('hop');
+    finishQuestion();
+    return;
+  }
+  G.selPlace = S.lv < 2 ? left[0] : null;
+  say(`${PLACE_LAB[c]} 버튼을 잘 놓았어요!`);
+  renderExtras();
+  Prompt.touchActivity();
+  Prompt.applyCurrent(false);
+}
+
 function drawBoard(P){
   const board = $('#board');
   const n = P.n;
@@ -2464,7 +2599,7 @@ function drawBoard(P){
   (P.places || []).forEach((pl, idx) => placeMap.set(pl.x + ',' + pl.y, { ...pl, idx }));
   const spotSet = new Set((P.spots || []).map(c => c[0] + ',' + c[1]));
   const viaSet = new Set((P.via || []).map(c => c[0] + ',' + c[1]));
-  const isPredict = !!(S.act && ACTIVITIES[S.act] && ACTIVITIES[S.act].mode === 'predict');
+  const isPredict = !!(S.act && ACTIVITIES[S.act] && (ACTIVITIES[S.act].mode === 'predict' || ACTIVITIES[S.act].mode === 'place'));
 
   let h = '';
   for (let y = 0; y < n; y++){
@@ -2535,6 +2670,11 @@ function drawBoard(P){
     const [x, y] = k.split(',').map(Number);
     h += `<div class="it prop-placed popin" style="${posStyle(x, y, n)}">${SVG_ART[art] || SVG_ART.lantern}</div>`;
   });
+  if (P.place){
+    Object.entries(G.placed).forEach(([c, xy]) => {
+      h += `<div class="it place-mark popin${c === 'GO' ? ' center' : ''}" style="${posStyle(xy[0], xy[1], n)}">${placeMarkHtml(c)}</div>`;
+    });
+  }
   if (G.guessCell){
     h += `<div class="it guess-mark" style="${posStyle(G.guessCell[0], G.guessCell[1], n)}">${ICON.star}</div>`;
   }
@@ -2931,6 +3071,16 @@ function getNextNeed(){
     return { kind: 'cell', x: P.f[0], y: P.f[1] };
   }
 
+  // 로봇의 앞을 찾아요: 버튼을 고르고 알맞은 칸에 놓기
+  if (act.mode === 'place' && P.place){
+    const left = placeRemaining();
+    if (!left.length) return null;
+    const c = (G.selPlace && !G.placed[G.selPlace]) ? G.selPlace : null;
+    if (!c) return { kind: 'pbtn', c: left[0] };
+    const [x, y] = placeTarget(P, c);
+    return { kind: 'pcell', c, x, y };
+  }
+
   // 이야기 만들기: 먼저 소품을 놓아야 함
   if (act.mode === 'story'){
     const sp = unplacedSpot();
@@ -3019,11 +3169,12 @@ function getNextNeed(){
 function getNextTargetEl(){
   const need = getNextNeed();
   if (!need) return null;
-  if (need.kind === 'cell') return $(`#board .cell[data-x="${need.x}"][data-y="${need.y}"]`);
+  if (need.kind === 'cell' || need.kind === 'pcell') return $(`#board .cell[data-x="${need.x}"][data-y="${need.y}"]`);
   if (need.kind === 'btn') return $(`#pad [data-c="${need.c}"]`);
   if (need.kind === 'card') return $(`#strip .cd[data-i="${need.i}"]`);
   if (need.kind === 'gap') return $(`#strip .gap[data-gap="${need.i}"]`);
   if (need.kind === 'prop') return $(`#extras .prop-btn[data-prop="${need.key}"]`);
+  if (need.kind === 'pbtn') return $(`#extras .place-btn[data-pc="${need.c}"]`);
   if (need.kind === 'spot') return $(`#board .cell[data-spot="${need.key}"]`);
   return null;
 }
@@ -3033,6 +3184,8 @@ function getVerbalHint(){
   if (!need) return '천천히 생각해 봐요';
   if (need.kind === 'cell') return '명령 카드를 차례로 따라가 도착할 칸을 눌러 볼까요?';
   if (need.kind === 'prop') return '아래 그림을 먼저 골라 봐요';
+  if (need.kind === 'pbtn') return `아래에서 ${PLACE_LAB[need.c]} 버튼을 골라 봐요`;
+  if (need.kind === 'pcell') return PLACE_HINT[need.c] + '. 그 칸을 눌러요';
   if (need.kind === 'spot') return '반짝이는 칸을 눌러 그림을 놓아요';
   if (need.kind === 'card') return `${need.i + 1}번 카드를 눌러 고쳐 볼까요?`;
   if (need.kind === 'gap') return '더하기를 눌러 빠진 카드를 넣어 봐요';
@@ -3103,13 +3256,13 @@ function renderPad(){
   const pad = $('#pad');
   const oldTip = $('#predictTip');
   if (oldTip) oldTip.remove();
-  if (act.mode === 'predict'){
+  if (act.mode === 'predict' || act.mode === 'place'){
     pad.style.display = 'none';
     $('#orderTip').style.display = 'none';
     const tip = document.createElement('div');
     tip.id = 'predictTip';
     tip.className = 'predict-tip';
-    tip.textContent = '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
+    tip.textContent = act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 알맞은 칸에 놓아요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
     $('#side').appendChild(tip);
     updateLeds();
     return;
@@ -3193,7 +3346,7 @@ function renderStrip(){
   const P = G.cur, act = ACTIVITIES[S.act];
   if (!strip || !P) return;
 
-  const showStrip = !(S.lv === 0 && !P.pre && act.mode !== 'fix' && act.mode !== 'predict');
+  const showStrip = act.mode === 'place' ? false : !(S.lv === 0 && !P.pre && act.mode !== 'fix' && act.mode !== 'predict');
   $('#stripWrap').style.display = showStrip ? 'flex' : 'none';
   if (!showStrip) return;
 
@@ -3288,6 +3441,15 @@ function renderExtras(){
       <button class="vbtn alt" id="vPhraseBtn">${arrowSVG('V', '#00897B')}<span>말풍선 고르기</span></button>
       <span class="v-stat">${stat}</span>
     </div>`;
+    return;
+  }
+
+  // 3-1) 로봇의 앞을 찾아요: 놓을 버튼 트레이
+  if (act.mode === 'place' && P.place){
+    box.className = 'on';
+    box.innerHTML = P.place.map(c =>
+      `<button class="place-btn${G.selPlace === c ? ' sel' : ''}${G.placed[c] ? ' done' : ''}" data-pc="${c}" style="${cvars(c)}">${arrowSVG(c)}<span>${PLACE_LAB[c]}</span></button>`
+    ).join('');
     return;
   }
 
@@ -3435,6 +3597,8 @@ function loadQuestion(){
   G.previewTok++;
   G.riderArt = G.cur.ridingStart ? (G.cur.riderArt || 'rabbit') : null;
   G.guessCell = null;
+  G.placed = {};
+  G.selPlace = (G.cur.place && S.lv < 2) ? G.cur.place[0] : null;
   G.phase = ACTIVITIES[S.act].mode === 'fix' ? (S.lv === 0 ? 'fix' : 'watch') : 'play';
 
   setTopProgress();
@@ -3447,7 +3611,8 @@ function loadQuestion(){
   const act = ACTIVITIES[S.act];
   const cardIcon = SVG_ART[act.ic] || BOT_SVG;
   const cardTitle = act.mode === 'riddle' && G.cur.riddle ? G.cur.riddle : G.cur.txt;
-  const sub = act.mode === 'predict' ? '도착할 칸을 눌러요'
+  const sub = act.mode === 'place' ? '로봇이 보는 쪽을 찾아요'
+    : act.mode === 'predict' ? '도착할 칸을 눌러요'
     : S.lv === 0 ? '버튼을 눌러 봐요'
     : act.mode === 'fix' ? '시작을 눌러 틀린 곳을 찾아요'
     : act.mode === 'relay' && SETTINGS.turnOn ? `${Turn.current().name} 차례예요`
@@ -4315,6 +4480,14 @@ function bindEvents(){
       G.penColor = b.dataset.pen;
       sPress();
       renderExtras(); renderTrailSvg();
+    } else if (b.dataset.pc){
+      if (G.lock || G.placed[b.dataset.pc]) return;
+      G.selPlace = b.dataset.pc;
+      sPress();
+      renderExtras();
+      Prompt.touchActivity();
+      Prompt.applyCurrent(false);
+      say(`${PLACE_LAB[G.selPlace]} 버튼을 놓을 칸을 눌러요`);
     } else if (b.dataset.prop){
       G.selectedProp = b.dataset.prop;
       sPress();
@@ -4346,6 +4519,11 @@ function bindEvents(){
   // 보드 칸 클릭 (어디에 도착할까 / 동물 소리 / 음악회 소리 칸 / 이야기 소품 놓기)
   $('#board').addEventListener('click', e => {
     const mode = S.act && ACTIVITIES[S.act] ? ACTIVITIES[S.act].mode : '';
+    if (mode === 'place'){
+      const pc = e.target.closest('.pick-cell');
+      if (pc && !G.lock) handlePlaceTap(+pc.dataset.x, +pc.dataset.y);
+      return;
+    }
     if (mode === 'predict'){
       const pc = e.target.closest('.pick-cell');
       if (pc && !G.lock) handlePredictTap(+pc.dataset.x, +pc.dataset.y);
@@ -4582,7 +4760,7 @@ bindEvents();
 
 window.__T = {
   S, G, BS, SETTINGS, REPEAT_RULE, Prompt, Turn, Voice, TTS,
-  UNITS, ACTIVITIES, PROBLEMS, CMD,
+  UNITS, ACTIVITIES, PROBLEMS, CMD, placeTarget,
   NOTE_FREQ, NOTE_LABEL, INST_KO, playInstNote, playAnimalSound, unlockAudio,
   step, simulate, expandProg, bfs, bestPath, diffAt,
   repeatTotalRuns, pressesForRuns, solveProblem,
