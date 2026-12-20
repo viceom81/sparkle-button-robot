@@ -519,6 +519,7 @@ const VOICE_RATES = { slow: 0.84, normal: 0.95, fast: 1.08 };
 const VOICE_SAMPLE = '안녕! 반짝마을 별빛 축제에 온 걸 환영해요.';
 
 const SETTINGS = {
+  placeOn: true,                  // 1단원 '로봇의 앞을 찾아요' 활동 보이기
   planOn: false,                  // 길 위에 버튼 먼저 놓기(중간 활동) 켜기/끄기
   qCount: 4,                      // 활동마다 풀 문제 수: 4 | 6 | 8 | 10
   autoPromptSec: 8,               // 5 | 8 | 12 | 0(끄기)
@@ -4384,6 +4385,13 @@ function renderSettingsModal(){
       </div>
     </div>
     <div class="set-row">
+      <div class="s-title">로봇의 앞을 찾아요 활동 (1단원)</div>
+      <div class="s-opts">
+        <button class="s-chip${!SETTINGS.placeOn ? ' on' : ''}" data-set="place" data-v="0">안 함</button>
+        <button class="s-chip${SETTINGS.placeOn ? ' on' : ''}" data-set="place" data-v="1">함</button>
+      </div>
+    </div>
+    <div class="set-row">
       <div class="s-title">활동마다 문제 수</div>
       <div class="s-opts">${qnOpts.map(n => `<button class="s-chip${SETTINGS.qCount === n ? ' on' : ''}" data-set="qn" data-v="${n}">${n}문제</button>`).join('')}</div>
     </div>
@@ -4458,10 +4466,15 @@ function buildStart(){
   refreshStart();
 }
 
+function unitActs(u){
+  return u.acts.filter(a => a !== 'u1_place' || SETTINGS.placeOn);
+}
+
 function refreshStart(){
   $$('#unitRow .opt').forEach(b => b.classList.toggle('sel', b.dataset.unit === S.unit));
   const u = UNITS.find(x => x.id === S.unit) || UNITS[0];
-  $('#actRow').innerHTML = u.acts.map(aid => {
+  if (!unitActs(u).includes(S.act)) S.act = unitActs(u)[0];
+  $('#actRow').innerHTML = unitActs(u).map(aid => {
     const a = ACTIVITIES[aid];
     return `<button class="opt act-btn${S.act === aid ? ' sel' : ''}" data-actid="${aid}">${SVG_ART[a.ic] || BOT_SVG}<span>${a.title}</span></button>`;
   }).join('');
@@ -4519,7 +4532,7 @@ function bindEvents(){
     if (b.dataset.unit){
       S.unit = b.dataset.unit;
       const u = UNITS.find(x => x.id === S.unit);
-      S.act = u.acts[0];
+      S.act = unitActs(u)[0];
       sPress(); say(`${u.no}단원 ${u.title}`);
       refreshStart();
     } else if (b.dataset.actid){
@@ -4840,6 +4853,7 @@ function bindEvents(){
     } else if (t === 'auto'){ SETTINGS.autoPromptSec = v; Prompt.armTimer(); }
     else if (t === 'qn'){ SETTINGS.qCount = v; }
     else if (t === 'plan'){ SETTINGS.planOn = (v === 1); }
+    else if (t === 'place'){ SETTINGS.placeOn = (v === 1); refreshStart(); }
     else if (t === 'sp'){ SETTINGS.startPrompt[+b.dataset.lv] = v; }
     else if (t === 'rep'){
       REPEAT_RULE.extraRuns = (v === 1);
