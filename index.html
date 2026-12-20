@@ -150,6 +150,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .dice-svg{width:76px;height:76px;flex:none}
 .dice-num{font-size:clamp(24px,3.2vh,36px);color:#E65100}
 #board .cell.pick-cell{cursor:pointer}
+#board .cell.choice-cell{position:relative;background:#FFF8E1;box-shadow:inset 0 0 0 5px #FFB300}
+#board .cell.choice-cell::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;aspect-ratio:1;max-width:84px;border-radius:50%;color:#fff;font:700 clamp(26px,5vh,52px)/1 sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:3}
+#board .cell.ch1::after{content:'1';background:#1E88E5}
+#board .cell.ch2::after{content:'2';background:#FB8C00}
+#board .cell.ch3::after{content:'3';background:#8E24AA}
 #board .cell.pick-cell:hover{background:#FFF8E1}
 #board .cell.pick-cell.go{box-shadow:inset 0 0 0 7px #FFB300;animation:twinkle 1s ease-in-out infinite}
 #board .cell.animal-cell{background:var(--nc,#FFF8E1);border:3px solid var(--ndk,#FFB300);cursor:pointer}
@@ -528,6 +533,7 @@ const SETTINGS = {
   placeOn: true,                  // 1단원 '로봇의 앞을 찾아요' 활동 보이기
   frontOn: false,                 // 활동 시작 전 '로봇 앞 찾기' 먼저 하기
   planOn: false,
+  predictChoice: false,           // 도착 맞히기: 선택지 칸 2~3개 중 고르기
   planNum: false,                 // 길 위 칸에 1·2·3 순서 숫자 보이기
   planLevel: 1,                   // 1 보고 놓기 / 2 골라서 놓기 / 3 골라서 놓기(움직임 없음)                  // 길 위에 버튼 먼저 놓기(중간 활동) 켜기/끄기
   qCount: 4,                      // 활동마다 풀 문제 수: 4 | 6 | 8 | 10
@@ -2581,6 +2587,42 @@ function planGroupsFor(P){
   }
   return groups;
 }
+/* 도착 맞히기 선택지: 정답 칸 + 헷갈리기 쉬운 칸을 합쳐 2~3개 */
+function makePredictChoices(P, prog){
+  if (!P || !Array.isArray(P.f) || !Array.isArray(prog)) return null;
+  const want = S.lv === 0 ? 2 : 3;
+  const n = P.n, key = c => c[0] + ',' + c[1];
+  const rock = new Set((P.rocks || []).map(r => r[0] + ',' + r[1]));
+  const ok = c => c[0] >= 0 && c[1] >= 0 && c[0] < n && c[1] < n && !rock.has(key(c));
+  const run = list => {
+    let st = startSt(P);
+    for (const c of list){
+      const nx = step(st, c, P);
+      if (nx.crash) break;
+      st = nx;
+    }
+    return [st.x, st.y];
+  };
+  const goal = P.f.slice();
+  const cand = [];
+  const push = c => { if (ok(c) && key(c) !== key(goal) && !cand.some(o => key(o) === key(c))) cand.push(c); };
+  // 헷갈리기 쉬운 답: 돌기를 빼 먹거나 반대로 돌았을 때, 한 칸 덜/더 갔을 때
+  push(run(prog.filter(c => c !== 'L' && c !== 'R')));
+  push(run(prog.map(c => c === 'L' ? 'R' : c === 'R' ? 'L' : c)));
+  push(run(prog.slice(0, -1)));
+  const fwd = prog.lastIndexOf('F');
+  if (fwd >= 0) push(run(prog.concat(['F'])));
+  // 부족하면 가까운 빈 칸으로 채우기
+  const near = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    const d = Math.abs(x - goal[0]) + Math.abs(y - goal[1]);
+    if (d > 0 && d <= 3) near.push([x, y]);
+  }
+  near.sort(() => Math.random() - 0.5).forEach(push);
+  const picks = cand.sort(() => Math.random() - 0.5).slice(0, want - 1);
+  const all = picks.concat([goal]).sort(() => Math.random() - 0.5);
+  return all.length >= 2 ? all : null;
+}
 function showRetry(msg){
   $$('.retry-toast').forEach(e => e.remove());
   const b = $('#board').getBoundingClientRect();
@@ -2785,7 +2827,11 @@ function drawBoard(P){
       const pl = placeMap.get(key);
       const isSpot = spotSet.has(key);
       const hasNum = numMap.has(key);
-      const pickCls = isPredict ? ' pick-cell' : '';
+      let pickCls = isPredict ? ' pick-cell' : '';
+      if (isPredict && G.choices && ACTIVITIES[S.act].mode === 'predict'){
+        const ci = G.choices.findIndex(c => c[0] === x && c[1] === y);
+        pickCls = ci >= 0 ? ` pick-cell choice-cell ch${ci + 1}` : '';
+      }
       if (P.road){
         h += `<div class="cell ${ri < 0 ? 'off' : 'road'}${pickCls}" data-x="${x}" data-y="${y}">${ri < 0 ? '' : roadTile(P.road, ri)}</div>`;
       } else if (nt){
@@ -3449,7 +3495,7 @@ function renderPad(){
     const tip = document.createElement('div');
     tip.id = 'predictTip';
     tip.className = 'predict-tip';
-    tip.textContent = G.planning ? '길 위 칸에 버튼을 끌어다 놓아 길을 만들어요' : act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 끌어서 알맞은 칸에 놓아요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
+    tip.textContent = G.planning ? '길 위 칸에 버튼을 끌어다 놓아 길을 만들어요' : act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 끌어서 알맞은 칸에 놓아요' : (G.choices ? '명령 카드를 보고 로봇이 도착할 칸을 번호 중에서 골라요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요');
     $('#side').appendChild(tip);
     updateLeds();
     return;
@@ -3856,6 +3902,7 @@ function loadQuestion(){
   G.planGroups = (SETTINGS.planOn && PLAN_MODES.includes(ACTIVITIES[S.act].mode)) ? planGroupsFor(G.cur) : null;
   G.planning = !!G.planGroups;
   G.planPlaced = {};
+  G.choices = (SETTINGS.predictChoice && ACTIVITIES[S.act].mode === 'predict') ? makePredictChoices(G.cur, G.prog) : null;
   if (G.planning) G.selPlace = (S.lv < 2 && SETTINGS.planLevel === 1) ? G.cur.sol[0] : null;
   G.phase = ACTIVITIES[S.act].mode === 'fix' ? (S.lv === 0 ? 'fix' : 'watch') : 'play';
 
@@ -3871,7 +3918,7 @@ function loadQuestion(){
   const cardTitle = act.mode === 'riddle' && G.cur.riddle ? G.cur.riddle : G.cur.txt;
   const sub = G.planning ? '길 위에 버튼을 놓아요'
     : act.mode === 'place' ? '로봇이 보는 쪽을 찾아요'
-    : act.mode === 'predict' ? '도착할 칸을 눌러요'
+    : act.mode === 'predict' ? (G.choices ? '도착할 칸을 골라요' : '도착할 칸을 눌러요')
     : S.lv === 0 ? '버튼을 눌러 봐요'
     : act.mode === 'fix' ? '시작을 눌러 틀린 곳을 찾아요'
     : act.mode === 'relay' && SETTINGS.turnOn ? `${Turn.current().name} 차례예요`
@@ -4508,6 +4555,13 @@ function renderSettingsModal(){
       </div>
     </div>
     <div class="set-row">
+      <div class="s-title">도착 맞히기: 선택지 칸 2~3개 중에서 고르기 (가 수준 2개, 나·다 수준 3개)</div>
+      <div class="s-opts">
+        <button class="s-chip${!SETTINGS.predictChoice ? ' on' : ''}" data-set="pchoice" data-v="0">안 함</button>
+        <button class="s-chip${SETTINGS.predictChoice ? ' on' : ''}" data-set="pchoice" data-v="1">함</button>
+      </div>
+    </div>
+    <div class="set-row">
       <div class="s-title">활동마다 문제 수</div>
       <div class="s-opts">${qnOpts.map(n => `<button class="s-chip${SETTINGS.qCount === n ? ' on' : ''}" data-set="qn" data-v="${n}">${n}문제</button>`).join('')}</div>
     </div>
@@ -4981,6 +5035,7 @@ function bindEvents(){
     else if (t === 'qn'){ SETTINGS.qCount = v; }
     else if (t === 'front'){ SETTINGS.frontOn = (v === 1); }
     else if (t === 'plan'){ SETTINGS.planOn = (v === 1); }
+    else if (t === 'pchoice'){ SETTINGS.predictChoice = (v === 1); }
     else if (t === 'plannum'){ SETTINGS.planNum = (v === 1); }
     else if (t === 'planlv'){ SETTINGS.planLevel = v; renderSettingsModal(); }
     else if (t === 'place'){ SETTINGS.placeOn = (v === 1); refreshStart(); }
