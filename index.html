@@ -203,6 +203,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 #board .slot.empty{visibility:hidden}
 #board .slot-tile.split .pm span{display:none}
 #board .slot .sn{position:absolute;top:-7px;left:-7px;min-width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #f59e0b;color:#b45309;font:700 14px/18px sans-serif;text-align:center;z-index:3;font-style:normal;pointer-events:none}
+.retry-toast{position:fixed;z-index:95;transform:translate(-50%,-50%);background:#fff;border:5px solid #ef4444;color:#b91c1c;border-radius:22px;padding:14px 26px;font:700 30px/1.2 sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.25);pointer-events:none;animation:rtfade 1.9s ease forwards}
+@keyframes rtfade{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#board .slot-tile.split .slot{transform:scale(.68);transition:transform .18s ease}
+#board .slot-tile.split.near .slot{transform:scale(1)}
 #board .slot-tile.at-bot{z-index:6;transform:scale(.62);transform-origin:top right}
 #board .slot-tile.split .pm svg{width:auto;height:70%}
 #board .slot.go{animation:twinkle 1s ease-in-out infinite}
@@ -2577,6 +2581,17 @@ function planGroupsFor(P){
   }
   return groups;
 }
+function showRetry(msg){
+  $$('.retry-toast').forEach(e => e.remove());
+  const b = $('#board').getBoundingClientRect();
+  const t = document.createElement('div');
+  t.className = 'retry-toast';
+  t.textContent = msg;
+  t.style.left = (b.left + b.width / 2) + 'px';
+  t.style.top = (b.top + b.height / 2) + 'px';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1900);
+}
 function simStateAt(P, n){
   let st = startSt(P);
   for (let k = 0; k < n; k++) st = step(st, P.sol[k], P);
@@ -2628,8 +2643,9 @@ async function handlePlanDrop(i, c){
   }
   if (c !== P.sol[i]){
     sGentle();
-    say(P.sol[i] === 'F' || P.sol[i] === 'B' ? '이 칸으로 가려면 어떤 버튼일까요? 다시 끌어 볼까요?' : '여기에서 돌아야 해요. 돌기 버튼을 끌어 볼까요?');
     Prompt.escalate('wrong');
+    showRetry('다시 해 보세요!');
+    say(P.sol[i] === 'F' || P.sol[i] === 'B' ? '다시 해 보세요! 이 칸으로 가려면 어떤 버튼일까요?' : '다시 해 보세요! 여기에서는 돌아야 해요.');
     return;
   }
   G.planPlaced[i] = c;
@@ -2706,6 +2722,7 @@ async function handlePlaceTap(gx, gy, dragC){
   const [tx, ty] = placeTarget(P, c);
   if (gx !== tx || gy !== ty){
     sGentle();
+    showRetry('다시 해 보세요!');
     say(PLACE_HINT[c] + '. 다시 끌어 볼까요?');
     Prompt.escalate('wrong');
     return;
@@ -4839,11 +4856,21 @@ function bindEvents(){
       if (drag.hot && drag.hot !== cell) drag.hot.classList.remove('drop-hot');
       if (cell) cell.classList.add('drop-hot');
       drag.hot = cell;
+      // 나뉜 칸은 평소엔 작게 보이다가, 버튼을 가까이 가져가면 원래 크기로 커진다
+      if (G.planning){
+        $$('#board .slot-tile.split').forEach(t => {
+          const r = t.getBoundingClientRect();
+          const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+          const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+          t.classList.toggle('near', Math.hypot(dx, dy) < Math.max(r.width, r.height) * 0.9);
+        });
+      }
     });
     const finish = (e, cancel) => {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null;
       if (d.hot) d.hot.classList.remove('drop-hot');
+      $$('#board .slot-tile.near').forEach(t => t.classList.remove('near'));
       if (d.ghost) d.ghost.remove();
       d.b.classList.remove('dragging');
       try { d.b.releasePointerCapture(e.pointerId); } catch (err) {}
