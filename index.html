@@ -507,6 +507,7 @@ const VOICE_RATES = { slow: 0.84, normal: 0.95, fast: 1.08 };
 const VOICE_SAMPLE = '안녕! 반짝마을 별빛 축제에 온 걸 환영해요.';
 
 const SETTINGS = {
+  qCount: 4,                      // 활동마다 풀 문제 수: 4 | 6 | 8 | 10
   autoPromptSec: 8,               // 5 | 8 | 12 | 0(끄기)
   startPrompt: { 0: 2, 1: 1, 2: 0 }, // 수준별 시작 촉구 기본값: 가=2, 나=1, 다=0
   turnOn: false,                  // 모둠 차례판: 기본은 안 씀 (교사 설정에서 켤 수 있음)
@@ -3566,10 +3567,37 @@ function setTopProgress(){
   $('#pBar').style.width = (G.q / tot * 100) + '%';
 }
 
+/* 문제 수(교사 설정) 맞추기: 많으면 앞에서부터, 모자라면 새로 만들거나(로봇 앞 찾기) 되풀이 */
+function makePlaceProblems(lv, count, firstDir){
+  const names = ['위쪽을', '오른쪽을', '아래쪽을', '왼쪽을'];
+  const sets = lv === 0 ? [['F']] : lv === 1 ? [['F','B'], ['F','L','R']] : [['F','B','L','R','GO']];
+  const out = [];
+  let prev = firstDir == null ? -1 : firstDir;
+  for (let i = 0; i < count; i++){
+    let d; do { d = Math.floor(Math.random() * 4); } while (d === prev);
+    prev = d;
+    const place = sets[i % sets.length];
+    const txt = place.length === 1 ? `로봇이 ${names[d]} 보고 있어요. 앞 버튼을 놓아요` : `로봇이 ${names[d]} 보고 있어요. 버튼을 놓아요`;
+    out.push({ n:3, s:[1,1,d], place:place.slice(), txt });
+  }
+  return out;
+}
+function buildQuestionList(list){
+  const want = SETTINGS.qCount || 4;
+  if (!list.length) return [];
+  if (want <= list.length) return list.slice(0, want);
+  const out = list.slice();
+  if (S.act === 'u1_place'){
+    return out.concat(makePlaceProblems(S.lv, want - out.length, out[out.length - 1].s[2]));
+  }
+  for (let i = out.length; i < want; i++) out.push(list[i % list.length]);
+  return out;
+}
+
 function startActivity(){
   const list = (PROBLEMS[S.act] && PROBLEMS[S.act][S.lv]) ? PROBLEMS[S.act][S.lv] : [];
   G.q = 0;
-  G.list = list.slice();
+  G.list = buildQuestionList(list);
   G.results = [];
   G.tok++;
   G.lock = false;
@@ -4189,6 +4217,7 @@ function handleStripTap(el){
    ========================================================================= */
 function renderSettingsModal(){
   const grid = $('#setGrid');
+  const qnOpts = [4, 6, 8, 10];
   const autoOpts = [{v:5,t:'5초'},{v:8,t:'8초'},{v:12,t:'12초'},{v:0,t:'끄기'}];
   const lvNames = ['가 수준', '나 수준', '다 수준'];
   const rateOpts = [{v:'slow',t:'느리게'},{v:'normal',t:'보통'},{v:'fast',t:'빠르게'}];
@@ -4218,6 +4247,10 @@ function renderSettingsModal(){
         ${rateOpts.map(o => `<button class="s-chip${SETTINGS.voiceRate === o.v ? ' on' : ''}" data-set="vrate" data-v="${o.v}">${o.t}</button>`).join('')}
       </div>
       <div class="s-note">${escHtml(voiceNote)}</div>
+    </div>
+    <div class="set-row">
+      <div class="s-title">활동마다 문제 수</div>
+      <div class="s-opts">${qnOpts.map(n => `<button class="s-chip${SETTINGS.qCount === n ? ' on' : ''}" data-set="qn" data-v="${n}">${n}문제</button>`).join('')}</div>
     </div>
     <div class="set-row">
       <div class="s-title">자동 촉구 올리기 시간</div>
@@ -4661,6 +4694,7 @@ function bindEvents(){
       speakTTS(VOICE_SAMPLE);
       return;
     } else if (t === 'auto'){ SETTINGS.autoPromptSec = v; Prompt.armTimer(); }
+    else if (t === 'qn'){ SETTINGS.qCount = v; }
     else if (t === 'sp'){ SETTINGS.startPrompt[+b.dataset.lv] = v; }
     else if (t === 'rep'){
       REPEAT_RULE.extraRuns = (v === 1);
