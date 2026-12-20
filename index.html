@@ -197,6 +197,18 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .cmp-mini svg{width:70%;height:70%}
 .color-btn{min-width:88px;min-height:88px;border-radius:22px;border:5px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:18px}
 .color-btn.sel{border-color:#2B2B2B;transform:scale(1.06)}
+#board .slot-tile{position:absolute;z-index:4;display:grid;grid-auto-rows:1fr;gap:4px;padding:5%;box-sizing:border-box;pointer-events:none}
+#board .slot{pointer-events:auto;min-width:0;min-height:0;border-radius:16%}
+#board .slot:not(.filled){border:4px dashed #FFB300;background:rgba(255,253,231,.85)}
+#board .slot.empty{visibility:hidden}
+#board .slot-tile.split .pm span{display:none}
+#board .slot-tile.split .pm svg{width:auto;height:70%}
+#board .slot.go{animation:twinkle 1s ease-in-out infinite}
+#board .slot.drop-hot{background:#FFF59D;box-shadow:inset 0 0 0 5px #43A047}
+#board .slot.ghost{opacity:.5}
+#board .slot.ghost.demo{opacity:1;animation:pop .6s infinite alternate}
+#board .slot .pm{width:100%;height:100%;box-sizing:border-box;border-radius:16%;background:var(--c);color:var(--inkc);border:3px solid var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(11px,1.8vh,22px);line-height:1}
+#board .slot .pm svg{width:55%;height:55%}
 .place-btn{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-width:96px;min-height:96px;padding:6px 14px;border-radius:20px;background:var(--c);color:var(--inkc);border:4px solid var(--dk);box-shadow:0 4px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(18px,2.6vh,28px)}
 .place-btn svg{width:46px;height:46px}
 .place-btn.sel{outline:6px solid #2E7D32;outline-offset:2px;transform:translateY(-3px)}
@@ -507,6 +519,7 @@ const VOICE_RATES = { slow: 0.84, normal: 0.95, fast: 1.08 };
 const VOICE_SAMPLE = '안녕! 반짝마을 별빛 축제에 온 걸 환영해요.';
 
 const SETTINGS = {
+  planOn: false,                  // 길 위에 버튼 먼저 놓기(중간 활동) 켜기/끄기
   qCount: 4,                      // 활동마다 풀 문제 수: 4 | 6 | 8 | 10
   autoPromptSec: 8,               // 5 | 8 | 12 | 0(끄기)
   startPrompt: { 0: 2, 1: 1, 2: 0 }, // 수준별 시작 촉구 기본값: 가=2, 나=1, 다=0
@@ -2380,7 +2393,7 @@ const Prompt = {
     clearAllGlow();
 
     // 2단계 이상: 길 점선 + 방향 카드 표시
-    const isPlace = !!(S.act && ACTIVITIES[S.act] && ACTIVITIES[S.act].mode === 'place');
+    const isPlace = !!(S.act && ACTIVITIES[S.act] && ACTIVITIES[S.act].mode === 'place') || G.planning;
     if (this.level >= 2 && !isPlace){
       drawGuidePath();
     }
@@ -2434,7 +2447,7 @@ const Prompt = {
     $$('#pad .pb').forEach(b => {
       if (b !== target && !b.classList.contains('hide')) b.classList.add('together-dim', 'dim');
     });
-    $$('#strip .cd, #strip .gap, #extras .prop-btn, #extras .place-btn, #board .cell.pick-cell').forEach(el => {
+    $$('#strip .cd, #strip .gap, #extras .prop-btn, #extras .place-btn, #board .cell.pick-cell, #board .slot').forEach(el => {
       if (el !== target) el.classList.add('together-dim');
     });
     $$('#strip .together-dim, #extras .together-dim, #board .together-dim').forEach(el => {
@@ -2469,7 +2482,10 @@ const G = {
   riderArt: null,
   guessCell: null,
   placed: {},   // 로봇 앞 찾기: 버튼 -> [x,y]
-  selPlace: null
+  selPlace: null,
+  planning: false,   // 길 위에 버튼 놓는 중
+  planGroups: null,  // 칸별 슬롯 묶음
+  planPlaced: {}     // 명령 번호 -> 놓은 버튼
 };
 const BS = { P: null, ang: 0, st: null };
 
@@ -2518,9 +2534,16 @@ function placeRemaining(){
 function updatePlaceGhost(demo){
   const old = $('#board .place-ghost');
   if (old) old.remove();
+  $$('#board .slot.ghost').forEach(el => { el.classList.remove('ghost', 'demo'); el.innerHTML = ''; });
   const P = G.cur;
-  if (!P || !P.place || Prompt.level < 2) return;
+  if (!P || Prompt.level < 2) return;
   const need = getNextNeed();
+  if (G.planning && need && need.kind === 'pslot'){
+    const sl = $(`#board .slot[data-i="${need.i}"]`);
+    if (sl){ sl.classList.add('ghost'); if (demo) sl.classList.add('demo'); sl.innerHTML = placeMarkHtml(need.c); }
+    return;
+  }
+  if (!P.place) return;
   if (!need || need.kind !== 'pcell') return;
   const c = need.c, n = P.n;
   const el = document.createElement('div');
@@ -2529,6 +2552,83 @@ function updatePlaceGhost(demo){
   el.innerHTML = placeMarkHtml(c);
   $('#board').appendChild(el);
 }
+/* ===== 길 위에 버튼 먼저 놓기 (중간 활동) ===== */
+function planGroupsFor(P){
+  if (!P || !Array.isArray(P.sol) || !P.sol.length || P.sol.length > 8) return null;
+  if (P.needRuns || P.endless || P.pre) return null;
+  if (!P.sol.every(c => 'FBLR'.includes(c))) return null;
+  let st = startSt(P);
+  const map = new Map(), groups = [];
+  for (let i = 0; i < P.sol.length; i++){
+    const n = step(st, P.sol[i], P);
+    if (n.crash) return null;
+    st = n;
+    const key = st.x + ',' + st.y;
+    if (!map.has(key)){ const g = { x: st.x, y: st.y, idx: [] }; map.set(key, g); groups.push(g); }
+    map.get(key).idx.push(i);
+  }
+  return groups;
+}
+function planLayerHtml(P){
+  let h = '';
+  G.planGroups.forEach(g => {
+    const cols = g.idx.length <= 2 ? 1 : 2;
+    h += `<div class="slot-tile${g.idx.length > 1 ? ' split' : ''}" style="${posStyle(g.x, g.y, P.n)};grid-template-columns:repeat(${cols},1fr)">`;
+    g.idx.forEach(i => {
+      const c = P.sol[i];
+      if (G.planPlaced[i]) h += `<div class="slot filled popin" data-i="${i}">${placeMarkHtml(c)}</div>`;
+      else if (G.planning) h += `<div class="slot" data-i="${i}"></div>`;
+      else h += '<div class="slot empty"></div>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+function planNextIdx(){
+  const P = G.cur;
+  if (!P || !P.sol) return -1;
+  for (let i = 0; i < P.sol.length; i++) if (!G.planPlaced[i]) return i;
+  return -1;
+}
+async function handlePlanDrop(i, c){
+  const P = G.cur;
+  if (!P || G.lock || !G.planning || !P.sol) return;
+  Prompt.touchActivity();
+  if (G.planPlaced[i]) return;
+  if (!c){
+    sGentle();
+    say('먼저 위에서 놓을 버튼을 골라 끌어와요');
+    Prompt.escalate('error');
+    return;
+  }
+  if (c !== P.sol[i]){
+    sGentle();
+    say(P.sol[i] === 'F' || P.sol[i] === 'B' ? '이 칸으로 가려면 어떤 버튼일까요? 다시 끌어 볼까요?' : '여기에서 돌아야 해요. 돌기 버튼을 끌어 볼까요?');
+    Prompt.escalate('wrong');
+    return;
+  }
+  G.planPlaced[i] = c;
+  sGood();
+  const next = planNextIdx();
+  if (next < 0){
+    G.planning = false;
+    drawBoard(P);
+    renderPad(); renderStrip(); renderExtras();
+    const act = ACTIVITIES[S.act];
+    setCard(SVG_ART[act.ic] || BOT_SVG, P.txt, S.lv === 0 ? '버튼을 눌러 봐요' : '');
+    say('길을 다 만들었어요! 이제 버튼을 눌러 로봇을 움직여 봐요');
+    Prompt.applyCurrent(false);
+    Prompt.armTimer();
+    requestAnimationFrame(fitBoard);
+    return;
+  }
+  if (S.lv < 2) G.selPlace = P.sol[next];
+  drawBoard(P);
+  renderExtras();
+  Prompt.touchActivity();
+  Prompt.applyCurrent(false);
+}
+
 async function runPlaceDemo(){
   const P = G.cur;
   if (!P || G.lock || Prompt.demoing) return;
@@ -2538,7 +2638,7 @@ async function runPlaceDemo(){
   Prompt.hideHand();
   const need = getNextNeed();
   say('이 칸에 끌어다 놓는 거예요. 잘 봐요!');
-  if (need && need.kind === 'pcell'){ updatePlaceGhost(true); }
+  if (need && (need.kind === 'pcell' || need.kind === 'pslot')){ updatePlaceGhost(true); }
   await sleep(1800 * Math.max(SPEED, 0.4));
   Prompt.demoing = false;
   if (tok === G.tok){
@@ -2687,6 +2787,8 @@ function drawBoard(P){
     const art = SVG_ART[P.goalArt || 'flag'] || SVG_ART.flag;
     h += `<div class="it goal flag" style="${posStyle(P.f[0], P.f[1], n)}">${art}</div>`;
   }
+
+  if (G.planGroups) h += planLayerHtml(P);
 
   // 선 그리기 & 점선 안내 SVG 레이어
   h += `<svg id="trailSvg" viewBox="0 0 ${n * 100} ${n * 100}"></svg>`;
@@ -3076,6 +3178,15 @@ function getNextNeed(){
     return { kind: 'cell', x: P.f[0], y: P.f[1] };
   }
 
+  // 길 위에 버튼 먼저 놓기
+  if (G.planning && P.sol){
+    const i = planNextIdx();
+    if (i < 0) return null;
+    const c = P.sol[i];
+    if (G.selPlace !== c) return { kind: 'pbtn', c };
+    return { kind: 'pslot', i, c };
+  }
+
   // 로봇의 앞을 찾아요: 버튼을 고르고 알맞은 칸에 놓기
   if (act.mode === 'place' && P.place){
     const left = placeRemaining();
@@ -3179,6 +3290,7 @@ function getNextTargetEl(){
   if (need.kind === 'card') return $(`#strip .cd[data-i="${need.i}"]`);
   if (need.kind === 'gap') return $(`#strip .gap[data-gap="${need.i}"]`);
   if (need.kind === 'prop') return $(`#extras .prop-btn[data-prop="${need.key}"]`);
+  if (need.kind === 'pslot') return $(`#board .slot[data-i="${need.i}"]`);
   if (need.kind === 'pbtn') return $(`#extras .place-btn[data-pc="${need.c}"]`);
   if (need.kind === 'spot') return $(`#board .cell[data-spot="${need.key}"]`);
   return null;
@@ -3190,6 +3302,7 @@ function getVerbalHint(){
   if (need.kind === 'cell') return '명령 카드를 차례로 따라가 도착할 칸을 눌러 볼까요?';
   if (need.kind === 'prop') return '아래 그림을 먼저 골라 봐요';
   if (need.kind === 'pbtn') return `${PLACE_LAB[need.c]} 버튼을 잡아서 끌어 봐요`;
+  if (need.kind === 'pslot') return '반짝이는 칸에 버튼을 끌어다 놓아요';
   if (need.kind === 'pcell') return PLACE_HINT[need.c] + '. 그 칸에 끌어다 놓아요';
   if (need.kind === 'spot') return '반짝이는 칸을 눌러 그림을 놓아요';
   if (need.kind === 'card') return `${need.i + 1}번 카드를 눌러 고쳐 볼까요?`;
@@ -3261,13 +3374,13 @@ function renderPad(){
   const pad = $('#pad');
   const oldTip = $('#predictTip');
   if (oldTip) oldTip.remove();
-  if (act.mode === 'predict' || act.mode === 'place'){
+  if (act.mode === 'predict' || act.mode === 'place' || G.planning){
     pad.style.display = 'none';
     $('#orderTip').style.display = 'none';
     const tip = document.createElement('div');
     tip.id = 'predictTip';
     tip.className = 'predict-tip';
-    tip.textContent = act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 끌어서 알맞은 칸에 놓아요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
+    tip.textContent = G.planning ? '길 위 칸에 버튼을 끌어다 놓아 길을 만들어요' : act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 끌어서 알맞은 칸에 놓아요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
     $('#side').appendChild(tip);
     updateLeds();
     return;
@@ -3351,7 +3464,7 @@ function renderStrip(){
   const P = G.cur, act = ACTIVITIES[S.act];
   if (!strip || !P) return;
 
-  const showStrip = act.mode === 'place' ? false : !(S.lv === 0 && !P.pre && act.mode !== 'fix' && act.mode !== 'predict');
+  const showStrip = (act.mode === 'place' || G.planning) ? false : !(S.lv === 0 && !P.pre && act.mode !== 'fix' && act.mode !== 'predict');
   $('#stripWrap').style.display = showStrip ? 'flex' : 'none';
   if (!showStrip) return;
 
@@ -3407,6 +3520,16 @@ function renderExtras(){
   const P = G.cur, act = ACTIVITIES[S.act];
   box.className = '';
   box.innerHTML = '';
+
+  // 길 위에 버튼 먼저 놓기: 버튼 트레이
+  if (G.planning && P.sol){
+    const types = ['F', 'B', 'L', 'R'].filter(c => P.sol.includes(c));
+    box.className = 'on';
+    box.innerHTML = types.map(c =>
+      `<button class="place-btn${G.selPlace === c ? ' sel' : ''}" data-pc="${c}" style="${cvars(c)}">${arrowSVG(c)}<span>${CMD[c].ko}</span></button>`
+    ).join('');
+    return;
+  }
 
   // 1) 반복 비교 패널 (긴 명령 vs 반복 명령)
   if (P.compare && P.needRuns && P.needRuns !== Infinity){
@@ -3631,6 +3754,10 @@ function loadQuestion(){
   G.guessCell = null;
   G.placed = {};
   G.selPlace = (G.cur.place && S.lv < 2) ? G.cur.place[0] : null;
+  G.planGroups = (SETTINGS.planOn && ACTIVITIES[S.act].mode === 'path') ? planGroupsFor(G.cur) : null;
+  G.planning = !!G.planGroups;
+  G.planPlaced = {};
+  if (G.planning) G.selPlace = S.lv < 2 ? G.cur.sol[0] : null;
   G.phase = ACTIVITIES[S.act].mode === 'fix' ? (S.lv === 0 ? 'fix' : 'watch') : 'play';
 
   setTopProgress();
@@ -3643,7 +3770,8 @@ function loadQuestion(){
   const act = ACTIVITIES[S.act];
   const cardIcon = SVG_ART[act.ic] || BOT_SVG;
   const cardTitle = act.mode === 'riddle' && G.cur.riddle ? G.cur.riddle : G.cur.txt;
-  const sub = act.mode === 'place' ? '로봇이 보는 쪽을 찾아요'
+  const sub = G.planning ? '길 위에 버튼을 놓아요'
+    : act.mode === 'place' ? '로봇이 보는 쪽을 찾아요'
     : act.mode === 'predict' ? '도착할 칸을 눌러요'
     : S.lv === 0 ? '버튼을 눌러 봐요'
     : act.mode === 'fix' ? '시작을 눌러 틀린 곳을 찾아요'
@@ -4249,6 +4377,13 @@ function renderSettingsModal(){
       <div class="s-note">${escHtml(voiceNote)}</div>
     </div>
     <div class="set-row">
+      <div class="s-title">길 위에 버튼 먼저 놓기 (길 찾기 활동에서, 놓은 뒤 버튼판으로 다시 해요)</div>
+      <div class="s-opts">
+        <button class="s-chip${!SETTINGS.planOn ? ' on' : ''}" data-set="plan" data-v="0">안 함</button>
+        <button class="s-chip${SETTINGS.planOn ? ' on' : ''}" data-set="plan" data-v="1">함</button>
+      </div>
+    </div>
+    <div class="set-row">
       <div class="s-title">활동마다 문제 수</div>
       <div class="s-opts">${qnOpts.map(n => `<button class="s-chip${SETTINGS.qCount === n ? ' on' : ''}" data-set="qn" data-v="${n}">${n}문제</button>`).join('')}</div>
     </div>
@@ -4559,7 +4694,8 @@ function bindEvents(){
     let drag = null, swallow = false;
     const cellAt = (x, y) => {
       const el = document.elementFromPoint(x, y);
-      return el ? el.closest('#board .pick-cell') : null;
+      if (!el) return null;
+      return G.planning ? el.closest('#board .slot') : el.closest('#board .pick-cell');
     };
     ex.addEventListener('pointerdown', e => {
       const b = e.target.closest('.place-btn');
@@ -4602,7 +4738,10 @@ function bindEvents(){
       swallow = true; setTimeout(() => { swallow = false; }, 0);
       if (cancel) return;
       const cell = cellAt(e.clientX, e.clientY);
-      if (cell && !G.lock) handlePlaceTap(+cell.dataset.x, +cell.dataset.y, d.c);
+      if (cell && !G.lock){
+        if (G.planning) handlePlanDrop(+cell.dataset.i, d.c);
+        else handlePlaceTap(+cell.dataset.x, +cell.dataset.y, d.c);
+      }
     };
     ex.addEventListener('pointerup', e => finish(e, false));
     ex.addEventListener('pointercancel', e => finish(e, true));
@@ -4612,6 +4751,11 @@ function bindEvents(){
   // 보드 칸 클릭 (어디에 도착할까 / 동물 소리 / 음악회 소리 칸 / 이야기 소품 놓기)
   $('#board').addEventListener('click', e => {
     const mode = S.act && ACTIVITIES[S.act] ? ACTIVITIES[S.act].mode : '';
+    if (G.planning){
+      const sl = e.target.closest('.slot');
+      if (sl && !G.lock) handlePlanDrop(+sl.dataset.i, G.selPlace);
+      return;
+    }
     if (mode === 'place'){
       const pc = e.target.closest('.pick-cell');
       if (pc && !G.lock) handlePlaceTap(+pc.dataset.x, +pc.dataset.y);
@@ -4695,6 +4839,7 @@ function bindEvents(){
       return;
     } else if (t === 'auto'){ SETTINGS.autoPromptSec = v; Prompt.armTimer(); }
     else if (t === 'qn'){ SETTINGS.qCount = v; }
+    else if (t === 'plan'){ SETTINGS.planOn = (v === 1); }
     else if (t === 'sp'){ SETTINGS.startPrompt[+b.dataset.lv] = v; }
     else if (t === 'rep'){
       REPEAT_RULE.extraRuns = (v === 1);
