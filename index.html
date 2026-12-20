@@ -197,10 +197,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .cmp-mini svg{width:70%;height:70%}
 .color-btn{min-width:88px;min-height:88px;border-radius:22px;border:5px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:18px}
 .color-btn.sel{border-color:#2B2B2B;transform:scale(1.06)}
-.place-btn{min-width:96px;min-height:96px;padding:6px 14px;border-radius:20px;background:var(--c);color:var(--inkc);border:4px solid var(--dk);box-shadow:0 4px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(18px,2.6vh,28px)}
+.place-btn{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-width:96px;min-height:96px;padding:6px 14px;border-radius:20px;background:var(--c);color:var(--inkc);border:4px solid var(--dk);box-shadow:0 4px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(18px,2.6vh,28px)}
 .place-btn svg{width:46px;height:46px}
 .place-btn.sel{outline:6px solid #2E7D32;outline-offset:2px;transform:translateY(-3px)}
 .place-btn.done{opacity:.3;pointer-events:none}
+.drag-ghost{position:fixed;z-index:90;pointer-events:none;margin:0;opacity:.92;transform:translate(-50%,-50%) scale(1.12);filter:drop-shadow(0 8px 8px rgba(0,0,0,.3))}
+.place-btn.dragging{opacity:.35}
+#board .cell.pick-cell.drop-hot{background:#FFF59D;box-shadow:inset 0 0 0 6px #43A047}
 .place-btn.go{animation:twinkle 1s ease-in-out infinite}
 #board .it.place-mark .pm,#board .it.place-ghost .pm{width:78%;height:78%;border-radius:20%;background:var(--c);color:var(--inkc);border:4px solid var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(14px,2.3vh,28px);line-height:1.1}
 #board .it.place-mark .pm svg,#board .it.place-ghost .pm svg{width:56%;height:56%}
@@ -2533,7 +2536,7 @@ async function runPlaceDemo(){
   G.lock = true;
   Prompt.hideHand();
   const need = getNextNeed();
-  say('이 칸에 놓는 거예요. 잘 봐요!');
+  say('이 칸에 끌어다 놓는 거예요. 잘 봐요!');
   if (need && need.kind === 'pcell'){ updatePlaceGhost(true); }
   await sleep(1800 * Math.max(SPEED, 0.4));
   Prompt.demoing = false;
@@ -2546,21 +2549,22 @@ async function runPlaceDemo(){
     Prompt.armTimer();
   }
 }
-async function handlePlaceTap(gx, gy){
+async function handlePlaceTap(gx, gy, dragC){
   const P = G.cur;
   if (!P || G.lock || !P.place) return;
   Prompt.touchActivity();
+  if (dragC && !G.placed[dragC]) G.selPlace = dragC;
   const c = G.selPlace;
   if (!c || G.placed[c]){
     sGentle();
-    say('먼저 아래에서 놓을 버튼을 골라요');
+    say('먼저 위에서 놓을 버튼을 골라 끌어와요');
     Prompt.escalate('error');
     return;
   }
   const [tx, ty] = placeTarget(P, c);
   if (gx !== tx || gy !== ty){
     sGentle();
-    say(PLACE_HINT[c] + '. 다시 눌러 볼까요?');
+    say(PLACE_HINT[c] + '. 다시 끌어 볼까요?');
     Prompt.escalate('wrong');
     return;
   }
@@ -3184,8 +3188,8 @@ function getVerbalHint(){
   if (!need) return '천천히 생각해 봐요';
   if (need.kind === 'cell') return '명령 카드를 차례로 따라가 도착할 칸을 눌러 볼까요?';
   if (need.kind === 'prop') return '아래 그림을 먼저 골라 봐요';
-  if (need.kind === 'pbtn') return `아래에서 ${PLACE_LAB[need.c]} 버튼을 골라 봐요`;
-  if (need.kind === 'pcell') return PLACE_HINT[need.c] + '. 그 칸을 눌러요';
+  if (need.kind === 'pbtn') return `${PLACE_LAB[need.c]} 버튼을 잡아서 끌어 봐요`;
+  if (need.kind === 'pcell') return PLACE_HINT[need.c] + '. 그 칸에 끌어다 놓아요';
   if (need.kind === 'spot') return '반짝이는 칸을 눌러 그림을 놓아요';
   if (need.kind === 'card') return `${need.i + 1}번 카드를 눌러 고쳐 볼까요?`;
   if (need.kind === 'gap') return '더하기를 눌러 빠진 카드를 넣어 봐요';
@@ -3262,7 +3266,7 @@ function renderPad(){
     const tip = document.createElement('div');
     tip.id = 'predictTip';
     tip.className = 'predict-tip';
-    tip.textContent = act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 알맞은 칸에 놓아요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
+    tip.textContent = act.mode === 'place' ? '로봇이 보는 쪽을 찾아 버튼을 끌어서 알맞은 칸에 놓아요' : '명령 카드를 보고 로봇이 도착할 칸을 손으로 눌러요';
     $('#side').appendChild(tip);
     updateLeds();
     return;
@@ -4487,7 +4491,7 @@ function bindEvents(){
       renderExtras();
       Prompt.touchActivity();
       Prompt.applyCurrent(false);
-      say(`${PLACE_LAB[G.selPlace]} 버튼을 놓을 칸을 눌러요`);
+      say(`${PLACE_LAB[G.selPlace]} 버튼을 놓을 칸에 끌어다 놓아요`);
     } else if (b.dataset.prop){
       G.selectedProp = b.dataset.prop;
       sPress();
@@ -4515,6 +4519,62 @@ function bindEvents(){
       if (G.cur && !G.lock){ Prompt.touchActivity(); playTargetAnimal(G.cur, G.tok); }
     }
   });
+
+  // 로봇의 앞을 찾아요: 버튼을 끌어서 칸에 놓기
+  (function(){
+    const ex = $('#extras');
+    let drag = null, swallow = false;
+    const cellAt = (x, y) => {
+      const el = document.elementFromPoint(x, y);
+      return el ? el.closest('#board .pick-cell') : null;
+    };
+    ex.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.place-btn');
+      if (!b || G.lock || e.button > 0) return;
+      const c = b.dataset.pc;
+      if (!c || G.placed[c]) return;
+      drag = { b, c, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, id: e.pointerId, hot: null };
+      try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    ex.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 10) return;
+      if (!drag.moved){
+        drag.moved = true;
+        Prompt.touchActivity();
+        const g = drag.b.cloneNode(true);
+        g.className = 'place-btn drag-ghost';
+        g.style.width = drag.b.offsetWidth + 'px';
+        g.style.height = drag.b.offsetHeight + 'px';
+        document.body.appendChild(g);
+        drag.ghost = g;
+        drag.b.classList.add('dragging');
+        sPress();
+      }
+      drag.ghost.style.left = e.clientX + 'px';
+      drag.ghost.style.top = e.clientY + 'px';
+      const cell = cellAt(e.clientX, e.clientY);
+      if (drag.hot && drag.hot !== cell) drag.hot.classList.remove('drop-hot');
+      if (cell) cell.classList.add('drop-hot');
+      drag.hot = cell;
+    });
+    const finish = (e, cancel) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      if (d.hot) d.hot.classList.remove('drop-hot');
+      if (d.ghost) d.ghost.remove();
+      d.b.classList.remove('dragging');
+      try { d.b.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!d.moved) return;          // 가볍게 누른 것은 기존 '선택' 동작
+      swallow = true; setTimeout(() => { swallow = false; }, 0);
+      if (cancel) return;
+      const cell = cellAt(e.clientX, e.clientY);
+      if (cell && !G.lock) handlePlaceTap(+cell.dataset.x, +cell.dataset.y, d.c);
+    };
+    ex.addEventListener('pointerup', e => finish(e, false));
+    ex.addEventListener('pointercancel', e => finish(e, true));
+    ex.addEventListener('click', e => { if (swallow){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  })();
 
   // 보드 칸 클릭 (어디에 도착할까 / 동물 소리 / 음악회 소리 칸 / 이야기 소품 놓기)
   $('#board').addEventListener('click', e => {
