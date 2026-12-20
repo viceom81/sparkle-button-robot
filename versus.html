@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>반짝마을 버튼 로봇 · 대결 모드</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff6e0;font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
+#bar{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;border-bottom:3px solid #e6d9b8}
+#bar b{font-size:20px;margin-right:auto}
+#bar a,#bar button{font:inherit;font-weight:800;font-size:16px;min-height:42px;padding:0 16px;border-radius:14px;border:3px solid #e6d9b8;background:#fff;color:#4b3a24;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#msg{font-weight:800;font-size:18px;color:#c62828}
+#wrap{height:calc(100% - 56px);display:flex;gap:0}
+#wrap.col{flex-direction:column}
+iframe{flex:1;border:0;min-width:0;min-height:0;background:#fff6e0}
+#wrap iframe:first-child{border-right:6px solid #1E88E5}
+#wrap iframe:last-child{border-left:6px solid #FB8C00}
+#wrap.col iframe:first-child{border-right:0;border-bottom:6px solid #1E88E5}
+#wrap.col iframe:last-child{border-left:0;border-top:6px solid #FB8C00}
+</style>
+</head>
+<body>
+<div id="bar">
+  <b>⚔ 대결 모드 <span style="font-weight:600;font-size:14px;color:#8a7650">— 한쪽에서 활동을 고르면 양쪽이 같은 문제로 시작해요</span></b>
+  <span id="msg"></span>
+  <button id="lay">상하로 나누기</button>
+  <button id="again">새로 시작</button>
+  <a href="index.html">한 화면으로</a>
+</div>
+<div id="wrap">
+  <iframe id="L" title="왼쪽(파랑)" allow="autoplay"></iframe>
+  <iframe id="R" title="오른쪽(주황)" allow="autoplay"></iframe>
+</div>
+<script>
+const L = document.getElementById('L'), R = document.getElementById('R'), msg = document.getElementById('msg');
+function load(){
+  msg.textContent = '';
+  L.src = 'index.html?side=1'; R.src = 'index.html?side=2';
+}
+load();
+document.getElementById('again').onclick = load;
+document.getElementById('lay').onclick = e => {
+  const w = document.getElementById('wrap'); w.classList.toggle('col');
+  e.target.textContent = w.classList.contains('col') ? '좌우로 나누기' : '상하로 나누기';
+};
+let first = null;
+window.addEventListener('message', e => {
+  const m = e.data; if (!m || m.vs !== 1) return;
+  const from = e.source === L.contentWindow ? L : e.source === R.contentWindow ? R : null;
+  if (!from) return;
+  if (m.type === 'start'){            // 한쪽이 시작하면 다른 쪽도 같은 활동·같은 문제로 시작
+    first = null; msg.textContent = '';
+    (from === L ? R : L).contentWindow.postMessage({ vs: 1, type: 'start', unit: m.unit, act: m.act, lv: m.lv, seed: m.seed }, '*');
+  } else if (m.type === 'done'){
+    const name = from === L ? '왼쪽(파랑)' : '오른쪽(주황)';
+    if (!first){ first = name; msg.textContent = '🏁 ' + name + ' 먼저 끝났어요!'; }
+    else if (first !== name){ msg.textContent = '🏁 ' + first + ' 먼저! ' + name + '도 끝났어요'; }
+  }
+});
+</script>
+</body>
+</html>
