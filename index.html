@@ -278,6 +278,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action
 .modal-bg{position:fixed;inset:0;background:rgba(43,43,43,.42);display:none;align-items:center;justify-content:center;z-index:50;padding:2vh 2vw}
 .modal-bg.on{display:flex}
 .modal-box{background:var(--bg);border:6px solid #F9A825;border-radius:28px;padding:2.4vh 2.6vw;display:flex;flex-direction:column;align-items:center;gap:1.8vh;max-width:94vw;max-height:92vh;overflow-y:auto}
+.help-row{display:flex;flex-wrap:wrap;gap:1.4vh 1.2vw;justify-content:center;max-width:90vw}
+.help-opt{min-width:clamp(120px,14vw,190px);min-height:clamp(96px,14vh,140px);padding:8px 12px;border-radius:22px;background:#FFFDF6;border:4px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(20px,3vh,32px);color:#4E342E}
+.help-opt svg{width:clamp(32px,5vh,52px);height:clamp(32px,5vh,52px)}
+.help-opt b{font-weight:normal;font-size:clamp(26px,4vh,44px);color:#E65100}
+.help-opt.on{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}
+.help-opt.on b{color:#1B5E20}
+.help-opt.zero{min-height:clamp(64px,9vh,90px);background:#F5F5F5}
 .modal-box h3{margin:0;font-size:clamp(26px,4vh,42px);font-weight:normal;color:#4E342E}
 .ans{width:clamp(104px,13vh,148px);height:clamp(104px,13vh,148px);border-radius:28%;background:var(--c);box-shadow:0 6px 0 var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--inkc,#fff);font-size:clamp(20px,2.6vh,28px);gap:4px}
 .ans svg{width:54%;height:54%}
@@ -429,6 +436,15 @@ body.big .top{height:clamp(88px,9vh,104px)}
     <h3>로봇이 할 말을 골라요</h3>
     <div class="row" id="phraseRow"></div>
     <button class="gbtn sub" id="phraseClose">닫기</button>
+  </div>
+</div>
+
+<!-- ===== 도움(촉구 단계 고르기) 모달 ===== -->
+<div class="modal-bg" id="helpModal">
+  <div class="modal-box">
+    <h3>어떤 도움을 줄까요?</h3>
+    <div class="help-row" id="helpRow"></div>
+    <button class="gbtn" id="helpClose">닫기</button>
   </div>
 </div>
 
@@ -2271,6 +2287,27 @@ const Prompt = {
     }
     this.render();
     this.applyCurrent(true, reason);
+    this.armTimer();
+  },
+  setLevel(n){
+    this.stopTimer();
+    n = Math.max(0, Math.min(5, n));
+    const changed = n !== this.level;
+    this.level = n;
+    if (n > this.maxUsed) this.maxUsed = n;
+    this.render();
+    this.applyCurrent(changed, 'pick');
+    this.armTimer();
+  },
+  openPicker(){
+    this.stopTimer();
+    const row = $('#helpRow');
+    const mk = pm => `<button class="help-opt${pm.lv === 0 ? ' zero' : ''}${this.level === pm.lv ? ' on' : ''}" data-help-lv="${pm.lv}">${ICON[pm.ic]}<b>${pm.lv}</b><span>${pm.name}</span></button>`;
+    row.innerHTML = PROMPT_META.filter(pm => pm.lv >= 1).map(mk).join('') + PROMPT_META.filter(pm => pm.lv === 0).map(mk).join('');
+    $('#helpModal').classList.add('on');
+  },
+  closePicker(){
+    $('#helpModal').classList.remove('on');
     this.armTimer();
   },
   render(){
@@ -4161,6 +4198,17 @@ function bindEvents(){
     }
   });
 
+  // 도움 단계 고르기
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-help-lv]');
+    if (o){
+      $('#helpModal').classList.remove('on');
+      Prompt.setLevel(+o.dataset.helpLv);
+      return;
+    }
+    if (e.target.id === 'helpClose' || e.target.id === 'helpModal') Prompt.closePicker();
+  });
+
   // 상단 바 클릭
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -4188,7 +4236,7 @@ function bindEvents(){
         say(lastInstr);
       }
     } else if (a === 'help'){
-      if (!G.lock) Prompt.escalate('help_btn');
+      if (!G.lock) Prompt.openPicker();
     } else if (a === 'sound'){
       soundOn = !soundOn;
       if (!soundOn){ G.previewTok++; stopSpeech(); }
